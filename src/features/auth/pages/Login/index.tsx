@@ -2,13 +2,24 @@ import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { Eye, EyeOff, Loader2, Lock, Mail, ShieldCheck } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  Loader2,
+  Lock,
+  Mail,
+  ShieldCheck,
+  Crown,
+  Sliders,
+  Building2,
+} from "lucide-react";
 import { toast } from "sonner";
 import { useAppDispatch } from "@/app/store";
 import { setCredentials } from "../../slice/authSlice";
 import { DEMO_USERS } from "@/mocks/data/mockUsers";
 import { loginSchema, LoginFormData } from "../../schemas/auth.schemas";
 import { ROUTES } from "@/routes/routePaths";
+import { AppLogo } from "@/components/common/AppLogo";
 
 export const LoginPage: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -64,49 +75,59 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1 text-center sm:text-left">
-        <h2 className="text-xl font-bold tracking-tight text-white">Sign In to HugCall</h2>
-        <p className="text-xs text-slate-400">
-          Select a role or enter your administrator credentials
-        </p>
+      {/* Brand Logo (Vertical: Favicon top, HugCall text bottom) */}
+      <div className="flex flex-col items-center justify-center text-center space-y-1.5 pb-1">
+        <AppLogo size="lg" orientation="vertical" linkToDashboard={false} />
+        <div className="pt-2">
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
+            Sign In to HugCall
+          </h2>
+          <p className="text-xs text-slate-400 mt-1">
+            Enterprise Administration & Partner Workspace
+          </p>
+        </div>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        {/* Email */}
-        <div className="space-y-1">
+        {/* Email Address */}
+        <div className="space-y-1.5">
           <label className="text-xs font-semibold text-slate-300">Email Address</label>
           <div className="relative">
-            <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" />
+            <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
             <input
               type="email"
               {...register("email")}
               placeholder="name@hugcall.com"
-              className="w-full pl-9 pr-3 py-2 text-sm rounded-xl bg-[#130538] border border-[#362168] text-white placeholder-slate-500 focus:outline-none focus:border-[#6DF8FB] focus:ring-1 focus:ring-[#6DF8FB] transition-all"
+              className="w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl bg-[#130538]/90 border border-[#362168] text-white placeholder-slate-500 focus:outline-none focus:border-[#6DF8FB] focus:ring-2 focus:ring-[#6DF8FB]/20 transition-all shadow-inner"
             />
           </div>
           {errors.email && <p className="text-xs text-rose-400 mt-1">{errors.email.message}</p>}
         </div>
 
         {/* Password */}
-        <div className="space-y-1">
+        <div className="space-y-1.5">
           <div className="flex items-center justify-between">
             <label className="text-xs font-semibold text-slate-300">Password</label>
-            <Link to={ROUTES.FORGOT_PASSWORD} className="text-xs text-[#6DF8FB] hover:underline">
-              Forgot?
+            <Link
+              to={ROUTES.FORGOT_PASSWORD}
+              className="text-xs text-[#6DF8FB] hover:underline transition-colors"
+            >
+              Forgot password?
             </Link>
           </div>
           <div className="relative">
-            <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" />
+            <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
             <input
               type={showPassword ? "text" : "password"}
               {...register("password")}
               placeholder="••••••••••••"
-              className="w-full pl-9 pr-10 py-2 text-sm rounded-xl bg-[#130538] border border-[#362168] text-white placeholder-slate-500 focus:outline-none focus:border-[#6DF8FB] focus:ring-1 focus:ring-[#6DF8FB] transition-all"
+              className="w-full pl-10 pr-10 py-2.5 text-sm rounded-xl bg-[#130538]/90 border border-[#362168] text-white placeholder-slate-500 focus:outline-none focus:border-[#6DF8FB] focus:ring-2 focus:ring-[#6DF8FB]/20 transition-all shadow-inner"
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-2.5 text-slate-400 hover:text-white cursor-pointer"
+              className="absolute right-3.5 top-3 text-slate-400 hover:text-white cursor-pointer transition-colors"
+              aria-label={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
@@ -116,60 +137,75 @@ export const LoginPage: React.FC = () => {
           )}
         </div>
 
-        {/* Remember me */}
-        <div className="flex items-center gap-2">
+        {/* Remember Session */}
+        <div className="flex items-center gap-2 pt-0.5">
           <input
             type="checkbox"
             id="rememberMe"
             {...register("rememberMe")}
             className="w-4 h-4 rounded bg-[#130538] border-[#362168] text-[#6DF8FB] focus:ring-0 cursor-pointer"
           />
-          <label htmlFor="rememberMe" className="text-xs text-slate-300 cursor-pointer">
+          <label htmlFor="rememberMe" className="text-xs text-slate-300 cursor-pointer select-none">
             Remember session on this device
           </label>
         </div>
 
-        {/* Submit */}
+        {/* Submit Button */}
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#6DF8FB] hover:bg-[#56dbe0] text-[#0A0A1E] font-bold text-sm shadow-lg shadow-[#6DF8FB]/20 transition-all cursor-pointer disabled:opacity-60"
+          className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#6DF8FB] hover:bg-[#86fbfe] text-[#0A0A1E] font-bold text-sm shadow-[0_0_20px_rgba(109,248,251,0.3)] hover:shadow-[0_0_30px_rgba(109,248,251,0.5)] transition-all cursor-pointer disabled:opacity-60"
         >
-          {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
-          Login
+          {isLoading ? (
+            <Loader2 className="w-4 h-4 animate-spin" />
+          ) : (
+            <span>Sign In to Dashboard</span>
+          )}
         </button>
       </form>
 
-      {/* 1-Click Instant Demo Login Buttons */}
-      <div className="pt-4 border-t border-[#362168]/70">
-        <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
-          <ShieldCheck className="w-3.5 h-3.5 text-[#6DF8FB]" />
-          Instant 1-Click Role Login:
+      {/* 1-Click Instant Demo Role Switcher */}
+      {/* <div className="pt-4 border-t border-[#362168]/70 space-y-2.5">
+        <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          <span className="flex items-center gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#6DF8FB]" />
+            Instant 1-Click Role Login
+          </span>
+          <span className="text-[10px] text-slate-500 font-normal">Demo</span>
         </div>
+
         <div className="grid grid-cols-3 gap-2">
           <button
             type="button"
             onClick={() => handleQuickSwitch("superadmin@hugcall.com")}
-            className="py-2 px-2 rounded-lg bg-[#2A1A50] hover:bg-[#362168] border border-[#362168] text-[11px] font-bold text-slate-200 hover:text-[#6DF8FB] transition-colors cursor-pointer text-center"
+            className="flex flex-col items-center justify-center p-2.5 rounded-xl bg-[#2A1A50]/70 hover:bg-[#2A1A50] border border-[#362168] hover:border-[#6DF8FB]/50 text-slate-200 hover:text-[#6DF8FB] transition-all cursor-pointer group shadow-sm text-center"
           >
-            Super Admin
+            <Crown className="w-4 h-4 mb-1 text-[#6DF8FB] group-hover:scale-110 transition-transform" />
+            <span className="text-[11px] font-bold leading-tight">Super Admin</span>
+            <span className="text-[9px] text-slate-400 mt-0.5">Platform</span>
           </button>
+
           <button
             type="button"
             onClick={() => handleQuickSwitch("admin@hugcall.com")}
-            className="py-2 px-2 rounded-lg bg-[#2A1A50] hover:bg-[#362168] border border-[#362168] text-[11px] font-bold text-slate-200 hover:text-[#6DF8FB] transition-colors cursor-pointer text-center"
+            className="flex flex-col items-center justify-center p-2.5 rounded-xl bg-[#2A1A50]/70 hover:bg-[#2A1A50] border border-[#362168] hover:border-[#A78BFA]/60 text-slate-200 hover:text-[#A78BFA] transition-all cursor-pointer group shadow-sm text-center"
           >
-            Operations
+            <Sliders className="w-4 h-4 mb-1 text-[#A78BFA] group-hover:scale-110 transition-transform" />
+            <span className="text-[11px] font-bold leading-tight">Operations</span>
+            <span className="text-[9px] text-slate-400 mt-0.5">Staff</span>
           </button>
+
           <button
             type="button"
             onClick={() => handleQuickSwitch("agency@hugcall.com")}
-            className="py-2 px-2 rounded-lg bg-[#2A1A50] hover:bg-[#362168] border border-[#362168] text-[11px] font-bold text-slate-200 hover:text-[#6DF8FB] transition-colors cursor-pointer text-center"
+            className="flex flex-col items-center justify-center p-2.5 rounded-xl bg-[#2A1A50]/70 hover:bg-[#2A1A50] border border-[#362168] hover:border-emerald-400/60 text-slate-200 hover:text-emerald-400 transition-all cursor-pointer group shadow-sm text-center"
           >
-            Agency Portal
+            <Building2 className="w-4 h-4 mb-1 text-emerald-400 group-hover:scale-110 transition-transform" />
+            <span className="text-[11px] font-bold leading-tight">Agency</span>
+            <span className="text-[9px] text-slate-400 mt-0.5">Partner</span>
           </button>
         </div>
-      </div>
+      </div> */}
     </div>
   );
 };

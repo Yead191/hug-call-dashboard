@@ -52,11 +52,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar, onToggleMobileD
 
           {/* Dynamic Page Title & Category */}
           <div className="flex flex-col justify-center min-w-0">
-            {/* {category && (
+            {category && (
               <span className="text-[10px] font-bold text-[#A78BFA] uppercase tracking-wider hidden sm:block leading-none mb-0.5">
                 {category}
               </span>
-            )} */}
+            )}
             <h1 className="text-sm sm:text-base md:text-lg font-bold text-white tracking-tight leading-tight truncate">
               {title}
             </h1>
