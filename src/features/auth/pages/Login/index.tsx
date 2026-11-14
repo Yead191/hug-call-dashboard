@@ -65,9 +65,7 @@ export const LoginPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="space-y-1 text-center sm:text-left">
-        <h2 className="text-xl font-bold tracking-tight text-white">
-          Sign In to HugCall
-        </h2>
+        <h2 className="text-xl font-bold tracking-tight text-white">Sign In to HugCall</h2>
         <p className="text-xs text-slate-400">
           Select a role or enter your administrator credentials
         </p>
@@ -76,9 +74,7 @@ export const LoginPage: React.FC = () => {
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         {/* Email */}
         <div className="space-y-1">
-          <label className="text-xs font-semibold text-slate-300">
-            Email Address
-          </label>
+          <label className="text-xs font-semibold text-slate-300">Email Address</label>
           <div className="relative">
             <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" />
             <input
@@ -88,21 +84,14 @@ export const LoginPage: React.FC = () => {
               className="w-full pl-9 pr-3 py-2 text-sm rounded-xl bg-[#130538] border border-[#362168] text-white placeholder-slate-500 focus:outline-none focus:border-[#6DF8FB] focus:ring-1 focus:ring-[#6DF8FB] transition-all"
             />
           </div>
-          {errors.email && (
-            <p className="text-xs text-rose-400 mt-1">{errors.email.message}</p>
-          )}
+          {errors.email && <p className="text-xs text-rose-400 mt-1">{errors.email.message}</p>}
         </div>
 
         {/* Password */}
         <div className="space-y-1">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-semibold text-slate-300">
-              Password
-            </label>
-            <Link
-              to={ROUTES.FORGOT_PASSWORD}
-              className="text-xs text-[#6DF8FB] hover:underline"
-            >
+            <label className="text-xs font-semibold text-slate-300">Password</label>
+            <Link to={ROUTES.FORGOT_PASSWORD} className="text-xs text-[#6DF8FB] hover:underline">
               Forgot?
             </Link>
           </div>
@@ -119,17 +108,11 @@ export const LoginPage: React.FC = () => {
               onClick={() => setShowPassword(!showPassword)}
               className="absolute right-3 top-2.5 text-slate-400 hover:text-white cursor-pointer"
             >
-              {showPassword ? (
-                <EyeOff className="w-4 h-4" />
-              ) : (
-                <Eye className="w-4 h-4" />
-              )}
+              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
           {errors.password && (
-            <p className="text-xs text-rose-400 mt-1">
-              {errors.password.message}
-            </p>
+            <p className="text-xs text-rose-400 mt-1">{errors.password.message}</p>
           )}
         </div>
 
@@ -153,7 +136,7 @@ export const LoginPage: React.FC = () => {
           className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#6DF8FB] hover:bg-[#56dbe0] text-[#0A0A1E] font-bold text-sm shadow-lg shadow-[#6DF8FB]/20 transition-all cursor-pointer disabled:opacity-60"
         >
           {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
-          Authenticate Session
+          Login
         </button>
       </form>
 

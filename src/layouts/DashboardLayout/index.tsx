@@ -3,7 +3,6 @@ import { Outlet } from "react-router-dom";
 import { Sidebar } from "./components/Sidebar/Sidebar";
 import { Navbar } from "./components/Navbar/Navbar";
 import { MobileSidebar } from "./components/MobileSidebar/MobileSidebar";
-import { Breadcrumbs } from "./components/Breadcrumbs/Breadcrumbs";
 import { PageLoader } from "@/components/common/PageLoader";
 
 export const DashboardLayout: React.FC = () => {
@@ -31,11 +30,7 @@ export const DashboardLayout: React.FC = () => {
         />
 
         {/* Content Viewport */}
-        <main className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 lg:px-8 bg-[#130538]">
-          <div className="mb-4">
-            <Breadcrumbs />
-          </div>
-
+        <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8 bg-[#130538]">
           <Suspense fallback={<PageLoader message="Loading workspace..." />}>
             <Outlet />
           </Suspense>

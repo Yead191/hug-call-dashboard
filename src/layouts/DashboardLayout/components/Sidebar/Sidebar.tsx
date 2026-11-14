@@ -1,8 +1,10 @@
 import React from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
+import { LogOut } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { NAVIGATION_ITEMS, NavItemConfig } from "@/config/navigation.config";
 import { AppLogo } from "@/components/common/AppLogo";
+import { ROUTES } from "@/routes/routePaths";
 import { cn } from "@/lib/utils";
 
 export interface SidebarProps {
@@ -16,7 +18,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
   className,
   onItemClick,
 }) => {
-  const { user, hasRole, hasAnyPermission } = useAuth();
+  const { user, hasRole, hasAnyPermission, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    onItemClick?.();
+    navigate(ROUTES.LOGIN);
+  };
 
   // Filter items accessible to the current user
   const accessibleItems = NAVIGATION_ITEMS.filter((item) => {
@@ -106,13 +115,31 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Bottom Tenant Scope Indicator (if agency) */}
       {user?.agencyName && !isCollapsed && (
-        <div className="p-3 mx-3 mb-4 rounded-xl bg-[#130538] border border-[#362168] text-[11px]">
+        <div className="p-3 mx-3 mb-2 rounded-xl bg-[#130538] border border-[#362168] text-[11px] shrink-0">
           <span className="text-slate-400 block font-normal">Agency Scope:</span>
           <span className="text-white font-semibold truncate block mt-0.5">
             {user.agencyName}
           </span>
         </div>
       )}
+
+      {/* Bottom Logout Action Button */}
+      <div className="p-3 border-t border-[#2D1A56] shrink-0 bg-[#1F1142]">
+        <button
+          type="button"
+          onClick={handleLogout}
+          className={cn(
+            "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer group",
+            "text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/30",
+            isCollapsed && "justify-center px-0"
+          )}
+          title={isCollapsed ? "Log out" : undefined}
+          aria-label="Log out"
+        >
+          <LogOut className="w-4 h-4 shrink-0 transition-transform group-hover:-translate-x-0.5" />
+          {!isCollapsed && <span>Log out</span>}
+        </button>
+      </div>
     </aside>
   );
 };
