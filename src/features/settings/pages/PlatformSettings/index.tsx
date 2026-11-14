@@ -6,7 +6,7 @@ import {
   useGetSettingsQuery,
   useUpdateSettingsMutation,
   PlatformSettingsData,
-} from "../../api/settingsApi";
+} from "@/api";
 import { PageHeader } from "@/components/common/PageHeader";
 
 export const PlatformSettingsPage: React.FC = () => {

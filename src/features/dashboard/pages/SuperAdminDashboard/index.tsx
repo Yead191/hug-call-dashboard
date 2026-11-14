@@ -24,7 +24,7 @@ import {
   useGetDashboardMetricsQuery,
   useGetDashboardChartsQuery,
   SuperAdminMetrics,
-} from "../../api/dashboardApi";
+} from "@/api";
 import { StatCard } from "@/components/common/StatCard";
 import { PageHeader } from "@/components/common/PageHeader";
 import { formatMinorCurrency, formatNumber } from "@/lib/formatters";

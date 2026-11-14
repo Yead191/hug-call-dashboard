@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { ColumnDef } from "@tanstack/react-table";
-import { useGetAuditLogsQuery } from "../../api/auditLogsApi";
+import { useGetAuditLogsQuery } from "@/api";
 import { AuditLogEntity } from "@/mocks/data/mockEntities";
 import { PageHeader } from "@/components/common/PageHeader";
 import { DataTable } from "@/components/common/DataTable";

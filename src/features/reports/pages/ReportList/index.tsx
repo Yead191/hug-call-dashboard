@@ -2,7 +2,7 @@ import React, { useState, useMemo } from "react";
 import { ColumnDef } from "@tanstack/react-table";
 import { CheckCircle, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
-import { useGetReportsQuery, useResolveReportMutation } from "../../api/reportsApi";
+import { useGetReportsQuery, useResolveReportMutation } from "@/api";
 import { ReportEntity } from "@/mocks/data/mockEntities";
 import { PageHeader } from "@/components/common/PageHeader";
 import { DataTable } from "@/components/common/DataTable";

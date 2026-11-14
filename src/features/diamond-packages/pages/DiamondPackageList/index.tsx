@@ -1,6 +1,6 @@
 import React from "react";
 import { Gem, Sparkles, Check } from "lucide-react";
-import { useGetDiamondPackagesQuery } from "../../api/diamondPackagesApi";
+import { useGetDiamondPackagesQuery } from "@/api";
 import { PageHeader } from "@/components/common/PageHeader";
 import { formatMinorCurrency, formatDiamonds } from "@/lib/formatters";
 

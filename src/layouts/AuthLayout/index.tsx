@@ -26,7 +26,10 @@ export const AuthLayout: React.FC = () => {
 
       {/* Footer */}
       <div className="text-center text-xs text-slate-500 py-4 max-w-6xl w-full mx-auto">
-        <p>&copy; {new Date().getFullYear()} HugCall HQ. All rights reserved. Enterprise Administration & Operations.</p>
+        <p>
+          &copy; {new Date().getFullYear()} HugCall. All rights reserved. Enterprise Administration
+          & Operations.
+        </p>
       </div>
     </div>
   );

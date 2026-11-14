@@ -6,7 +6,7 @@ import {
   useGetBuyRequestsQuery,
   useApproveBuyRequestMutation,
   useRejectBuyRequestMutation,
-} from "../../api/buyRequestsApi";
+} from "@/api";
 import { BuyRequestEntity } from "@/mocks/data/mockEntities";
 import { PageHeader } from "@/components/common/PageHeader";
 import { DataTable } from "@/components/common/DataTable";

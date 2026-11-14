@@ -1,7 +1,7 @@
 import React from "react";
 import * as Popover from "@radix-ui/react-popover";
 import { Bell, CheckCheck, AlertTriangle, ShieldAlert, CheckCircle2, Info } from "lucide-react";
-import { useGetNotificationsQuery, useMarkAllAsReadMutation } from "@/features/notifications/api/notificationsApi";
+import { useGetNotificationsQuery, useMarkAllAsReadMutation } from "@/api";
 import { formatRelativeDate } from "@/lib/date";
 
 export const NotificationMenu: React.FC = () => {

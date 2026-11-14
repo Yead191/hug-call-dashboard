@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import { lazy } from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import { ROUTES } from "./routePaths";
@@ -30,11 +31,11 @@ const PartyRoomListPage = lazy(() => import("@/features/party-rooms/pages/PartyR
 const GameListPage = lazy(() => import("@/features/games/pages/GameList"));
 const BanListPage = lazy(() => import("@/features/bans/pages/BanList"));
 const SuspensionListPage = lazy(() => import("@/features/suspensions/pages/SuspensionList"));
-const AgencyHostListPage = lazy(() => import("@/features/host-management/pages/AgencyHostList"));
-const EarningsOverviewPage = lazy(() => import("@/features/earnings-commissions/pages/EarningsOverview"));
-const DiamondSalesPage = lazy(() => import("@/features/diamonds-sell/pages/DiamondSales"));
-const HelpCenterPage = lazy(() => import("@/features/help-center/pages/HelpCenter"));
-const TermsConditionsPage = lazy(() => import("@/features/terms-conditions/pages/TermsConditions"));
+const AgencyHostListPage = lazy(() => import("@/features/agency/pages/HostManagement"));
+const EarningsOverviewPage = lazy(() => import("@/features/agency/pages/EarningsCommissions"));
+const DiamondSalesPage = lazy(() => import("@/features/agency/pages/DiamondsSell"));
+const HelpCenterPage = lazy(() => import("@/features/agency/pages/HelpCenter"));
+const TermsConditionsPage = lazy(() => import("@/features/agency/pages/TermsConditions"));
 const AuditLogListPage = lazy(() => import("@/features/audit-logs/pages/AuditLogList"));
 const PlatformSettingsPage = lazy(() => import("@/features/settings/pages/PlatformSettings"));
 const AccountSettingsPage = lazy(() => import("@/features/settings/pages/AccountSettings"));

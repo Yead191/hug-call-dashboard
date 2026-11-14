@@ -6,7 +6,7 @@ import {
   useGetUsersQuery,
   useBanUserMutation,
   useSuspendUserMutation,
-} from "../../api/usersApi";
+} from "@/api";
 import { PlatformUserEntity } from "@/mocks/data/mockEntities";
 import { PageHeader } from "@/components/common/PageHeader";
 import { DataTable } from "@/components/common/DataTable";

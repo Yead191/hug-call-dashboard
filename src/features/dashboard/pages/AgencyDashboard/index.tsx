@@ -12,7 +12,7 @@ import {
 import {
   useGetDashboardMetricsQuery,
   AgencyMetrics,
-} from "../../api/dashboardApi";
+} from "@/api";
 import { useAuth } from "@/hooks/useAuth";
 import { StatCard } from "@/components/common/StatCard";
 import { PageHeader } from "@/components/common/PageHeader";

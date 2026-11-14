@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { useAppDispatch, useAppSelector } from "@/app/store";
 import { logout as logoutAction } from "@/features/auth/slice/authSlice";
-import { baseApi } from "@/services/api/baseApi";
+import { baseApi } from "@/api";
 import {
   hasPermission as checkPermission,
   hasAnyPermission as checkAnyPermission,

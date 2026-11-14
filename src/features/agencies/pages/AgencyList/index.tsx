@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from "react";
 import { ColumnDef } from "@tanstack/react-table";
 import { Building2, Users } from "lucide-react";
-import { useGetAgenciesQuery } from "../../api/agenciesApi";
+import { useGetAgenciesQuery } from "@/api";
 import { AgencyEntity } from "@/mocks/data/mockEntities";
 import { PageHeader } from "@/components/common/PageHeader";
 import { DataTable } from "@/components/common/DataTable";

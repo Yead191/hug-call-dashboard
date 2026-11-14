@@ -1,6 +1,6 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { TypedUseSelectorHook, useDispatch, useSelector } from "react-redux";
-import { baseApi } from "@/services/api/baseApi";
+import { baseApi } from "@/api";
 import authReducer from "@/features/auth/slice/authSlice";
 
 export const store = configureStore({

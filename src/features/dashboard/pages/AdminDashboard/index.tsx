@@ -13,7 +13,7 @@ import {
 import {
   useGetDashboardMetricsQuery,
   AdminMetrics,
-} from "../../api/dashboardApi";
+} from "@/api";
 import { StatCard } from "@/components/common/StatCard";
 import { PageHeader } from "@/components/common/PageHeader";
 import { ROUTES } from "@/routes/routePaths";

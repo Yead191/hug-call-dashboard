@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import {
   useGetLiveStreamsQuery,
   useTerminateStreamMutation,
-} from "../../api/liveStreamsApi";
+} from "@/api";
 import { LiveStreamEntity } from "@/mocks/data/mockEntities";
 import { PageHeader } from "@/components/common/PageHeader";
 import { DataTable } from "@/components/common/DataTable";

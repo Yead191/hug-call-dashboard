@@ -6,7 +6,7 @@ import {
   useGetWithdrawalsQuery,
   useApproveWithdrawalMutation,
   useRejectWithdrawalMutation,
-} from "../../api/withdrawalsApi";
+} from "@/api";
 import { WithdrawalEntity } from "@/mocks/data/mockEntities";
 import { PageHeader } from "@/components/common/PageHeader";
 import { DataTable } from "@/components/common/DataTable";

@@ -1,6 +1,6 @@
 import React from "react";
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
-import { PaginationMeta } from "@/services/api/api.types";
+import { PaginationMeta } from "@/api";
 import { APP_CONFIG } from "@/config/app.config";
 
 export interface DataTablePaginationProps {

@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Loader2, Mail } from "lucide-react";
 import { toast } from "sonner";
-import { useForgotPasswordMutation } from "../../api/authApi";
+import { useForgotPasswordMutation } from "@/api";
 import { forgotPasswordSchema, ForgotPasswordFormData } from "../../schemas/auth.schemas";
 import { ROUTES } from "@/routes/routePaths";
 
