@@ -7,6 +7,7 @@ export interface AppLogoProps {
   iconOnly?: boolean;
   linkToDashboard?: boolean;
   size?: "sm" | "md" | "lg";
+  title?: string;
 }
 
 export const AppLogo: React.FC<AppLogoProps> = ({
@@ -14,6 +15,7 @@ export const AppLogo: React.FC<AppLogoProps> = ({
   iconOnly = false,
   linkToDashboard = true,
   size = "md",
+  title = "HugCall",
 }) => {
   const iconSizeClasses = {
     sm: "w-6 h-6",
@@ -32,18 +34,15 @@ export const AppLogo: React.FC<AppLogoProps> = ({
       <div className="relative flex items-center justify-center shrink-0">
         <img
           src="/favicon.png"
-          alt="HugCall"
-          className={`${iconSizeClasses} object-contain drop-shadow-[0_0_12px_rgba(109,248,251,0.35)]`}
+          alt={title}
+          className={`${iconSizeClasses} object-contain drop-shadow-[0_0_12px_rgba(255,255,255,0.2)]`}
         />
       </div>
 
       {!iconOnly && (
-        <div className="flex items-baseline gap-1.5 leading-none">
-          <span className={`tracking-tight text-white ${textSizeClasses}`}>
-            Hug<span className="text-[#6DF8FB]">Call</span>
-          </span>
-          <span className="text-[10px] uppercase font-semibold tracking-wider text-[#A78BFA] px-1.5 py-0.5 rounded bg-[#2A1A50] border border-[#362168]">
-            HQ
+        <div className="flex items-center leading-none">
+          <span className={`tracking-tight text-white font-bold ${textSizeClasses}`}>
+            {title}
           </span>
         </div>
       )}

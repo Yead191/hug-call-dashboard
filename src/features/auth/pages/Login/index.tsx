@@ -4,13 +4,16 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Eye, EyeOff, Loader2, Lock, Mail, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
-import { useLoginMutation } from "../../api/authApi";
+import { useAppDispatch } from "@/app/store";
+import { setCredentials } from "../../slice/authSlice";
+import { DEMO_USERS } from "@/mocks/data/mockUsers";
 import { loginSchema, LoginFormData } from "../../schemas/auth.schemas";
 import { ROUTES } from "@/routes/routePaths";
 
 export const LoginPage: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
-  const [login, { isLoading }] = useLoginMutation();
+  const [isLoading, setIsLoading] = useState(false);
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -28,29 +31,35 @@ export const LoginPage: React.FC = () => {
     },
   });
 
-  const onSubmit = async (data: LoginFormData) => {
-    try {
-      const res = await login(data).unwrap();
-      toast.success(`Welcome back, ${res.data.user.fullName}!`);
-
-      // Safe navigation: return to previous location if valid, otherwise go to dashboard
-      const from = (location.state as { from?: string })?.from;
-      const destination = from && from.startsWith("/") && from !== ROUTES.LOGIN
-        ? from
-        : ROUTES.DASHBOARD;
-
-      navigate(destination, { replace: true });
-    } catch (err: unknown) {
-      const errorMessage =
-        (err as { data?: { message?: string } })?.data?.message ||
-        "Authentication failed. Please verify your credentials.";
-      toast.error(errorMessage);
+  const performLogin = (email: string) => {
+    setIsLoading(true);
+    const demo = DEMO_USERS[email.toLowerCase()];
+    if (!demo) {
+      setIsLoading(false);
+      toast.error("Account not recognized. Try one of the demo accounts below.");
+      return;
     }
+
+    const { passwordHash: _, ...safeUser } = demo;
+    dispatch(setCredentials({ user: safeUser }));
+    toast.success(`Welcome back, ${safeUser.fullName}! (${safeUser.role.replace("_", " ")})`);
+
+    const from = (location.state as { from?: string })?.from;
+    const destination =
+      from && from.startsWith("/") && from !== ROUTES.LOGIN ? from : ROUTES.DASHBOARD;
+
+    setIsLoading(false);
+    navigate(destination, { replace: true });
   };
 
-  const setDemoAccount = (email: string) => {
+  const onSubmit = (data: LoginFormData) => {
+    performLogin(data.email);
+  };
+
+  const handleQuickSwitch = (email: string) => {
     setValue("email", email);
     setValue("password", "Password123!");
+    performLogin(email);
   };
 
   return (
@@ -60,7 +69,7 @@ export const LoginPage: React.FC = () => {
           Sign In to HugCall
         </h2>
         <p className="text-xs text-slate-400">
-          Enter your authorized administrator credentials
+          Select a role or enter your administrator credentials
         </p>
       </div>
 
@@ -148,31 +157,31 @@ export const LoginPage: React.FC = () => {
         </button>
       </form>
 
-      {/* Demo Credentials Quick-Switch */}
+      {/* 1-Click Instant Demo Login Buttons */}
       <div className="pt-4 border-t border-[#362168]/70">
-        <div className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
+        <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
           <ShieldCheck className="w-3.5 h-3.5 text-[#6DF8FB]" />
-          Quick Switch Demo Accounts:
+          Instant 1-Click Role Login:
         </div>
         <div className="grid grid-cols-3 gap-2">
           <button
             type="button"
-            onClick={() => setDemoAccount("superadmin@hugcall.com")}
-            className="py-1.5 px-2 rounded-lg bg-[#2A1A50] hover:bg-[#362168] border border-[#362168] text-[11px] font-semibold text-slate-200 transition-colors cursor-pointer text-center"
+            onClick={() => handleQuickSwitch("superadmin@hugcall.com")}
+            className="py-2 px-2 rounded-lg bg-[#2A1A50] hover:bg-[#362168] border border-[#362168] text-[11px] font-bold text-slate-200 hover:text-[#6DF8FB] transition-colors cursor-pointer text-center"
           >
             Super Admin
           </button>
           <button
             type="button"
-            onClick={() => setDemoAccount("admin@hugcall.com")}
-            className="py-1.5 px-2 rounded-lg bg-[#2A1A50] hover:bg-[#362168] border border-[#362168] text-[11px] font-semibold text-slate-200 transition-colors cursor-pointer text-center"
+            onClick={() => handleQuickSwitch("admin@hugcall.com")}
+            className="py-2 px-2 rounded-lg bg-[#2A1A50] hover:bg-[#362168] border border-[#362168] text-[11px] font-bold text-slate-200 hover:text-[#6DF8FB] transition-colors cursor-pointer text-center"
           >
-            Operations Admin
+            Operations
           </button>
           <button
             type="button"
-            onClick={() => setDemoAccount("agency@hugcall.com")}
-            className="py-1.5 px-2 rounded-lg bg-[#2A1A50] hover:bg-[#362168] border border-[#362168] text-[11px] font-semibold text-slate-200 transition-colors cursor-pointer text-center"
+            onClick={() => handleQuickSwitch("agency@hugcall.com")}
+            className="py-2 px-2 rounded-lg bg-[#2A1A50] hover:bg-[#362168] border border-[#362168] text-[11px] font-bold text-slate-200 hover:text-[#6DF8FB] transition-colors cursor-pointer text-center"
           >
             Agency Portal
           </button>

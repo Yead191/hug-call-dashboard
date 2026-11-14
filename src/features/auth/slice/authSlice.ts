@@ -9,10 +9,12 @@ interface AuthSliceState {
   error: string | null;
 }
 
+const initialStoredUser = authStorage.getStoredUser();
+
 const initialState: AuthSliceState = {
-  user: null,
-  isAuthenticated: false,
-  isLoading: true,
+  user: initialStoredUser,
+  isAuthenticated: !!initialStoredUser,
+  isLoading: false,
   error: null,
 };
 
@@ -20,20 +22,18 @@ export const authSlice = createSlice({
   name: "auth",
   initialState,
   reducers: {
-    setCredentials: (
-      state,
-      action: PayloadAction<{ user: User }>
-    ) => {
+    setCredentials: (state, action: PayloadAction<{ user: User }>) => {
       state.user = action.payload.user;
       state.isAuthenticated = true;
       state.isLoading = false;
       state.error = null;
-      authStorage.setStoredRole(action.payload.user.role);
+      authStorage.setStoredUser(action.payload.user);
     },
     setUser: (state, action: PayloadAction<User>) => {
       state.user = action.payload;
       state.isAuthenticated = true;
       state.isLoading = false;
+      authStorage.setStoredUser(action.payload);
     },
     logout: (state) => {
       state.user = null;
