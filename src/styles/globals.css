@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --background: #130538;
+    --foreground: #F8FAFC;
+
+    --card: #2A1A50;
+    --card-foreground: #F8FAFC;
+
+    --popover: #241448;
+    --popover-foreground: #F8FAFC;
+
+    --primary: #6DF8FB;
+    --primary-foreground: #0A0A1E;
+
+    --secondary: #A78BFA;
+    --secondary-foreground: #0A0A1E;
+
+    --muted: #1F1142;
+    --muted-foreground: #94A3B8;
+
+    --accent: #331F63;
+    --accent-foreground: #6DF8FB;
+
+    --destructive: #F87171;
+    --destructive-foreground: #FFFFFF;
+
+    --success: #22C55E;
+    --success-foreground: #FFFFFF;
+
+    --warning: #F59E0B;
+    --warning-foreground: #0A0A1E;
+
+    --info: #38BDF8;
+    --info-foreground: #0A0A1E;
+
+    --border: #362168;
+    --input: #362168;
+    --ring: #6DF8FB;
+
+    --sidebar-background: #1F1142;
+    --sidebar-foreground: #E2E8F0;
+    --sidebar-primary: #6DF8FB;
+    --sidebar-primary-foreground: #0A0A1E;
+    --sidebar-accent: #2A1A50;
+    --sidebar-accent-foreground: #FFFFFF;
+    --sidebar-border: #2D1A56;
+    --sidebar-ring: #6DF8FB;
+
+    --radius: 0.5rem;
+  }
+
+  * {
+    border-color: var(--border);
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+/* Custom scrollbars for dark enterprise theme */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #130538;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #362168;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #4C2D8E;
+}

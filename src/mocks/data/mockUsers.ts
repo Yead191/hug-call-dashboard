@@ -1,0 +1,36 @@
+import { User } from "@/types/auth.types";
+
+export const DEMO_USERS: Record<string, User & { passwordHash: string }> = {
+  "superadmin@hugcall.com": {
+    id: "usr-super-01",
+    fullName: "Alex Rivera",
+    email: "superadmin@hugcall.com",
+    role: "SUPER_ADMIN",
+    status: "ACTIVE",
+    avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+    createdAt: "2025-01-10T08:00:00Z",
+    passwordHash: "Password123!",
+  },
+  "admin@hugcall.com": {
+    id: "usr-admin-01",
+    fullName: "Sarah Chen",
+    email: "admin@hugcall.com",
+    role: "ADMIN",
+    status: "ACTIVE",
+    avatarUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
+    createdAt: "2025-02-15T10:30:00Z",
+    passwordHash: "Password123!",
+  },
+  "agency@hugcall.com": {
+    id: "usr-agency-01",
+    fullName: "Elena Rostova",
+    email: "agency@hugcall.com",
+    role: "AGENCY",
+    agencyId: "agn-001",
+    agencyName: "Royal Stars Media",
+    status: "ACTIVE",
+    avatarUrl: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80",
+    createdAt: "2025-03-01T12:00:00Z",
+    passwordHash: "Password123!",
+  },
+};

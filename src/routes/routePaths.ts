@@ -1,0 +1,74 @@
+export const ROUTES = {
+  // Public Auth
+  LOGIN: "/login",
+  FORGOT_PASSWORD: "/forgot-password",
+  RESET_PASSWORD: "/reset-password",
+  VERIFY_OTP: "/verify-otp",
+
+  // Core Dashboards
+  DASHBOARD: "/dashboard",
+
+  // Core Management
+  ADMINS: "/admins",
+  ADMIN_DETAILS: (id: string = ":id") => `/admins/${id}`,
+  AGENCIES: "/agencies",
+  AGENCY_DETAILS: (id: string = ":id") => `/agencies/${id}`,
+  USERS: "/users",
+  USER_DETAILS: (id: string = ":id") => `/users/${id}`,
+  HOSTS: "/hosts",
+  HOST_DETAILS: (id: string = ":id") => `/hosts/${id}`,
+  VERIFICATION: "/verification",
+  VERIFICATION_DETAILS: (id: string = ":id") => `/verification/${id}`,
+
+  // Streaming & Social
+  LIVE_STREAMS: "/live-streams",
+  LIVE_STREAM_DETAILS: (id: string = ":id") => `/live-streams/${id}`,
+  PARTY_ROOMS: "/party-rooms",
+  PARTY_ROOM_DETAILS: (id: string = ":id") => `/party-rooms/${id}`,
+  GAMES: "/games",
+  GAME_DETAILS: (id: string = ":id") => `/games/${id}`,
+
+  // Financial Workflows
+  DIAMOND_PACKAGES: "/diamond-packages",
+  BUY_REQUESTS: "/buy-requests",
+  BUY_REQUEST_DETAILS: (id: string = ":id") => `/buy-requests/${id}`,
+  WITHDRAWALS: "/withdrawals",
+  WITHDRAWAL_DETAILS: (id: string = ":id") => `/withdrawals/${id}`,
+  TRANSACTIONS: "/transactions",
+  TRANSACTION_DETAILS: (id: string = ":id") => `/transactions/${id}`,
+
+  // Safety & Moderation
+  REPORTS: "/reports",
+  MODERATION_REPORTS: "/moderation/reports",
+  SAFETY_REPORTS: "/safety/reports",
+  BANS: "/bans",
+  SUSPENSIONS: "/suspensions",
+
+  // Agency Specific Workflows
+  HOST_MANAGEMENT: "/host-management",
+  EARNINGS_COMMISSIONS: "/earnings-commissions",
+  DIAMONDS_SELL: "/diamonds-sell",
+  HELP_CENTER: "/help-center",
+  TERMS_CONDITIONS: "/terms-conditions",
+
+  // Operations & Support
+  DISPUTES: "/disputes",
+  DISPUTE_DETAILS: (id: string = ":id") => `/disputes/${id}`,
+  SUPPORT_TICKETS: "/support-tickets",
+  TICKET_DETAILS: (id: string = ":id") => `/support-tickets/${id}`,
+  NOTIFICATIONS: "/notifications",
+  AUDIT_LOGS: "/audit-logs",
+  SYSTEM_LOGS: "/system-logs",
+  ROLES_PERMISSIONS: "/roles-permissions",
+
+  // Settings
+  SETTINGS: "/settings",
+  ACCOUNT_SETTINGS: "/account-settings",
+  SECURITY_SETTINGS: "/security-settings",
+  PROFILE_SETTINGS: "/profile-settings",
+  SYSTEM_CONFIGURATION: "/system-configuration",
+
+  // Errors
+  FORBIDDEN: "/403",
+  NOT_FOUND: "/404",
+} as const;
