@@ -27,7 +27,11 @@ export const resetPasswordSchema = z
 export type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;
 
 export const verifyOtpSchema = z.object({
-  code: z.string().length(6, "OTP code must be exactly 6 digits"),
+  code: z
+    .string()
+    .min(4, "OTP code must be at least 4 digits")
+    .max(6, "OTP code must be at most 6 digits")
+    .regex(/^\d+$/, "OTP code must only contain digits"),
 });
 
 export type VerifyOtpFormData = z.infer<typeof verifyOtpSchema>;

@@ -34,7 +34,7 @@ export const DiamondsSellPage: React.FC = () => {
         <div className="flex items-center justify-between p-4 rounded-xl bg-[#130538] border border-[#362168]">
           <div>
             <span className="text-xs text-slate-400 block">Agency Wholesale Diamond Reserve:</span>
-            <div className="text-xl font-extrabold text-[#6DF8FB] mt-0.5">
+            <div className="text-xl font-bold text-[#6DF8FB] mt-0.5">
               1,250,000 💎
             </div>
           </div>

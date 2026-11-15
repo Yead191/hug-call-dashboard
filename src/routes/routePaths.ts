@@ -3,6 +3,7 @@ export const ROUTES = {
   LOGIN: "/login",
   FORGOT_PASSWORD: "/forgot-password",
   RESET_PASSWORD: "/reset-password",
+  RESET_ACCOUNT: "/reset-account",
   VERIFY_OTP: "/verify-otp",
 
   // Core Dashboards

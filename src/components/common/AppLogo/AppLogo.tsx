@@ -30,8 +30,8 @@ export const AppLogo: React.FC<AppLogoProps> = ({
   const textSizeClasses = {
     sm: "text-base font-bold",
     md: "text-xl font-bold",
-    lg: "text-2xl font-extrabold",
-    xl: "text-3xl font-extrabold",
+    lg: "text-2xl font-bold",
+    xl: "text-3xl font-bold",
   }[size];
 
   const isVertical = orientation === "vertical";

@@ -9,7 +9,7 @@ export const ForbiddenPage: React.FC = () => {
       <div className="p-4 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20 mb-6">
         <ShieldAlert className="w-12 h-12" />
       </div>
-      <h1 className="text-3xl font-extrabold text-white tracking-tight mb-2">
+      <h1 className="text-3xl font-bold text-white tracking-tight mb-2">
         403 - Access Denied
       </h1>
       <p className="text-sm text-slate-400 max-w-md mb-8 leading-relaxed">

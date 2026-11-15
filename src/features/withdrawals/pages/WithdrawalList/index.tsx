@@ -100,7 +100,7 @@ export const WithdrawalListPage: React.FC = () => {
         id: "amount",
         header: "Payout Amount",
         cell: ({ row }) => (
-          <div className="text-sm font-extrabold text-[#6DF8FB]">
+          <div className="text-sm font-bold text-[#6DF8FB]">
             {formatMinorCurrency(row.original.amountMinor, row.original.currency)}
           </div>
         ),

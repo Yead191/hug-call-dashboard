@@ -122,6 +122,31 @@ export const ROUTE_TITLES: Record<string, RouteTitleInfo> = {
     category: "Operations",
     description: "Immutable security trail of administrative actions, edits, and overrides",
   },
+  [ROUTES.LOGIN]: {
+    title: "Sign In",
+    category: "Authentication",
+    description: "Enterprise administration and operations sign in",
+  },
+  [ROUTES.FORGOT_PASSWORD]: {
+    title: "Forgot Password",
+    category: "Authentication",
+    description: "Account recovery and security credential dispatch",
+  },
+  [ROUTES.VERIFY_OTP]: {
+    title: "Verify Security Code",
+    category: "Authentication",
+    description: "Multi-factor OTP verification",
+  },
+  [ROUTES.RESET_PASSWORD]: {
+    title: "Reset Password",
+    category: "Authentication",
+    description: "Configure new account password",
+  },
+  [ROUTES.RESET_ACCOUNT]: {
+    title: "Reset Account",
+    category: "Authentication",
+    description: "Configure new account password",
+  },
   [ROUTES.SETTINGS]: {
     title: "Platform Settings",
     category: "System",

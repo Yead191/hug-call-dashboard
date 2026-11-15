@@ -136,6 +136,21 @@ export function handleMockRequest(
     return { success: true, data: null };
   }
 
+  // 3a. Auth Forgot Password
+  if (cleanUrl === "auth/forgot-password" && method === "POST") {
+    return { success: true, message: "Security OTP code dispatched to email", data: null };
+  }
+
+  // 3b. Auth Verify OTP
+  if (cleanUrl === "auth/verify-otp" && method === "POST") {
+    return { success: true, message: "OTP code verified successfully", data: { resetToken: "mock-reset-token" } };
+  }
+
+  // 3c. Auth Reset Password
+  if (cleanUrl === "auth/reset-password" && method === "POST") {
+    return { success: true, message: "Password updated successfully", data: null };
+  }
+
   // 4. Dashboard Metrics
   if (cleanUrl.startsWith("dashboard/metrics")) {
     const role = getParam("role") || "SUPER_ADMIN";

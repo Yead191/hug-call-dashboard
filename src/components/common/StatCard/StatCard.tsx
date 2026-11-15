@@ -47,7 +47,7 @@ export const StatCard: React.FC<StatCardProps> = ({
       </div>
 
       <div className="flex items-baseline justify-between gap-2">
-        <div className="text-2xl font-extrabold text-white tracking-tight">
+        <div className="text-2xl font-bold text-white tracking-tight">
           {value}
         </div>
         {change && (

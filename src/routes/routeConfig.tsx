@@ -15,6 +15,8 @@ import { RoleGuard } from "./guards/RoleGuard";
 // Pages
 const LoginPage = lazy(() => import("@/features/auth/pages/Login"));
 const ForgotPasswordPage = lazy(() => import("@/features/auth/pages/ForgotPassword"));
+const VerifyOtpPage = lazy(() => import("@/features/auth/pages/VerifyOtp"));
+const ResetPasswordPage = lazy(() => import("@/features/auth/pages/ResetPassword"));
 const DashboardRouter = lazy(() => import("@/features/dashboard/pages/DashboardRouter"));
 
 const UserListPage = lazy(() => import("@/features/users/pages/UserList"));
@@ -54,6 +56,9 @@ export const router = createBrowserRouter([
         children: [
           { path: ROUTES.LOGIN, element: <LoginPage /> },
           { path: ROUTES.FORGOT_PASSWORD, element: <ForgotPasswordPage /> },
+          { path: ROUTES.VERIFY_OTP, element: <VerifyOtpPage /> },
+          { path: ROUTES.RESET_PASSWORD, element: <ResetPasswordPage /> },
+          { path: ROUTES.RESET_ACCOUNT, element: <ResetPasswordPage /> },
         ],
       },
     ],

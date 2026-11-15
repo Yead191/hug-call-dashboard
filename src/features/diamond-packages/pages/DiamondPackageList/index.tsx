@@ -23,7 +23,7 @@ export const DiamondPackageListPage: React.FC = () => {
           >
             {pkg.badge && (
               <div className="absolute top-4 right-4">
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#6DF8FB]/20 text-[#6DF8FB] border border-[#6DF8FB]/40 uppercase tracking-wider">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#6DF8FB]/20 text-[#6DF8FB] border border-[#6DF8FB]/40 uppercase tracking-wider">
                   {pkg.badge}
                 </span>
               </div>
@@ -39,7 +39,7 @@ export const DiamondPackageListPage: React.FC = () => {
               </h3>
 
               <div className="mt-4 space-y-1">
-                <div className="text-2xl font-black text-white tracking-tight">
+                <div className="text-2xl font-bold text-white tracking-tight">
                   {formatDiamonds(pkg.diamonds)}
                 </div>
                 {pkg.bonusDiamonds > 0 && (
@@ -54,7 +54,7 @@ export const DiamondPackageListPage: React.FC = () => {
             <div className="mt-8 pt-4 border-t border-[#362168]">
               <div className="flex items-baseline justify-between mb-4">
                 <span className="text-xs text-slate-400">Retail Price:</span>
-                <span className="text-xl font-extrabold text-[#6DF8FB]">
+                <span className="text-xl font-bold text-[#6DF8FB]">
                   {formatMinorCurrency(pkg.priceMinor, pkg.currency)}
                 </span>
               </div>

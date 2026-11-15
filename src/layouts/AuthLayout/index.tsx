@@ -1,6 +1,5 @@
 import React, { Suspense } from "react";
 import { Outlet } from "react-router-dom";
-import { PageLoader } from "@/components/common/PageLoader";
 
 export const AuthLayout: React.FC = () => {
   return (
@@ -25,7 +24,7 @@ export const AuthLayout: React.FC = () => {
           {/* Subtle cyan glow line along top card edge */}
           <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#6DF8FB] to-transparent" />
 
-          <Suspense fallback={<PageLoader message="Loading security module..." />}>
+          <Suspense fallback={null}>
             <Outlet />
           </Suspense>
         </div>

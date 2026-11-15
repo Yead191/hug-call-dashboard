@@ -9,7 +9,7 @@ export const NotFoundPage: React.FC = () => {
       <div className="p-4 rounded-full bg-[#2A1A50] text-[#6DF8FB] border border-[#362168] mb-6">
         <Compass className="w-12 h-12" />
       </div>
-      <h1 className="text-3xl font-extrabold text-white tracking-tight mb-2">
+      <h1 className="text-3xl font-bold text-white tracking-tight mb-2">
         404 - Page Not Found
       </h1>
       <p className="text-sm text-slate-400 max-w-md mb-8 leading-relaxed">
