@@ -11,6 +11,7 @@ import { DashboardLayout } from "@/layouts/DashboardLayout";
 import { ProtectedRoute } from "./guards/ProtectedRoute";
 import { PublicOnlyRoute } from "./guards/PublicOnlyRoute";
 import { RoleGuard } from "./guards/RoleGuard";
+import AdminListPage from "@/features/admins";
 
 // Pages
 const LoginPage = lazy(() => import("@/features/auth/pages/Login"));
@@ -26,9 +27,11 @@ const WithdrawalListPage = lazy(() => import("@/features/withdrawals/pages/Withd
 const ReportListPage = lazy(() => import("@/features/reports/pages/ReportList"));
 const BuyRequestListPage = lazy(() => import("@/features/buy-requests/pages/BuyRequestList"));
 const LiveStreamListPage = lazy(() => import("@/features/live-streams/pages/LiveStreamList"));
-const DiamondPackageListPage = lazy(() => import("@/features/diamond-packages/pages/DiamondPackageList"));
+const DiamondPackageListPage = lazy(
+  () => import("@/features/diamond-packages/pages/DiamondPackageList")
+);
 const VerificationQueuePage = lazy(() => import("@/features/verification/pages/VerificationQueue"));
-const AdminListPage = lazy(() => import("@/features/admins/pages/AdminList"));
+
 const PartyRoomListPage = lazy(() => import("@/features/party-rooms/pages/PartyRoomList"));
 const GameListPage = lazy(() => import("@/features/games/pages/GameList"));
 const BanListPage = lazy(() => import("@/features/bans/pages/BanList"));
@@ -129,9 +132,7 @@ export const router = createBrowserRouter([
           // Shared Settings
           {
             element: <RoleGuard allowedRoles={["SUPER_ADMIN", "AGENCY"]} />,
-            children: [
-              { path: ROUTES.SETTINGS, element: <PlatformSettingsPage /> },
-            ],
+            children: [{ path: ROUTES.SETTINGS, element: <PlatformSettingsPage /> }],
           },
 
           { path: ROUTES.PROFILE_SETTINGS, element: <ProfileSettingsPage /> },
