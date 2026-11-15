@@ -11,7 +11,7 @@ import { DashboardLayout } from "@/layouts/DashboardLayout";
 import { ProtectedRoute } from "./guards/ProtectedRoute";
 import { PublicOnlyRoute } from "./guards/PublicOnlyRoute";
 import { RoleGuard } from "./guards/RoleGuard";
-import AdminListPage from "@/features/admins";
+import { AdminListPage, AdminDetailsPage } from "@/features/admins";
 
 // Pages
 const LoginPage = lazy(() => import("@/features/auth/pages/Login"));
@@ -83,6 +83,7 @@ export const router = createBrowserRouter([
             element: <RoleGuard allowedRoles={["SUPER_ADMIN"]} />,
             children: [
               { path: ROUTES.ADMINS, element: <AdminListPage /> },
+              { path: "/admins/:id", element: <AdminDetailsPage /> },
               { path: ROUTES.AGENCIES, element: <AgencyListPage /> },
               { path: ROUTES.DIAMOND_PACKAGES, element: <DiamondPackageListPage /> },
               { path: ROUTES.REPORTS, element: <ReportListPage /> },

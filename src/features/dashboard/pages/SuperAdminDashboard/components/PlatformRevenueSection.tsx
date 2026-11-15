@@ -11,6 +11,13 @@ import {
   Pie,
   Cell,
 } from "recharts";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export interface DailyRevenuePoint {
   day: string;
@@ -59,15 +66,18 @@ export const PlatformRevenueSection: React.FC = () => {
         </div>
 
         {/* Local time filter */}
-        <select
-          value={revenueFilter}
-          onChange={(e) => setRevenueFilter(e.target.value)}
-          className="px-3 py-1.5 rounded-full bg-[#130538] border border-[#362168] text-xs font-semibold text-slate-300 hover:text-white focus:outline-none focus:border-[#6DF8FB] cursor-pointer"
-        >
-          <option value="7d">Last 7 Days</option>
-          <option value="30d">Last 30 Days</option>
-          <option value="this_month">This Month</option>
-        </select>
+        <div className="w-[130px]">
+          <Select value={revenueFilter} onValueChange={setRevenueFilter}>
+            <SelectTrigger className="rounded-full bg-[#130538] border-[#362168] text-xs font-semibold text-slate-300 hover:text-white">
+              <SelectValue placeholder="Select period" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="7d">Last 7 Days</SelectItem>
+              <SelectItem value="30d">Last 30 Days</SelectItem>
+              <SelectItem value="this_month">This Month</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       {/* Grid: Bar Chart (Left) + Donut Breakdown (Right) */}
