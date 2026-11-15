@@ -22,7 +22,7 @@ const DashboardRouter = lazy(() => import("@/features/dashboard/pages/DashboardR
 
 const UserListPage = lazy(() => import("@/features/users/pages/UserList"));
 const HostListPage = lazy(() => import("@/features/hosts/pages/HostList"));
-const AgencyListPage = lazy(() => import("@/features/agencies/pages/AgencyList"));
+const AgencyListPage = lazy(() => import("@/features/agencies"));
 const WithdrawalListPage = lazy(() => import("@/features/withdrawals/pages/WithdrawalList"));
 const ReportListPage = lazy(() => import("@/features/reports/pages/ReportList"));
 const BuyRequestListPage = lazy(() => import("@/features/buy-requests/pages/BuyRequestList"));
