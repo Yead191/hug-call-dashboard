@@ -180,7 +180,7 @@ export const PageLoader: React.FC<PageLoaderProps> = ({
       </div>
 
       {/* Brand name + message */}
-      {/* <div
+      <div
         className="mt-7 flex flex-col items-center gap-1.5"
         style={{ animation: "fade-up 0.6s ease-out 0.2s both" }}
       >
@@ -200,7 +200,7 @@ export const PageLoader: React.FC<PageLoaderProps> = ({
         <p className="text-[11px] font-medium text-slate-500 tracking-widest loader-dots">
           {message.replace(/\.*$/, "")}
         </p>
-      </div> */}
+      </div>
     </div>
   );
 };
