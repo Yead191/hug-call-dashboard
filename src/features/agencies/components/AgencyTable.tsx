@@ -17,7 +17,6 @@ import { AgencyEntity } from "@/features/shared/types";
 import { AgencyTableColumnVisibility } from "../types/agency.types";
 import { DiamondAmount } from "@/components/common/DiamondAmount";
 import { StatusBadge } from "@/components/common/StatusBadge";
-import { formatDate } from "@/lib/date";
 
 interface AgencyTableProps {
   agencies: AgencyEntity[];

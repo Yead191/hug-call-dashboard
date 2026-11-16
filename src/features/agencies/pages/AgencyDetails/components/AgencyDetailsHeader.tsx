@@ -62,7 +62,7 @@ export const AgencyDetailsHeader: React.FC<AgencyDetailsHeaderProps> = ({
       <div className="flex items-center gap-2 text-xs text-slate-400">
         <button
           type="button"
-          onClick={() => navigate("/agencies")}
+          onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate("/agencies"))}
           className="inline-flex items-center gap-1.5 text-slate-300 hover:text-[#6DF8FB] font-medium transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
