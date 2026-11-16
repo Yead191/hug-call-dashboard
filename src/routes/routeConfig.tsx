@@ -36,6 +36,7 @@ const WithdrawalListPage = lazy(() => import("@/features/withdrawals/pages/Withd
 const ReportListPage = lazy(() => import("@/features/reports/pages/ReportList"));
 const BuyRequestListPage = lazy(() => import("@/features/buy-requests/pages/BuyRequestList"));
 const LiveStreamListPage = lazy(() => import("@/features/live-streams/pages/LiveStreamList"));
+const LiveStreamDetailsPage = lazy(() => import("@/features/live-streams/pages/LiveStreamDetails"));
 const DiamondPackageListPage = lazy(
   () => import("@/features/diamond-packages/pages/DiamondPackageList")
 );
@@ -110,6 +111,7 @@ export const router = createBrowserRouter([
               { path: ROUTES.HOSTS, element: <HostListPage /> },
               { path: "/hosts/:id", element: <HostDetailsPage /> },
               { path: ROUTES.LIVE_STREAMS, element: <LiveStreamListPage /> },
+              { path: "/live-streams/:id", element: <LiveStreamDetailsPage /> },
               { path: ROUTES.PARTY_ROOMS, element: <PartyRoomListPage /> },
               { path: ROUTES.GAMES, element: <GameListPage /> },
               { path: ROUTES.BUY_REQUESTS, element: <BuyRequestListPage /> },

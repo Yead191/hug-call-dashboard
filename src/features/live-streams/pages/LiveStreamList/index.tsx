@@ -1,195 +1,289 @@
-import React, { useState, useMemo } from "react";
-import { ColumnDef } from "@tanstack/react-table";
-import { Users, StopCircle } from "lucide-react";
+import React, { useState, useMemo, useCallback } from "react";
+import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import {
-  useGetLiveStreamsQuery,
-  useTerminateStreamMutation,
-} from "@/api";
-import { LiveStreamEntity } from "@/mocks/data/mockEntities";
-import { PageHeader } from "@/components/common/PageHeader";
-import { DataTable } from "@/components/common/DataTable";
-import { DataTablePagination } from "@/components/common/DataTablePagination";
-import { SearchInput } from "@/components/common/SearchInput";
-import { StatusBadge } from "@/components/common/StatusBadge";
-import { ConfirmDialog } from "@/components/common/ConfirmDialog";
-import { PermissionGate } from "@/components/common/PermissionGate";
-import { formatDiamonds, formatNumber } from "@/lib/formatters";
-import { formatDateTime } from "@/lib/date";
+  getLiveStreams,
+  getLiveOverallStats,
+  terminateStreamSession,
+  issueStreamWarning,
+  toggleStreamChat,
+} from "../../mock/mockLiveStreams";
+import {
+  LiveStreamEntity,
+  LiveStreamFilterState,
+  LiveListTab,
+  LiveStreamColumnVisibility,
+} from "../../types/liveStream.types";
+import {
+  LiveStreamStatsCards,
+  LiveStreamFilterBar,
+  LiveStreamTable,
+  TerminateStreamModal,
+  IssueWarningModal,
+} from "./components";
 
 export const LiveStreamListPage: React.FC = () => {
-  const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(10);
-  const [search, setSearch] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [streams, setStreams] = useState<LiveStreamEntity[]>(() => getLiveStreams());
 
-  const [selectedStream, setSelectedStream] = useState<LiveStreamEntity | null>(null);
-  const [isTerminateOpen, setIsTerminateOpen] = useState(false);
+  // Filter state synced from URL query params
+  const filter: LiveStreamFilterState = useMemo(() => {
+    return {
+      search: searchParams.get("search") || "",
+      tab: (searchParams.get("tab") as LiveListTab) || "ALL",
+      status: (searchParams.get("status") as LiveStreamFilterState["status"]) || "ALL",
+      category: searchParams.get("category") || "ALL",
+      affiliation:
+        (searchParams.get("affiliation") as LiveStreamFilterState["affiliation"]) || "ALL",
+      hasReports: "ALL",
+      sortBy: (searchParams.get("sortBy") as LiveStreamFilterState["sortBy"]) || "currentViewers",
+      sortOrder: (searchParams.get("sortOrder") as "asc" | "desc") || "desc",
+      page: Number(searchParams.get("page")) || 1,
+      pageSize: 10,
+    };
+  }, [searchParams]);
 
-  const { data: response, isLoading } = useGetLiveStreamsQuery({
-    page,
-    limit,
-    search,
+  const updateFilters = useCallback(
+    (patch: Partial<LiveStreamFilterState>) => {
+      setSearchParams((prev) => {
+        Object.entries(patch).forEach(([key, val]) => {
+          if (val === undefined || val === "" || val === "ALL") {
+            prev.delete(key);
+          } else {
+            prev.set(key, String(val));
+          }
+        });
+        return prev;
+      });
+    },
+    [setSearchParams]
+  );
+
+  // Column visibility state (only core columns ON by default to perfectly fit laptop screens)
+  const [columnVisibility, setColumnVisibility] = useState<LiveStreamColumnVisibility>({
+    stream: true,
+    host: true,
+    audience: true,
+    diamonds: true,
+    duration: false, // secondary — toggle via Columns menu
+    reports: false,  // secondary — toggle via Columns menu
+    status: true,
+    actions: true,
   });
 
-  const [terminateStream, { isLoading: isTerminating }] = useTerminateStreamMutation();
+  const toggleColumn = (col: keyof LiveStreamColumnVisibility) => {
+    setColumnVisibility((prev) => ({ ...prev, [col]: !prev[col] }));
+  };
 
-  const handleTerminate = async () => {
-    if (!selectedStream) return;
+  // Modals
+  const [streamToTerminate, setStreamToTerminate] = useState<LiveStreamEntity | null>(null);
+  const [streamToWarn, setStreamToWarn] = useState<LiveStreamEntity | null>(null);
+
+  // Overall KPI stats
+  const overallStats = useMemo(() => getLiveOverallStats(), []);
+
+  // Filtered & Sorted streams
+  const filteredStreams = useMemo(() => {
+    return streams
+      .filter((s) => {
+        if (filter.tab === "LIVE" && s.status !== "LIVE") return false;
+        if (filter.tab === "REPORTED" && s.totalReports === 0) return false;
+        if (filter.tab === "ENDED" && s.status !== "ENDED") return false;
+        if (filter.tab === "TERMINATED" && s.status !== "TERMINATED") return false;
+
+        if (filter.search.trim()) {
+          const q = filter.search.toLowerCase();
+          const match =
+            s.title.toLowerCase().includes(q) ||
+            s.id.toLowerCase().includes(q) ||
+            s.host.name.toLowerCase().includes(q) ||
+            s.host.username.toLowerCase().includes(q) ||
+            (s.agency?.name && s.agency.name.toLowerCase().includes(q));
+          if (!match) return false;
+        }
+
+        if (filter.status !== "ALL" && s.status !== filter.status) return false;
+        if (filter.category !== "ALL" && s.category !== filter.category) return false;
+        if (filter.affiliation !== "ALL") {
+          if (filter.affiliation === "INDIVIDUAL" && s.registrationType !== "INDIVIDUAL") {
+            return false;
+          }
+          if (filter.affiliation === "AGENCY" && s.registrationType !== "AGENCY") {
+            return false;
+          }
+        }
+
+        return true;
+      })
+      .sort((a, b) => {
+        const factor = filter.sortOrder === "asc" ? 1 : -1;
+        if (filter.sortBy === "currentViewers") {
+          return (a.currentViewers - b.currentViewers) * factor;
+        }
+        if (filter.sortBy === "diamondsReceived") {
+          return (a.diamondsReceived - b.diamondsReceived) * factor;
+        }
+        if (filter.sortBy === "totalReports") {
+          return (a.totalReports - b.totalReports) * factor;
+        }
+        if (filter.sortBy === "durationSeconds") {
+          return (a.durationSeconds - b.durationSeconds) * factor;
+        }
+        return (new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime()) * factor;
+      });
+  }, [streams, filter]);
+
+  // Tab counts
+  const tabCounts = useMemo(() => {
+    return {
+      ALL: streams.length,
+      LIVE: streams.filter((s) => s.status === "LIVE").length,
+      REPORTED: streams.filter((s) => s.totalReports > 0).length,
+      ENDED: streams.filter((s) => s.status === "ENDED").length,
+      TERMINATED: streams.filter((s) => s.status === "TERMINATED").length,
+    };
+  }, [streams]);
+
+  // Moderation Handlers
+  const handleConfirmTerminate = (data: { reason: string; note: string; suspendHost: boolean }) => {
+    if (!streamToTerminate) return;
     try {
-      await terminateStream({
-        id: selectedStream.id,
-        reason: "Administrative intervention - Safety policy enforcement",
-      }).unwrap();
-      toast.success(`Stream "${selectedStream.title}" has been terminated.`);
-      setIsTerminateOpen(false);
-    } catch {
-      toast.error("Failed to terminate live broadcast.");
+      terminateStreamSession(streamToTerminate.id, data.reason, data.note);
+      setStreams(getLiveStreams());
+      toast.error(
+        `Stream "${streamToTerminate.title}" was terminated. Connection severed immediately.`
+      );
+    } finally {
+      setStreamToTerminate(null);
     }
   };
 
-  const columns = useMemo<ColumnDef<LiveStreamEntity>[]>(
-    () => [
-      {
-        id: "stream",
-        header: "Live Broadcast",
-        cell: ({ row }) => {
-          const s = row.original;
-          return (
-            <div className="flex items-center gap-3">
-              <div className="relative w-16 h-10 rounded-lg overflow-hidden border border-[#362168] shrink-0 bg-[#2A1A50]">
-                <img
-                  src={s.thumbnailUrl}
-                  alt={s.title}
-                  className="w-full h-full object-cover"
-                />
-                {s.status === "LIVE" && (
-                  <span className="absolute top-1 left-1 px-1 py-0.2 rounded text-[8px] font-bold bg-rose-600 text-white uppercase tracking-wider">
-                    LIVE
-                  </span>
-                )}
-              </div>
-              <div className="space-y-0.5">
-                <div className="font-bold text-white text-xs line-clamp-1 max-w-xs">
-                  {s.title}
-                </div>
-                <div className="text-[11px] text-slate-400">
-                  By {s.streamerName} • <span className="text-[#A78BFA] font-medium">{s.category}</span>
-                </div>
-              </div>
-            </div>
-          );
-        },
-      },
-      {
-        id: "viewers",
-        header: "Audience",
-        cell: ({ row }) => (
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-200">
-            <Users className="w-3.5 h-3.5 text-[#6DF8FB]" />
-            {formatNumber(row.original.viewersCount)} Watching
-          </div>
-        ),
-      },
-      {
-        id: "diamonds",
-        header: "Diamonds Generated",
-        cell: ({ row }) => (
-          <div className="text-xs font-bold text-[#6DF8FB]">
-            {formatDiamonds(row.original.diamondsEarned)}
-          </div>
-        ),
-      },
-      {
-        id: "startedAt",
-        header: "Started",
-        cell: ({ row }) => (
-          <span className="text-xs text-slate-400">
-            {formatDateTime(row.original.startedAt)}
-          </span>
-        ),
-      },
-      {
-        id: "status",
-        header: "Status",
-        cell: ({ row }) => <StatusBadge status={row.original.status} />,
-      },
-      {
-        id: "actions",
-        header: "Moderation",
-        cell: ({ row }) => {
-          const s = row.original;
-          if (s.status !== "LIVE") {
-            return <span className="text-xs text-slate-500">Ended</span>;
-          }
+  const handleConfirmWarning = (data: {
+    reason: string;
+    description: string;
+    severity: string;
+  }) => {
+    if (!streamToWarn) return;
+    try {
+      issueStreamWarning(streamToWarn.id, data.reason, data.description);
+      setStreams(getLiveStreams());
+      toast.warning(`Warning banner dispatched to host @${streamToWarn.host.username}.`);
+    } finally {
+      setStreamToWarn(null);
+    }
+  };
 
-          return (
-            <PermissionGate permission="live_streams:moderate">
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedStream(s);
-                  setIsTerminateOpen(true);
-                }}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 text-xs font-semibold transition-colors cursor-pointer"
-              >
-                <StopCircle className="w-3.5 h-3.5" />
-                Terminate Stream
-              </button>
-            </PermissionGate>
-          );
-        },
-      },
-    ],
-    []
-  );
+  const handleToggleChat = (stream: LiveStreamEntity) => {
+    const nextState = !stream.moderation.chatEnabled;
+    toggleStreamChat(stream.id, nextState);
+    setStreams(getLiveStreams());
+    if (nextState) {
+      toast.success(`Chat enabled for stream "${stream.title}"`);
+    } else {
+      toast.warning(`Chat room muted / disabled for stream "${stream.title}"`);
+    }
+  };
+
+  const exportCsv = () => {
+    const csvContent =
+      "data:text/csv;charset=utf-8," +
+      [
+        "ID,Title,Category,Host,Username,Affiliation,Status,CurrentViewers,PeakViewers,Diamonds,Reports,StartedAt",
+      ]
+        .concat(
+          filteredStreams.map(
+            (s) =>
+              `"${s.id}","${s.title}","${s.category}","${s.host.name}","${s.host.username}","${s.registrationType}","${s.status}",${s.currentViewers},${s.peakViewers},${s.diamondsReceived},${s.totalReports},"${s.startedAt}"`
+          )
+        )
+        .join("\n");
+    const encoded = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encoded);
+    link.setAttribute(
+      "download",
+      `live_streams_export_${new Date().toISOString().slice(0, 10)}.csv`
+    );
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    toast.success("Live stream records exported to CSV");
+  };
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Live Streams Overseer"
-        description="Monitor active video streams, inspect audience telemetry, and execute real-time content moderation."
+      {/* Page Title & Overseer Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-white tracking-tight">Live Streams Overseer</h1>
+          <p className="text-xs text-slate-400">
+            Real-time broadcast monitoring, audience telemetry, diamond earnings, and live safety
+            moderation.
+          </p>
+        </div>
+      </div>
+
+      {/* KPI Stats Strip */}
+      <LiveStreamStatsCards
+        stats={overallStats}
+        onSelectTab={(tab) => updateFilters({ tab, page: 1 })}
       />
 
-      <div className="p-4 rounded-xl bg-[#1F1142] border border-[#362168] flex items-center justify-between">
-        <SearchInput
-          value={search}
-          onChange={(val) => {
-            setSearch(val);
-            setPage(1);
-          }}
-          placeholder="Search by title, host, category..."
-        />
-      </div>
+      {/* Filters Bar with Tabs */}
+      <LiveStreamFilterBar
+        filter={filter}
+        onFilterChange={updateFilters}
+        tabCounts={tabCounts}
+        columnVisibility={columnVisibility}
+        onToggleColumn={toggleColumn}
+        onExportCsv={exportCsv}
+        onClearFilters={() =>
+          updateFilters({
+            search: "",
+            tab: "ALL",
+            status: "ALL",
+            category: "ALL",
+            affiliation: "ALL",
+          })
+        }
+        activeFilterCount={
+          (filter.search ? 1 : 0) +
+          (filter.status !== "ALL" ? 1 : 0) +
+          (filter.category !== "ALL" ? 1 : 0) +
+          (filter.affiliation !== "ALL" ? 1 : 0)
+        }
+      />
 
-      <div className="space-y-0">
-        <DataTable
-          columns={columns}
-          data={response?.data || []}
-          isLoading={isLoading}
-          emptyTitle="No streams currently broadcasting"
-        />
+      {/* High-Density Stream Table */}
+      <LiveStreamTable
+        streams={filteredStreams}
+        columnVisibility={columnVisibility}
+        filter={filter}
+        onSortChange={(col) =>
+          updateFilters({
+            sortBy: col,
+            sortOrder: filter.sortBy === col && filter.sortOrder === "asc" ? "desc" : "asc",
+          })
+        }
+        onTerminate={(stream) => setStreamToTerminate(stream)}
+        onIssueWarning={(stream) => setStreamToWarn(stream)}
+        onToggleChat={handleToggleChat}
+      />
 
-        <DataTablePagination
-          meta={response?.meta}
-          onPageChange={setPage}
-          onLimitChange={(l) => {
-            setLimit(l);
-            setPage(1);
-          }}
-          disabled={isLoading}
-        />
-      </div>
+      {/* Terminate Stream Safety Modal */}
+      <TerminateStreamModal
+        isOpen={Boolean(streamToTerminate)}
+        stream={streamToTerminate}
+        onClose={() => setStreamToTerminate(null)}
+        onConfirm={handleConfirmTerminate}
+      />
 
-      <ConfirmDialog
-        isOpen={isTerminateOpen}
-        onClose={() => setIsTerminateOpen(false)}
-        onConfirm={handleTerminate}
-        title={`Terminate Live Stream: "${selectedStream?.title}"?`}
-        description={`Are you sure you want to forcibly stop this live broadcast by ${selectedStream?.streamerName}? The video session will be severed immediately.`}
-        confirmLabel="Terminate Broadcast"
-        isDestructive
-        isLoading={isTerminating}
-        icon={StopCircle}
+      {/* In-Stream Warning Modal */}
+      <IssueWarningModal
+        isOpen={Boolean(streamToWarn)}
+        stream={streamToWarn}
+        onClose={() => setStreamToWarn(null)}
+        onConfirm={handleConfirmWarning}
       />
     </div>
   );
