@@ -13,8 +13,6 @@ import {
   Check,
   PhoneCall,
   AlertTriangle,
-  Mail,
-  MapPin,
   ShieldCheck,
   ImageOff,
 } from "lucide-react";
@@ -78,16 +76,16 @@ export const UserTable: React.FC<UserTableProps> = ({
         <table className="w-full text-left border-collapse text-xs">
           <thead>
             <tr className="border-b border-[#362168] bg-[#130538]/70 text-slate-400 font-bold uppercase text-[11px] tracking-wider select-none">
-              {columnVisibility.user && <th className="py-3.5 px-4">User Identity</th>}
-              {columnVisibility.contact && <th className="py-3.5 px-4">Contact & Location</th>}
-              {columnVisibility.demographics && <th className="py-3.5 px-4">Demographics</th>}
-              {columnVisibility.diamonds && <th className="py-3.5 px-4">Diamond Holdings</th>}
-              {columnVisibility.riskTier && <th className="py-3.5 px-4">Risk Tier</th>}
-              {columnVisibility.activity && <th className="py-3.5 px-4">Calls & Reports</th>}
-              {columnVisibility.emailVerified && <th className="py-3.5 px-4">Email Status</th>}
-              {columnVisibility.status && <th className="py-3.5 px-4">Account Status</th>}
-              {columnVisibility.registered && <th className="py-3.5 px-4">Registered</th>}
-              {columnVisibility.actions && <th className="py-3.5 px-4 text-right">Actions</th>}
+              {columnVisibility.user && <th className="py-3 px-4 min-w-[200px]">User</th>}
+              {columnVisibility.contact && <th className="py-3 px-4 min-w-[170px]">Contact & Location</th>}
+              {columnVisibility.demographics && <th className="py-3 px-4 min-w-[120px]">Demographics</th>}
+              {columnVisibility.diamonds && <th className="py-3 px-4 min-w-[140px] whitespace-nowrap">Diamonds</th>}
+              {columnVisibility.riskTier && <th className="py-3 px-4 min-w-[100px]">Risk Tier</th>}
+              {columnVisibility.activity && <th className="py-3 px-4 min-w-[120px] whitespace-nowrap">Activity</th>}
+              {columnVisibility.emailVerified && <th className="py-3 px-4 min-w-[100px]">Email Status</th>}
+              {columnVisibility.status && <th className="py-3 px-4 min-w-[110px] whitespace-nowrap">Status</th>}
+              {columnVisibility.registered && <th className="py-3 px-4 min-w-[110px] whitespace-nowrap">Registered</th>}
+              {columnVisibility.actions && <th className="py-3 px-4 text-right w-[60px]">Actions</th>}
             </tr>
           </thead>
           <tbody className="divide-y divide-[#362168]/50">
@@ -115,29 +113,34 @@ export const UserTable: React.FC<UserTableProps> = ({
                   >
                     {/* User Identity */}
                     {columnVisibility.user && (
-                      <td className="py-3.5 px-4">
-                        <div className="flex items-center gap-3">
+                      <td className="py-3 px-4">
+                        <div className="flex items-center gap-2.5">
                           <div className="relative shrink-0">
                             <img
                               src={u.avatarUrl}
                               alt={u.fullName}
-                              className="w-10 h-10 rounded-full object-cover border border-[#362168] group-hover:border-[#6DF8FB]/50 transition-colors"
+                              className="w-9 h-9 rounded-full object-cover border border-[#362168] group-hover:border-[#6DF8FB]/50 transition-colors"
                             />
                             {u.accountStatus === "active" && (
-                              <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#1F1142]" />
+                              <span className="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-[#1F1142]" />
                             )}
                           </div>
                           <div className="space-y-0.5 min-w-0">
-                            <div className="font-bold text-white group-hover:text-[#6DF8FB] transition-colors truncate max-w-[160px]">
-                              {u.fullName}
+                            <div className="font-bold text-white group-hover:text-[#6DF8FB] transition-colors truncate max-w-[150px] flex items-center gap-1.5">
+                              <span className="truncate">{u.fullName}</span>
+                              {u.isEmailVerified && (
+                                <span title="Email Verified" className="inline-flex shrink-0">
+                                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                                </span>
+                              )}
                             </div>
-                            <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
-                              <span>@{u.username}</span>
+                            <div className="flex items-center gap-1.5 text-[11px] text-slate-400 whitespace-nowrap">
+                              <span className="truncate max-w-[80px]">@{u.username}</span>
                               <span className="text-slate-600">•</span>
                               <button
                                 type="button"
                                 onClick={(e) => handleCopyCode(u.userCode, u.id, e)}
-                                className="font-mono text-[10px] text-slate-300 bg-[#130538] hover:bg-[#2A1A50] px-1.5 py-0.5 rounded border border-[#362168] inline-flex items-center gap-1 transition-colors"
+                                className="font-mono text-[10px] text-slate-300 bg-[#130538] hover:bg-[#2A1A50] px-1 py-0.2 rounded border border-[#362168] inline-flex items-center gap-1 transition-colors"
                                 title="Click to copy user code"
                               >
                                 {u.userCode}
@@ -155,34 +158,33 @@ export const UserTable: React.FC<UserTableProps> = ({
 
                     {/* Contact & Location */}
                     {columnVisibility.contact && (
-                      <td className="py-3.5 px-4">
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-1.5 text-slate-200 truncate max-w-[200px]">
-                            <Mail className="w-3 h-3 text-slate-400 shrink-0" />
-                            <span className="truncate">{u.email}</span>
+                      <td className="py-3 px-4">
+                        <div className="space-y-0.5 min-w-0">
+                          <div
+                            className="text-slate-200 truncate max-w-[180px] font-medium"
+                            title={u.email}
+                          >
+                            {u.email}
                           </div>
-                          <div className="flex items-center gap-1.5 text-slate-400 text-[11px]">
-                            <MapPin className="w-3 h-3 text-slate-500 shrink-0" />
-                            <span>
-                              {u.city ? `${u.city}, ` : ""}
-                              {u.country}
-                            </span>
+                          <div className="text-slate-400 text-[11px] truncate max-w-[180px]">
+                            {u.city ? `${u.city}, ` : ""}
+                            {u.country}
                           </div>
                         </div>
                       </td>
                     )}
 
-                    {/* Demographics */}
+                    {/* Demographics (Optional) */}
                     {columnVisibility.demographics && (
-                      <td className="py-3.5 px-4">
-                        <div className="space-y-1">
-                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-[#130538] border border-[#362168] text-[11px] text-slate-300 font-medium">
-                            <span>{u.age} yrs</span>
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <div className="space-y-0.5">
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#130538] border border-[#362168] text-[10px] text-slate-300 font-medium">
+                            <span>{u.age}y</span>
                             <span className="text-slate-600">•</span>
                             <span className="capitalize">{u.gender}</span>
                           </span>
-                          <div className="text-[10px] text-slate-400 font-mono">
-                            DOB: {u.dateOfBirth}
+                          <div className="text-[10px] text-slate-500 font-mono">
+                            {u.dateOfBirth}
                           </div>
                         </div>
                       </td>
@@ -190,23 +192,20 @@ export const UserTable: React.FC<UserTableProps> = ({
 
                     {/* Diamond Holdings & Spend */}
                     {columnVisibility.diamonds && (
-                      <td className="py-3.5 px-4">
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-[10px] text-slate-400">Balance:</span>
-                            <DiamondAmount amount={u.availableDiamonds} size="sm" />
-                          </div>
-                          <div className="flex items-center gap-1 text-[11px] text-slate-400">
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <div className="space-y-0.5">
+                          <DiamondAmount amount={u.availableDiamonds} size="sm" />
+                          <div className="text-[10px] text-slate-400 flex items-center gap-1">
                             <span>Spent:</span>
-                            <DiamondAmount amount={u.spentDiamonds} size="xs" />
+                            <DiamondAmount amount={u.spentDiamonds} size="xs" className="text-slate-300" />
                           </div>
                         </div>
                       </td>
                     )}
 
-                    {/* Risk Classification Tier */}
+                    {/* Risk Classification Tier (Optional) */}
                     {columnVisibility.riskTier && (
-                      <td className="py-3.5 px-4">
+                      <td className="py-3 px-4 whitespace-nowrap">
                         <span
                           className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border tracking-wide ${getRiskTierBadge(
                             u.riskTier
@@ -219,42 +218,37 @@ export const UserTable: React.FC<UserTableProps> = ({
 
                     {/* Calls & Reports Activity */}
                     {columnVisibility.activity && (
-                      <td className="py-3.5 px-4">
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-1.5 text-slate-300">
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <div className="space-y-0.5">
+                          <div className="flex items-center gap-1 text-slate-200 text-xs">
                             <PhoneCall className="w-3 h-3 text-blue-400 shrink-0" />
                             <span className="font-bold">{u.gaveCallCount}</span>
-                            <span className="text-[10px] text-slate-400">calls placed</span>
+                            <span className="text-[10px] text-slate-400">calls</span>
                           </div>
-                          <div className="flex items-center gap-1.5">
-                            <AlertTriangle
-                              className={`w-3 h-3 shrink-0 ${
-                                u.reportCount > 0 ? "text-rose-400" : "text-slate-500"
-                              }`}
-                            />
-                            <span
-                              className={`font-bold ${
-                                u.reportCount > 0 ? "text-rose-400" : "text-slate-400"
-                              }`}
-                            >
-                              {u.reportCount}
-                            </span>
-                            <span className="text-[10px] text-slate-400">reports</span>
+                          <div className="flex items-center gap-1 text-[10px]">
+                            {u.reportCount > 0 ? (
+                              <span className="font-bold text-rose-400 flex items-center gap-0.5">
+                                <AlertTriangle className="w-2.5 h-2.5 shrink-0" />
+                                {u.reportCount} reports
+                              </span>
+                            ) : (
+                              <span className="text-slate-500">0 reports</span>
+                            )}
                           </div>
                         </div>
                       </td>
                     )}
 
-                    {/* Email Verification */}
+                    {/* Email Verification (Optional) */}
                     {columnVisibility.emailVerified && (
-                      <td className="py-3.5 px-4">
+                      <td className="py-3 px-4 whitespace-nowrap">
                         {u.isEmailVerified ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
                             <ShieldCheck className="w-3 h-3 shrink-0" />
                             Verified
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">
                             <AlertTriangle className="w-3 h-3 shrink-0" />
                             Unverified
                           </span>
@@ -264,35 +258,28 @@ export const UserTable: React.FC<UserTableProps> = ({
 
                     {/* Account Status */}
                     {columnVisibility.status && (
-                      <td className="py-3.5 px-4">
-                        <div className="space-y-1">
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <div className="flex items-center gap-1.5">
                           <StatusBadge status={u.accountStatus} />
                           {u.accountStatus === "suspended" && (
-                            <div className="text-[10px] text-orange-400 font-medium truncate max-w-[150px]">
-                              {u.suspensionDurationDays
-                                ? `${u.suspensionDurationDays}d suspension`
-                                : "Suspended"}
-                            </div>
-                          )}
-                          {u.accountStatus === "banned" && (
-                            <div className="text-[10px] text-rose-400 font-medium truncate max-w-[150px]">
-                              Permanent Ban
-                            </div>
+                            <span className="text-[10px] text-orange-400 font-bold font-mono">
+                              ({u.suspensionDurationDays || 7}d)
+                            </span>
                           )}
                         </div>
                       </td>
                     )}
 
-                    {/* Registered Date */}
+                    {/* Registered Date (Optional) */}
                     {columnVisibility.registered && (
-                      <td className="py-3.5 px-4 text-slate-400 text-[11px] whitespace-nowrap">
+                      <td className="py-3 px-4 text-slate-400 text-[11px] whitespace-nowrap">
                         {formatDate(u.registeredAt)}
                       </td>
                     )}
 
                     {/* Actions Menu */}
                     {columnVisibility.actions && (
-                      <td className="py-3.5 px-4 text-right">
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
                         <div
                           className="relative inline-block text-left"
                           onClick={(e) => e.stopPropagation()}
@@ -307,7 +294,7 @@ export const UserTable: React.FC<UserTableProps> = ({
                           </button>
 
                           {isMenuOpen && (
-                            <div className="absolute right-0 top-full mt-1 w-52 rounded-2xl bg-[#1F1142] border border-[#362168] shadow-2xl py-1.5 z-40 animate-in fade-in zoom-in-95 duration-100">
+                            <div className="absolute right-0 top-full mt-1 w-52 rounded-2xl bg-[#1F1142] border border-[#362168] shadow-2xl py-1.5 z-40 animate-in fade-in zoom-in-95 duration-100 text-left">
                               <button
                                 type="button"
                                 onClick={() => {

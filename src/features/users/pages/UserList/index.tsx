@@ -66,18 +66,18 @@ export const UserListPage: React.FC = () => {
     [setSearchParams]
   );
 
-  // Column Visibility State
+  // Column Visibility State - Streamlined to core columns for clean, roomy laptop display
   const [columnVisibility, setColumnVisibility] = useState<UserColumnVisibility>({
     user: true,
     contact: true,
-    demographics: true,
     diamonds: true,
-    riskTier: true,
     activity: true,
-    emailVerified: true,
     status: true,
-    registered: true,
     actions: true,
+    demographics: false,
+    riskTier: false,
+    emailVerified: false,
+    registered: false,
   });
 
   const toggleColumn = (col: keyof UserColumnVisibility) => {
