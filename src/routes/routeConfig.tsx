@@ -43,6 +43,7 @@ const DiamondPackageListPage = lazy(
 const VerificationQueuePage = lazy(() => import("@/features/verification"));
 
 const PartyRoomListPage = lazy(() => import("@/features/party-rooms/pages/PartyRoomList"));
+const PartyRoomDetailsPage = lazy(() => import("@/features/party-rooms/pages/PartyRoomDetails"));
 const GameListPage = lazy(() => import("@/features/games/pages/GameList"));
 const BanListPage = lazy(() => import("@/features/bans/pages/BanList"));
 const SuspensionListPage = lazy(() => import("@/features/suspensions/pages/SuspensionList"));
@@ -113,6 +114,7 @@ export const router = createBrowserRouter([
               { path: ROUTES.LIVE_STREAMS, element: <LiveStreamListPage /> },
               { path: "/live-streams/:id", element: <LiveStreamDetailsPage /> },
               { path: ROUTES.PARTY_ROOMS, element: <PartyRoomListPage /> },
+              { path: "/party-rooms/:id", element: <PartyRoomDetailsPage /> },
               { path: ROUTES.GAMES, element: <GameListPage /> },
               { path: ROUTES.BUY_REQUESTS, element: <BuyRequestListPage /> },
               { path: ROUTES.WITHDRAWALS, element: <WithdrawalListPage /> },
