@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { X, AlertTriangle, ShieldCheck, Ban, RotateCcw, AlertCircle } from "lucide-react";
+import { X, AlertTriangle, ShieldCheck, Ban, RotateCcw, AlertCircle, Trash2 } from "lucide-react";
 import { DOCUMENT_REJECTION_PRESETS } from "@/features/shared/constants/rejection.constants";
 import {
   Select,
@@ -13,6 +13,7 @@ export type ConfirmActionType =
   | "ACTIVATE"
   | "SUSPEND"
   | "BAN"
+  | "DELETE"
   | "APPROVE_VERIFICATION"
   | "REJECT_VERIFICATION"
   | "REQUEST_RESUBMISSION"
@@ -61,6 +62,7 @@ const ConfirmReasonContent: React.FC<ConfirmReasonDialogProps> = ({
     ACTIVATE: `Activate Account: ${targetName}`,
     SUSPEND: `Suspend Account: ${targetName}`,
     BAN: `Permanently Ban Account: ${targetName}`,
+    DELETE: `Permanently Delete Account: ${targetName}`,
     APPROVE_VERIFICATION: `Approve Identity Verification: ${targetName}`,
     REJECT_VERIFICATION: `Reject Identity Verification: ${targetName}`,
     REQUEST_RESUBMISSION: `Request Document Resubmission: ${targetName}`,
@@ -73,6 +75,7 @@ const ConfirmReasonContent: React.FC<ConfirmReasonDialogProps> = ({
     ACTIVATE: `Restore full platform privileges and status for ${targetName}.`,
     SUSPEND: `Temporarily restrict platform access and live streaming for ${targetName}.`,
     BAN: `Permanently revoke account access and disable all payout workflows.`,
+    DELETE: `Permanently delete ${targetName}'s account. All user balances, records, and history will be completely removed. This action cannot be reversed.`,
     APPROVE_VERIFICATION: `Confirm valid government identification and approve verified status badge.`,
     REJECT_VERIFICATION: `Reject submitted identity proof with specified reason.`,
     REQUEST_RESUBMISSION: `Notify user to upload a clearer valid official document.`,
@@ -97,6 +100,7 @@ const ConfirmReasonContent: React.FC<ConfirmReasonDialogProps> = ({
   const [error, setError] = useState("");
 
   const isBanAction = actionType === "BAN";
+  const isDeleteAction = actionType === "DELETE";
   const isSuspendAction = actionType === "SUSPEND";
   const isRejectAction = actionType === "REJECT_VERIFICATION";
   const isResubmissionAction = actionType === "REQUEST_RESUBMISSION";
@@ -117,14 +121,22 @@ const ConfirmReasonContent: React.FC<ConfirmReasonDialogProps> = ({
     e.preventDefault();
     setError("");
 
-    // Validate type-to-confirm for Ban
+    // Validate type-to-confirm for Ban & Delete
     if (isBanAction && typeConfirmText.trim().toUpperCase() !== "BAN") {
       setError("Please type 'BAN' to confirm this permanent action.");
       return;
     }
 
+    if (isDeleteAction && typeConfirmText.trim().toUpperCase() !== "DELETE") {
+      setError("Please type 'DELETE' to confirm permanent deletion.");
+      return;
+    }
+
     // Validate required reason
-    if ((isSuspendAction || isBanAction || isRejectAction || isResubmissionAction) && !reason.trim()) {
+    if (
+      (isSuspendAction || isBanAction || isDeleteAction || isRejectAction || isResubmissionAction) &&
+      !reason.trim()
+    ) {
       setError("Please provide a reason or note for this administrative action.");
       return;
     }
@@ -154,6 +166,7 @@ const ConfirmReasonContent: React.FC<ConfirmReasonDialogProps> = ({
   };
 
   const getActionIcon = () => {
+    if (isDeleteAction) return <Trash2 className="w-5 h-5 text-rose-400" />;
     if (isBanAction) return <Ban className="w-5 h-5 text-rose-400" />;
     if (isSuspendAction) return <AlertTriangle className="w-5 h-5 text-orange-400" />;
     if (isRejectAction) return <AlertCircle className="w-5 h-5 text-rose-400" />;
@@ -319,6 +332,26 @@ const ConfirmReasonContent: React.FC<ConfirmReasonDialogProps> = ({
             </div>
           )}
 
+          {/* Type-to-Confirm for Permanent Delete */}
+          {isDeleteAction && (
+            <div className="p-3 rounded-2xl bg-rose-500/10 border border-rose-500/30 space-y-2">
+              <div className="text-xs font-bold text-rose-300 flex items-center gap-1.5">
+                <Trash2 className="w-4 h-4 text-rose-400 shrink-0" />
+                Permanent Account Deletion
+              </div>
+              <p className="text-[11px] text-rose-200/80">
+                Type <span className="font-bold text-white font-mono">DELETE</span> below to confirm permanent deletion of this account and all data.
+              </p>
+              <input
+                type="text"
+                value={typeConfirmText}
+                onChange={(e) => setTypeConfirmText(e.target.value)}
+                placeholder="Type DELETE to proceed"
+                className="w-full px-3 py-1.5 text-xs bg-[#130538] border border-rose-500/40 rounded-xl text-white font-bold tracking-wider focus:outline-none focus:border-rose-400"
+              />
+            </div>
+          )}
+
           {error && <p className="text-xs text-rose-400">{error}</p>}
 
           {/* Footer Actions */}
@@ -333,9 +366,13 @@ const ConfirmReasonContent: React.FC<ConfirmReasonDialogProps> = ({
             </button>
             <button
               type="submit"
-              disabled={isSubmitting || (isBanAction && typeConfirmText.trim().toUpperCase() !== "BAN")}
+              disabled={
+                isSubmitting ||
+                (isBanAction && typeConfirmText.trim().toUpperCase() !== "BAN") ||
+                (isDeleteAction && typeConfirmText.trim().toUpperCase() !== "DELETE")
+              }
               className={`px-5 py-2 text-xs font-bold rounded-full transition-all cursor-pointer disabled:opacity-50 ${
-                isDestructive || isBanAction || isRejectAction
+                isDestructive || isBanAction || isDeleteAction || isRejectAction
                   ? "bg-rose-600 hover:bg-rose-500 text-white shadow-[0_0_12px_rgba(239,68,68,0.4)]"
                   : "bg-[#6DF8FB] hover:bg-[#6DF8FB]/90 text-[#130538] shadow-[0_0_12px_rgba(109,248,251,0.3)]"
               }`}

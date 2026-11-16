@@ -20,7 +20,10 @@ const VerifyOtpPage = lazy(() => import("@/features/auth/pages/VerifyOtp"));
 const ResetPasswordPage = lazy(() => import("@/features/auth/pages/ResetPassword"));
 const DashboardRouter = lazy(() => import("@/features/dashboard/pages/DashboardRouter"));
 
-const UserListPage = lazy(() => import("@/features/users/pages/UserList"));
+const UserListPage = lazy(() => import("@/features/users"));
+const UserDetailsPage = lazy(() =>
+  import("@/features/users").then((m) => ({ default: m.UserDetailsPage }))
+);
 const HostListPage = lazy(() => import("@/features/hosts"));
 const HostDetailsPage = lazy(() =>
   import("@/features/hosts").then((m) => ({ default: m.HostDetailsPage }))
@@ -103,6 +106,7 @@ export const router = createBrowserRouter([
             element: <RoleGuard allowedRoles={["SUPER_ADMIN", "ADMIN"]} />,
             children: [
               { path: ROUTES.USERS, element: <UserListPage /> },
+              { path: "/users/:id", element: <UserDetailsPage /> },
               { path: ROUTES.HOSTS, element: <HostListPage /> },
               { path: "/hosts/:id", element: <HostDetailsPage /> },
               { path: ROUTES.LIVE_STREAMS, element: <LiveStreamListPage /> },
