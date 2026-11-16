@@ -62,7 +62,6 @@ export const AgencyTable: React.FC<AgencyTableProps> = ({
               {columnVisibility.verification && <th className="py-3.5 px-4">Verification</th>}
               {columnVisibility.status && <th className="py-3.5 px-4">Status</th>}
               {columnVisibility.registeredVia && <th className="py-3.5 px-4">Origin</th>}
-              {columnVisibility.createdAt && <th className="py-3.5 px-4">Created</th>}
               <th className="py-3.5 px-4 text-right">Actions</th>
             </tr>
           </thead>
@@ -171,7 +170,9 @@ export const AgencyTable: React.FC<AgencyTableProps> = ({
                             e.stopPropagation();
                             if (agency.documentImageUrl) onReviewDocuments(agency);
                           }}
-                          className={agency.documentImageUrl ? "cursor-pointer hover:opacity-85" : ""}
+                          className={
+                            agency.documentImageUrl ? "cursor-pointer hover:opacity-85" : ""
+                          }
                           title={agency.documentImageUrl ? "Click to view document" : "No document"}
                         >
                           <StatusBadge status={agency.verificationStatus} />
@@ -211,16 +212,12 @@ export const AgencyTable: React.FC<AgencyTableProps> = ({
                       </td>
                     )}
 
-                    {/* Created At */}
-                    {columnVisibility.createdAt && (
-                      <td className="py-4 px-4 whitespace-nowrap text-xs text-slate-400">
-                        {formatDate(agency.createdAt)}
-                      </td>
-                    )}
-
                     {/* Row Actions Menu */}
                     <td className="py-4 px-4 text-right whitespace-nowrap relative">
-                      <div className="inline-flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                      <div
+                        className="inline-flex items-center gap-1"
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         <Link
                           to={`/agencies/${agency.id}`}
                           className="p-1.5 text-slate-400 hover:text-white hover:bg-[#2A1A50] rounded-lg transition-colors"

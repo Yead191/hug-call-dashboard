@@ -241,11 +241,12 @@ export const HostDetailsPage: React.FC = () => {
       />
 
       {/* Lightbox Viewer */}
-      {host.documentImageUrl && (
+      {(host.documentImageUrl || host.documentBackImageUrl) && (
         <DocumentViewer
           isOpen={isViewerOpen}
           onClose={() => setIsViewerOpen(false)}
           documentImageUrl={host.documentImageUrl}
+          documentBackImageUrl={host.documentBackImageUrl}
           documentType={host.documentType || "NID"}
           applicantName={host.fullName}
           dateOfBirth={host.dateOfBirth}

@@ -148,32 +148,65 @@ export const AgencyDocumentsTab: React.FC<AgencyDocumentsTabProps> = ({
           </div>
         </div>
 
-        {/* Single Document Image Viewer Card */}
+        {/* Document Image Viewer Card (Front & Back) */}
         <div className="rounded-2xl bg-[#1F1142] border border-[#362168] p-6 space-y-4 flex flex-col justify-between">
           <div className="flex items-center justify-between pb-3 border-b border-[#362168]">
             <h4 className="text-sm font-bold text-white uppercase tracking-wider">
-              Identity Proof (NID / Passport)
+              Identity Proof ({agency.documentType || "NID"})
             </h4>
-            <span className="text-[11px] text-slate-400">Single visual image</span>
+            <span className="text-[11px] text-slate-400">Front & Back sides</span>
           </div>
 
-          {agency.documentImageUrl ? (
-            <div className="relative group rounded-xl overflow-hidden border border-[#362168] bg-[#130538] flex items-center justify-center min-h-[220px]">
-              <img
-                src={agency.documentImageUrl}
-                alt="Identity document preview"
-                className="max-h-[220px] w-full object-contain p-2"
-                onContextMenu={(e) => e.preventDefault()}
-              />
-              <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
-                <button
-                  type="button"
-                  onClick={onOpenViewer}
-                  className="px-4 py-2 rounded-xl bg-[#6DF8FB] text-[#130538] text-xs font-bold inline-flex items-center gap-1.5 shadow-lg hover:bg-[#6DF8FB]/90 transition-all cursor-pointer"
-                >
-                  <Maximize2 className="w-3.5 h-3.5" />
-                  Inspect in Lightbox
-                </button>
+          {agency.documentImageUrl || agency.documentBackImageUrl ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {/* Front Side */}
+              <div
+                onClick={onOpenViewer}
+                className="relative group rounded-xl overflow-hidden border border-[#362168] bg-[#130538] flex flex-col items-center justify-center min-h-[160px] cursor-pointer"
+              >
+                {agency.documentImageUrl ? (
+                  <img
+                    src={agency.documentImageUrl}
+                    alt="Front side preview"
+                    className="max-h-[150px] w-full object-contain p-2"
+                    onContextMenu={(e) => e.preventDefault()}
+                  />
+                ) : (
+                  <span className="text-slate-500 text-xs">No Front Side</span>
+                )}
+                <div className="absolute top-2 left-2 px-2 py-0.5 rounded bg-black/70 backdrop-blur-sm text-[10px] font-bold text-[#6DF8FB]">
+                  Front Side
+                </div>
+                <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                  <span className="px-3 py-1.5 rounded-lg bg-[#6DF8FB] text-[#130538] text-xs font-bold inline-flex items-center gap-1">
+                    <Maximize2 className="w-3 h-3" /> Inspect
+                  </span>
+                </div>
+              </div>
+
+              {/* Back Side */}
+              <div
+                onClick={onOpenViewer}
+                className="relative group rounded-xl overflow-hidden border border-[#362168] bg-[#130538] flex flex-col items-center justify-center min-h-[160px] cursor-pointer"
+              >
+                {agency.documentBackImageUrl ? (
+                  <img
+                    src={agency.documentBackImageUrl}
+                    alt="Back side preview"
+                    className="max-h-[150px] w-full object-contain p-2"
+                    onContextMenu={(e) => e.preventDefault()}
+                  />
+                ) : (
+                  <span className="text-slate-500 text-xs">No Back Side</span>
+                )}
+                <div className="absolute top-2 left-2 px-2 py-0.5 rounded bg-black/70 backdrop-blur-sm text-[10px] font-bold text-[#A78BFA]">
+                  Back Side
+                </div>
+                <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                  <span className="px-3 py-1.5 rounded-lg bg-[#6DF8FB] text-[#130538] text-xs font-bold inline-flex items-center gap-1">
+                    <Maximize2 className="w-3 h-3" /> Inspect
+                  </span>
+                </div>
               </div>
             </div>
           ) : (
@@ -186,7 +219,7 @@ export const AgencyDocumentsTab: React.FC<AgencyDocumentsTabProps> = ({
             </div>
           )}
 
-          {agency.documentImageUrl && (
+          {(agency.documentImageUrl || agency.documentBackImageUrl) && (
             <button
               type="button"
               onClick={onOpenViewer}

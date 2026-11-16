@@ -32,6 +32,7 @@ export interface AgencyFormData {
   accountStatus: AgencyAccountStatus;
   documentType: DocumentType;
   documentImageUrl?: string;
+  documentBackImageUrl?: string;
   verifyNow: boolean;
 }
 

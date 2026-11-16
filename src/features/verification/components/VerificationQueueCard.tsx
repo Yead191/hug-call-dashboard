@@ -80,28 +80,54 @@ export const VerificationQueueCard: React.FC<VerificationQueueCardProps> = ({
           </div>
         </div>
 
-        {/* Single Document Preview Thumbnail */}
+        {/* Document Preview Thumbnails (Front & Back) */}
         <div
           onClick={() => onInspect(item)}
-          className="relative group rounded-xl overflow-hidden border border-[#362168] bg-[#130538] h-32 flex items-center justify-center cursor-pointer"
+          className={`grid gap-2 cursor-pointer ${
+            item.documentBackImageUrl ? "grid-cols-2" : "grid-cols-1"
+          }`}
         >
-          {item.documentImageUrl ? (
-            <img
-              src={item.documentImageUrl}
-              alt="Verification document"
-              className="max-h-full w-full object-contain p-2 group-hover:scale-105 transition-transform"
-              onContextMenu={(e) => e.preventDefault()}
-            />
-          ) : (
-            <div className="text-slate-500 text-xs">No image uploaded</div>
-          )}
-
-          <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-            <span className="px-3 py-1.5 rounded-lg bg-[#6DF8FB] text-[#130538] text-xs font-bold inline-flex items-center gap-1.5 shadow-lg">
-              <Maximize2 className="w-3.5 h-3.5" />
-              Inspect
-            </span>
+          {/* Front Side */}
+          <div className="relative group rounded-xl overflow-hidden border border-[#362168] bg-[#130538] h-28 flex items-center justify-center">
+            {item.documentImageUrl ? (
+              <img
+                src={item.documentImageUrl}
+                alt="Front document"
+                className="max-h-full w-full object-contain p-1.5 group-hover:scale-105 transition-transform"
+                onContextMenu={(e) => e.preventDefault()}
+              />
+            ) : (
+              <div className="text-slate-500 text-[11px]">No Front image</div>
+            )}
+            <div className="absolute top-1.5 left-1.5 px-1.5 py-0.2 rounded bg-black/70 backdrop-blur-sm text-[9px] font-bold text-[#6DF8FB]">
+              Front Side
+            </div>
+            <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+              <span className="px-2.5 py-1 rounded-lg bg-[#6DF8FB] text-[#130538] text-[11px] font-bold inline-flex items-center gap-1 shadow-md">
+                <Maximize2 className="w-3 h-3" /> Inspect
+              </span>
+            </div>
           </div>
+
+          {/* Back Side */}
+          {item.documentBackImageUrl && (
+            <div className="relative group rounded-xl overflow-hidden border border-[#362168] bg-[#130538] h-28 flex items-center justify-center">
+              <img
+                src={item.documentBackImageUrl}
+                alt="Back document"
+                className="max-h-full w-full object-contain p-1.5 group-hover:scale-105 transition-transform"
+                onContextMenu={(e) => e.preventDefault()}
+              />
+              <div className="absolute top-1.5 left-1.5 px-1.5 py-0.2 rounded bg-black/70 backdrop-blur-sm text-[9px] font-bold text-[#A78BFA]">
+                Back Side
+              </div>
+              <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                <span className="px-2.5 py-1 rounded-lg bg-[#6DF8FB] text-[#130538] text-[11px] font-bold inline-flex items-center gap-1 shadow-md">
+                  <Maximize2 className="w-3 h-3" /> Inspect
+                </span>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Document Details & Underage Alert */}

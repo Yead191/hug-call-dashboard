@@ -224,11 +224,12 @@ export const AgencyDetailsPage: React.FC = () => {
         onConfirm={handleConfirmAction}
       />
 
-      {agency.documentImageUrl && (
+      {(agency.documentImageUrl || agency.documentBackImageUrl) && (
         <DocumentViewer
           isOpen={isViewerOpen}
           onClose={() => setIsViewerOpen(false)}
           documentImageUrl={agency.documentImageUrl}
+          documentBackImageUrl={agency.documentBackImageUrl}
           documentType={agency.documentType || "NID"}
           applicantName={agency.ownerName}
           dateOfBirth={agency.dateOfBirth}

@@ -17,6 +17,8 @@ export interface DocumentViewerProps {
   onClose: () => void;
   imageUrl?: string;
   documentImageUrl?: string;
+  backImageUrl?: string;
+  documentBackImageUrl?: string;
   documentType: DocumentType;
   applicantName: string;
   dateOfBirth?: string;
@@ -32,6 +34,8 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
   onClose,
   imageUrl,
   documentImageUrl,
+  backImageUrl,
+  documentBackImageUrl,
   documentType,
   applicantName,
   dateOfBirth,
@@ -41,7 +45,11 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
   onReject,
   onRequestResubmission,
 }) => {
-  const activeImage = imageUrl || documentImageUrl;
+  const frontImg = imageUrl || documentImageUrl || "";
+  const backImg = backImageUrl || documentBackImageUrl || "";
+  const [selectedSide, setSelectedSide] = useState<"front" | "back">("front");
+  const activeImage = selectedSide === "back" && backImg ? backImg : frontImg;
+
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -99,7 +107,40 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
           </div>
 
           {/* Controls & Close */}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {backImg && (
+              <div className="flex items-center gap-1 bg-[#1F1142] border border-[#362168] rounded-xl p-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedSide("front");
+                    handleReset();
+                  }}
+                  className={`px-3 py-1 text-xs font-bold rounded-lg transition-colors cursor-pointer ${
+                    selectedSide === "front"
+                      ? "bg-[#6DF8FB] text-[#130538]"
+                      : "text-slate-400 hover:text-white"
+                  }`}
+                >
+                  Front Side
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedSide("back");
+                    handleReset();
+                  }}
+                  className={`px-3 py-1 text-xs font-bold rounded-lg transition-colors cursor-pointer ${
+                    selectedSide === "back"
+                      ? "bg-[#6DF8FB] text-[#130538]"
+                      : "text-slate-400 hover:text-white"
+                  }`}
+                >
+                  Back Side
+                </button>
+              </div>
+            )}
+
             <div className="flex items-center gap-1 bg-[#1F1142] border border-[#362168] rounded-xl p-1">
               <button
                 type="button"
@@ -164,18 +205,25 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
           onContextMenu={(e) => e.preventDefault()}
         >
           {activeImage ? (
-            <div
-              className="transition-transform duration-150 ease-out flex items-center justify-center"
-              style={{
-                transform: `scale(${zoom}) rotate(${rotation}deg)`,
-              }}
-            >
-              <img
-                src={activeImage}
-                alt="Verification Document"
-                className="max-h-[70vh] max-w-[85vw] object-contain rounded-xl shadow-2xl pointer-events-none"
-                draggable={false}
-              />
+            <div className="relative flex items-center justify-center">
+              <div
+                className="transition-transform duration-150 ease-out flex items-center justify-center"
+                style={{
+                  transform: `scale(${zoom}) rotate(${rotation}deg)`,
+                }}
+              >
+                <img
+                  src={activeImage}
+                  alt="Verification Document"
+                  className="max-h-[70vh] max-w-[85vw] object-contain rounded-xl shadow-2xl pointer-events-none"
+                  draggable={false}
+                />
+              </div>
+              {backImg && (
+                <div className="absolute top-2 left-2 px-3 py-1 rounded-full bg-black/80 backdrop-blur-sm border border-[#362168] text-xs font-bold text-[#6DF8FB]">
+                  Showing: {selectedSide === "front" ? "Front Side" : "Back Side"}
+                </div>
+              )}
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center text-slate-500 space-y-2">

@@ -75,6 +75,9 @@ const HostCreateEditModalContent: React.FC<Omit<HostCreateEditModalProps, "isOpe
   const [documentImageUrl, setDocumentImageUrl] = useState<string>(
     hostToEdit?.documentImageUrl || ""
   );
+  const [documentBackImageUrl, setDocumentBackImageUrl] = useState<string>(
+    hostToEdit?.documentBackImageUrl || ""
+  );
   const [dateOfBirth, setDateOfBirth] = useState<string>(
     hostToEdit?.dateOfBirth || "2000-01-01"
   );
@@ -119,6 +122,7 @@ const HostCreateEditModalContent: React.FC<Omit<HostCreateEditModalProps, "isOpe
       agencyId: hostType === "UNDER_AGENCY" ? agencyId : undefined,
       documentType,
       documentImageUrl: documentImageUrl || undefined,
+      documentBackImageUrl: documentBackImageUrl || undefined,
       dateOfBirth,
       ...(verifyNowDirectly
         ? { verificationStatus: "approved" as const, accountStatus: "active" as const }
@@ -362,9 +366,15 @@ const HostCreateEditModalContent: React.FC<Omit<HostCreateEditModalProps, "isOpe
 
             <DocumentUpload
               documentType={documentType}
-              currentImageUrl={documentImageUrl}
-              onImageSelected={(url: string) => setDocumentImageUrl(url)}
-              onRemove={() => setDocumentImageUrl("")}
+              frontImageUrl={documentImageUrl}
+              onFrontImageChange={setDocumentImageUrl}
+              backImageUrl={documentBackImageUrl}
+              onBackImageChange={setDocumentBackImageUrl}
+              onTypeChange={setDocumentType}
+              onRemove={() => {
+                setDocumentImageUrl("");
+                setDocumentBackImageUrl("");
+              }}
               isAdminCreation={true}
             />
 

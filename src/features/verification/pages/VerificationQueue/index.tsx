@@ -57,6 +57,7 @@ export const VerificationQueuePage: React.FC = () => {
             "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
           documentType: a.documentType,
           documentImageUrl: a.documentImageUrl || "",
+          documentBackImageUrl: a.documentBackImageUrl || undefined,
           dateOfBirth: a.dateOfBirth,
           isUnderage: age !== null && age < 18,
           age,
@@ -82,6 +83,7 @@ export const VerificationQueuePage: React.FC = () => {
           avatarUrl: h.avatarUrl,
           documentType: h.documentType,
           documentImageUrl: h.documentImageUrl || "",
+          documentBackImageUrl: h.documentBackImageUrl || undefined,
           dateOfBirth: h.dateOfBirth,
           isUnderage: age !== null && age < 18,
           age,
@@ -225,6 +227,7 @@ export const VerificationQueuePage: React.FC = () => {
           isOpen={Boolean(inspectedItem)}
           onClose={() => setInspectedItem(null)}
           documentImageUrl={inspectedItem.documentImageUrl}
+          documentBackImageUrl={inspectedItem.documentBackImageUrl}
           documentType={inspectedItem.documentType || "NID"}
           applicantName={inspectedItem.name}
           dateOfBirth={inspectedItem.dateOfBirth}

@@ -40,9 +40,10 @@ const AgencyFormContent: React.FC<{
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
-  // Verification state (Single document)
+  // Verification state (Front & Back documents)
   const [documentType, setDocumentType] = useState<DocumentType>(agencyToEdit?.documentType ?? "NID");
   const [documentImageUrl, setDocumentImageUrl] = useState(agencyToEdit?.documentImageUrl ?? "");
+  const [documentBackImageUrl, setDocumentBackImageUrl] = useState(agencyToEdit?.documentBackImageUrl ?? "");
   const [verifyNow, setVerifyNow] = useState(agencyToEdit?.verificationStatus === "approved");
 
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
@@ -106,6 +107,7 @@ const AgencyFormContent: React.FC<{
         accountStatus,
         documentType,
         documentImageUrl: documentImageUrl || undefined,
+        documentBackImageUrl: documentBackImageUrl || undefined,
         verifyNow,
       },
       isEdit
@@ -379,10 +381,15 @@ const AgencyFormContent: React.FC<{
 
             <DocumentUpload
               documentType={documentType}
-              imageUrl={documentImageUrl}
+              frontImageUrl={documentImageUrl}
+              onFrontImageChange={setDocumentImageUrl}
+              backImageUrl={documentBackImageUrl}
+              onBackImageChange={setDocumentBackImageUrl}
               onTypeChange={setDocumentType}
-              onImageChange={setDocumentImageUrl}
-              onRemove={() => setDocumentImageUrl("")}
+              onRemove={() => {
+                setDocumentImageUrl("");
+                setDocumentBackImageUrl("");
+              }}
               isOptional={true}
             />
 

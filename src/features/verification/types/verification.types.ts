@@ -12,6 +12,7 @@ export interface VerificationQueueItem {
   avatarUrl: string;
   documentType?: DocumentType;
   documentImageUrl: string;
+  documentBackImageUrl?: string;
   dateOfBirth?: string;
   isUnderage: boolean;
   age: number | null;

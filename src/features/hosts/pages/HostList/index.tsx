@@ -349,11 +349,12 @@ export const HostListPage: React.FC = () => {
       />
 
       {/* Document Lightbox Review */}
-      {hostToInspectDoc && hostToInspectDoc.documentImageUrl && (
+      {hostToInspectDoc && (hostToInspectDoc.documentImageUrl || hostToInspectDoc.documentBackImageUrl) && (
         <DocumentViewer
           isOpen={Boolean(hostToInspectDoc)}
           onClose={() => setHostToInspectDoc(null)}
           documentImageUrl={hostToInspectDoc.documentImageUrl}
+          documentBackImageUrl={hostToInspectDoc.documentBackImageUrl}
           documentType={hostToInspectDoc.documentType || "NID"}
           applicantName={hostToInspectDoc.fullName}
           dateOfBirth={hostToInspectDoc.dateOfBirth}
