@@ -21,8 +21,14 @@ const ResetPasswordPage = lazy(() => import("@/features/auth/pages/ResetPassword
 const DashboardRouter = lazy(() => import("@/features/dashboard/pages/DashboardRouter"));
 
 const UserListPage = lazy(() => import("@/features/users/pages/UserList"));
-const HostListPage = lazy(() => import("@/features/hosts/pages/HostList"));
+const HostListPage = lazy(() => import("@/features/hosts"));
+const HostDetailsPage = lazy(() =>
+  import("@/features/hosts").then((m) => ({ default: m.HostDetailsPage }))
+);
 const AgencyListPage = lazy(() => import("@/features/agencies"));
+const AgencyDetailsPage = lazy(() =>
+  import("@/features/agencies").then((m) => ({ default: m.AgencyDetailsPage }))
+);
 const WithdrawalListPage = lazy(() => import("@/features/withdrawals/pages/WithdrawalList"));
 const ReportListPage = lazy(() => import("@/features/reports/pages/ReportList"));
 const BuyRequestListPage = lazy(() => import("@/features/buy-requests/pages/BuyRequestList"));
@@ -30,7 +36,7 @@ const LiveStreamListPage = lazy(() => import("@/features/live-streams/pages/Live
 const DiamondPackageListPage = lazy(
   () => import("@/features/diamond-packages/pages/DiamondPackageList")
 );
-const VerificationQueuePage = lazy(() => import("@/features/verification/pages/VerificationQueue"));
+const VerificationQueuePage = lazy(() => import("@/features/verification"));
 
 const PartyRoomListPage = lazy(() => import("@/features/party-rooms/pages/PartyRoomList"));
 const GameListPage = lazy(() => import("@/features/games/pages/GameList"));
@@ -85,6 +91,7 @@ export const router = createBrowserRouter([
               { path: ROUTES.ADMINS, element: <AdminListPage /> },
               { path: "/admins/:id", element: <AdminDetailsPage /> },
               { path: ROUTES.AGENCIES, element: <AgencyListPage /> },
+              { path: "/agencies/:id", element: <AgencyDetailsPage /> },
               { path: ROUTES.DIAMOND_PACKAGES, element: <DiamondPackageListPage /> },
               { path: ROUTES.REPORTS, element: <ReportListPage /> },
               { path: ROUTES.AUDIT_LOGS, element: <AuditLogListPage /> },
@@ -97,6 +104,7 @@ export const router = createBrowserRouter([
             children: [
               { path: ROUTES.USERS, element: <UserListPage /> },
               { path: ROUTES.HOSTS, element: <HostListPage /> },
+              { path: "/hosts/:id", element: <HostDetailsPage /> },
               { path: ROUTES.LIVE_STREAMS, element: <LiveStreamListPage /> },
               { path: ROUTES.PARTY_ROOMS, element: <PartyRoomListPage /> },
               { path: ROUTES.GAMES, element: <GameListPage /> },
@@ -108,7 +116,7 @@ export const router = createBrowserRouter([
 
           // Admin Operations
           {
-            element: <RoleGuard allowedRoles={["ADMIN"]} />,
+            element: <RoleGuard allowedRoles={["SUPER_ADMIN", "ADMIN"]} />,
             children: [
               { path: ROUTES.VERIFICATION, element: <VerificationQueuePage /> },
               { path: ROUTES.MODERATION_REPORTS, element: <ReportListPage /> },

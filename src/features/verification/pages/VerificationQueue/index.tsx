@@ -1,162 +1,251 @@
-import React, { useState } from "react";
-import { UserCheck, XCircle } from "lucide-react";
+import React, { useState, useMemo } from "react";
 import { toast } from "sonner";
-import { PageHeader } from "@/components/common/PageHeader";
-import { ConfirmDialog } from "@/components/common/ConfirmDialog";
-import { formatDateTime } from "@/lib/date";
-
-interface VerificationApplication {
-  id: string;
-  applicantName: string;
-  email: string;
-  documentType: string;
-  idNumber: string;
-  country: string;
-  submittedAt: string;
-}
-
-const MOCK_APPLICATIONS: VerificationApplication[] = [
-  {
-    id: "ver-001",
-    applicantName: "Jordan Blake",
-    email: "jordan.b@example.com",
-    documentType: "National Passport",
-    idNumber: "P-88291024",
-    country: "United States",
-    submittedAt: "2026-11-14T10:15:00Z",
-  },
-  {
-    id: "ver-002",
-    applicantName: "Leila Al-Mansoor",
-    email: "leila.m@example.com",
-    documentType: "National ID Card",
-    idNumber: "ID-9018429",
-    country: "United Arab Emirates",
-    submittedAt: "2026-11-14T09:30:00Z",
-  },
-  {
-    id: "ver-003",
-    applicantName: "Kenji Sato",
-    email: "kenji.s@example.com",
-    documentType: "Driving License",
-    idNumber: "DL-48192301",
-    country: "Japan",
-    submittedAt: "2026-11-13T22:00:00Z",
-  },
-];
+import { ShieldCheck } from "lucide-react";
+import {
+  getAgencies,
+  getHosts,
+  approveEntityVerification,
+  rejectEntityVerification,
+  requestEntityResubmission,
+} from "@/features/shared/mock/mockData";
+import { DocumentType } from "@/features/shared/types";
+import { ConfirmReasonDialog, ConfirmActionType } from "@/components/common/ConfirmReasonDialog";
+import { DocumentViewer } from "@/components/common/DocumentViewer";
+import {
+  VerificationQueueItem,
+  VerificationQueueTab,
+} from "../../types/verification.types";
+import {
+  VerificationQueueStats,
+  VerificationQueueFilterBar,
+  VerificationQueueCard,
+} from "../../components";
 
 export const VerificationQueuePage: React.FC = () => {
-  const [applications, setApplications] = useState(MOCK_APPLICATIONS);
-  const [selected, setSelected] = useState<VerificationApplication | null>(null);
-  const [isApproveOpen, setIsApproveOpen] = useState(false);
-  const [isRejectOpen, setIsRejectOpen] = useState(false);
+  const [agencies, setAgencies] = useState(() => getAgencies());
+  const [hosts, setHosts] = useState(() => getHosts());
 
-  const handleApprove = () => {
-    if (!selected) return;
-    setApplications((prev) => prev.filter((a) => a.id !== selected.id));
-    toast.success(`Host verification approved for ${selected.applicantName}.`);
-    setIsApproveOpen(false);
+  const [activeTab, setActiveTab] = useState<VerificationQueueTab>("ALL");
+  const [search, setSearch] = useState("");
+  const [documentTypeFilter, setDocumentTypeFilter] = useState<DocumentType | "ALL">("ALL");
+
+  // Lightbox & Confirm state
+  const [inspectedItem, setInspectedItem] = useState<VerificationQueueItem | null>(null);
+  const [confirmDialog, setConfirmDialog] = useState<{
+    isOpen: boolean;
+    item: VerificationQueueItem | null;
+    action: ConfirmActionType;
+  }>({ isOpen: false, item: null, action: "APPROVE_VERIFICATION" });
+
+  // Map pending agencies and hosts into unified queue items
+  const queueItems: VerificationQueueItem[] = useMemo(() => {
+    const agencyItems: VerificationQueueItem[] = agencies
+      .filter((a) => a.verificationStatus === "pending" || a.verificationStatus === "resubmission_required")
+      .map((a) => {
+        // eslint-disable-next-line react-hooks/purity
+        const diff = a.dateOfBirth ? Date.now() - new Date(a.dateOfBirth).getTime() : 0;
+        const age = a.dateOfBirth ? Math.floor(diff / (365.25 * 24 * 60 * 60 * 1000)) : null;
+        return {
+          id: a.id,
+          entityType: "AGENCY" as const,
+          name: a.name,
+          code: a.code,
+          email: a.email,
+          phone: a.phone,
+          avatarUrl:
+            a.logoUrl ||
+            "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+          documentType: a.documentType,
+          documentImageUrl: a.documentImageUrl || "",
+          dateOfBirth: a.dateOfBirth,
+          isUnderage: age !== null && age < 18,
+          age,
+          submittedAt: a.createdAt,
+          status: a.verificationStatus,
+          rejectionReason: a.rejectionReason,
+        };
+      });
+
+    const hostItems: VerificationQueueItem[] = hosts
+      .filter((h) => h.verificationStatus === "pending" || h.verificationStatus === "resubmission_required")
+      .map((h) => {
+        // eslint-disable-next-line react-hooks/purity
+        const diff = h.dateOfBirth ? Date.now() - new Date(h.dateOfBirth).getTime() : 0;
+        const age = h.dateOfBirth ? Math.floor(diff / (365.25 * 24 * 60 * 60 * 1000)) : null;
+        return {
+          id: h.id,
+          entityType: "HOST" as const,
+          name: h.fullName,
+          code: h.hostCode,
+          email: h.email,
+          phone: h.phone,
+          avatarUrl: h.avatarUrl,
+          documentType: h.documentType,
+          documentImageUrl: h.documentImageUrl || "",
+          dateOfBirth: h.dateOfBirth,
+          isUnderage: age !== null && age < 18,
+          age,
+          submittedAt: h.joinedAt,
+          status: h.verificationStatus,
+          rejectionReason: h.rejectionReason,
+        };
+      });
+
+    return [...agencyItems, ...hostItems].sort(
+      (a, b) => new Date(a.submittedAt).getTime() - new Date(b.submittedAt).getTime()
+    );
+  }, [agencies, hosts]);
+
+  // Tab counts
+  const tabCounts = useMemo(() => {
+    return {
+      ALL: queueItems.length,
+      AGENCY: queueItems.filter((i) => i.entityType === "AGENCY").length,
+      HOST: queueItems.filter((i) => i.entityType === "HOST").length,
+      UNDERAGE: queueItems.filter((i) => i.isUnderage).length,
+    };
+  }, [queueItems]);
+
+  // Filtered queue items
+  const filteredItems = useMemo(() => {
+    return queueItems.filter((item) => {
+      if (activeTab === "AGENCY" && item.entityType !== "AGENCY") return false;
+      if (activeTab === "HOST" && item.entityType !== "HOST") return false;
+      if (activeTab === "UNDERAGE" && !item.isUnderage) return false;
+
+      if (documentTypeFilter !== "ALL" && item.documentType !== documentTypeFilter) return false;
+
+      if (search.trim()) {
+        const q = search.toLowerCase();
+        const match =
+          item.name.toLowerCase().includes(q) ||
+          item.code.toLowerCase().includes(q) ||
+          item.email.toLowerCase().includes(q);
+        if (!match) return false;
+      }
+
+      return true;
+    });
+  }, [queueItems, activeTab, documentTypeFilter, search]);
+
+  const refreshData = () => {
+    setAgencies(getAgencies());
+    setHosts(getHosts());
   };
 
-  const handleReject = () => {
-    if (!selected) return;
-    setApplications((prev) => prev.filter((a) => a.id !== selected.id));
-    toast.success(`Verification rejected for ${selected.applicantName}.`);
-    setIsRejectOpen(false);
+  const handleConfirmAction = (data: { reason?: string }) => {
+    if (!confirmDialog.item) return;
+    const { item, action } = confirmDialog;
+    try {
+      if (action === "APPROVE_VERIFICATION") {
+        approveEntityVerification(item.entityType, item.id);
+        toast.success(`Verification approved for ${item.name}`);
+      } else if (action === "REJECT_VERIFICATION") {
+        rejectEntityVerification(item.entityType, item.id, data.reason || "Rejected");
+        toast.error(`Verification rejected for ${item.name}`);
+      } else if (action === "REQUEST_RESUBMISSION") {
+        requestEntityResubmission(item.entityType, item.id, data.reason || "Resubmission required");
+        toast.warning(`Resubmission requested from ${item.name}`);
+      }
+      refreshData();
+    } finally {
+      setConfirmDialog({ isOpen: false, item: null, action: "APPROVE_VERIFICATION" });
+    }
   };
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Host Identity Verification Queue"
-        description="Inspect submitted government identity documents, selfie verification checks, and approve broadcasting badges."
-      />
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {applications.map((app) => (
-          <div
-            key={app.id}
-            className="rounded-2xl bg-[#1F1142] border border-[#362168] p-6 shadow-xl space-y-4 flex flex-col justify-between"
-          >
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#2A1A50] text-[#6DF8FB] border border-[#362168] uppercase">
-                  Pending Review
-                </span>
-                <span className="text-[11px] text-slate-400">
-                  {formatDateTime(app.submittedAt)}
-                </span>
-              </div>
-
-              <div>
-                <h3 className="text-base font-bold text-white tracking-tight">
-                  {app.applicantName}
-                </h3>
-                <p className="text-xs text-slate-400">{app.email}</p>
-              </div>
-
-              <div className="p-3 rounded-xl bg-[#130538] border border-[#362168] space-y-1.5 text-xs">
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Document:</span>
-                  <span className="font-semibold text-white">{app.documentType}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Doc Number:</span>
-                  <span className="font-mono text-slate-300">{app.idNumber}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Country:</span>
-                  <span className="text-slate-300">{app.country}</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 pt-3 border-t border-[#362168]">
-              <button
-                type="button"
-                onClick={() => {
-                  setSelected(app);
-                  setIsApproveOpen(true);
-                }}
-                className="flex-1 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 text-xs font-bold transition-colors cursor-pointer"
-              >
-                Approve ID
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setSelected(app);
-                  setIsRejectOpen(true);
-                }}
-                className="flex-1 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 text-xs font-bold transition-colors cursor-pointer"
-              >
-                Reject
-              </button>
-            </div>
-          </div>
-        ))}
+      {/* Page Title */}
+      <div>
+        <h1 className="text-2xl font-bold text-white tracking-tight">Identity Verification Queue</h1>
+        <p className="text-xs text-slate-400">
+          Manual visual inspection of submitted NID & Passport documents. Verify age 18+ eligibility.
+        </p>
       </div>
 
-      <ConfirmDialog
-        isOpen={isApproveOpen}
-        onClose={() => setIsApproveOpen(false)}
-        onConfirm={handleApprove}
-        title={`Approve Identity: ${selected?.applicantName}?`}
-        description="Verify government identification and issue official verified host broadcaster badge."
-        confirmLabel="Confirm Verification"
-        icon={UserCheck}
+      {/* KPI Stats */}
+      <VerificationQueueStats items={queueItems} onSelectTab={setActiveTab} />
+
+      {/* Filter Bar */}
+      <VerificationQueueFilterBar
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        search={search}
+        onSearchChange={setSearch}
+        documentTypeFilter={documentTypeFilter}
+        onDocumentTypeChange={setDocumentTypeFilter}
+        counts={tabCounts}
       />
 
-      <ConfirmDialog
-        isOpen={isRejectOpen}
-        onClose={() => setIsRejectOpen(false)}
-        onConfirm={handleReject}
-        title={`Reject Application: ${selected?.applicantName}?`}
-        description="Reject host application due to document mismatch or illegibility."
-        confirmLabel="Reject Application"
-        isDestructive
-        icon={XCircle}
+      {/* Queue Grid */}
+      {filteredItems.length === 0 ? (
+        <div className="rounded-2xl bg-[#1F1142] border border-[#362168] p-16 text-center space-y-3 shadow-lg">
+          <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
+            <ShieldCheck className="w-8 h-8" />
+          </div>
+          <h3 className="text-base font-bold text-white">Verification Queue Clear</h3>
+          <p className="text-xs text-slate-400 max-w-sm mx-auto">
+            There are currently no identity applications pending review matching your filters.
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredItems.map((item) => (
+            <VerificationQueueCard
+              key={`${item.entityType}-${item.id}`}
+              item={item}
+              onInspect={(i) => setInspectedItem(i)}
+              onApprove={(i) =>
+                setConfirmDialog({ isOpen: true, item: i, action: "APPROVE_VERIFICATION" })
+              }
+              onReject={(i) =>
+                setConfirmDialog({ isOpen: true, item: i, action: "REJECT_VERIFICATION" })
+              }
+              onRequestResubmission={(i) =>
+                setConfirmDialog({ isOpen: true, item: i, action: "REQUEST_RESUBMISSION" })
+              }
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Reason Dialog */}
+      <ConfirmReasonDialog
+        isOpen={confirmDialog.isOpen}
+        actionType={confirmDialog.action}
+        entityType={confirmDialog.item?.entityType || "HOST"}
+        targetName={confirmDialog.item?.name || "Applicant"}
+        onClose={() => setConfirmDialog({ isOpen: false, item: null, action: "APPROVE_VERIFICATION" })}
+        onConfirm={handleConfirmAction}
       />
+
+      {/* Inspection Lightbox */}
+      {inspectedItem && (
+        <DocumentViewer
+          isOpen={Boolean(inspectedItem)}
+          onClose={() => setInspectedItem(null)}
+          documentImageUrl={inspectedItem.documentImageUrl}
+          documentType={inspectedItem.documentType || "NID"}
+          applicantName={inspectedItem.name}
+          dateOfBirth={inspectedItem.dateOfBirth}
+          verificationStatus={inspectedItem.status}
+          onApprove={() => {
+            const current = inspectedItem;
+            setInspectedItem(null);
+            setConfirmDialog({ isOpen: true, item: current, action: "APPROVE_VERIFICATION" });
+          }}
+          onReject={() => {
+            const current = inspectedItem;
+            setInspectedItem(null);
+            setConfirmDialog({ isOpen: true, item: current, action: "REJECT_VERIFICATION" });
+          }}
+          onRequestResubmission={() => {
+            const current = inspectedItem;
+            setInspectedItem(null);
+            setConfirmDialog({ isOpen: true, item: current, action: "REQUEST_RESUBMISSION" });
+          }}
+        />
+      )}
     </div>
   );
 };
