@@ -18,7 +18,7 @@ import {
 import { HostEntity } from "@/features/shared/types";
 import { ConfirmReasonDialog, ConfirmActionType } from "@/components/common/ConfirmReasonDialog";
 import { DocumentViewer } from "@/components/common/DocumentViewer";
-import { HostCreateEditModal, HostReassignAgencyModal } from "../../components";
+import { HostCreateEditModal, HostReassignAgencyModal } from "../HostList/components";
 import {
   HostDetailsHeader,
   HostDetailsBanners,
@@ -66,7 +66,8 @@ export const HostDetailsPage: React.FC = () => {
         </div>
         <h2 className="text-xl font-bold text-white">Host Creator Not Found</h2>
         <p className="text-xs text-slate-400 max-w-md mx-auto">
-          Creator identifier <span className="font-mono text-[#6DF8FB]">{id}</span> does not exist or has been removed.
+          Creator identifier <span className="font-mono text-[#6DF8FB]">{id}</span> does not exist
+          or has been removed.
         </p>
         <button
           type="button"
@@ -110,11 +111,19 @@ export const HostDetailsPage: React.FC = () => {
           toast.success("Host identity verified and approved");
           break;
         case "REJECT_VERIFICATION":
-          updated = rejectEntityVerification("HOST", host.id, data.reason || "Rejected") as HostEntity;
+          updated = rejectEntityVerification(
+            "HOST",
+            host.id,
+            data.reason || "Rejected"
+          ) as HostEntity;
           toast.error("Host identity verification rejected");
           break;
         case "REQUEST_RESUBMISSION":
-          updated = requestEntityResubmission("HOST", host.id, data.reason || "Resubmit required") as HostEntity;
+          updated = requestEntityResubmission(
+            "HOST",
+            host.id,
+            data.reason || "Resubmit required"
+          ) as HostEntity;
           toast.warning("Resubmission requested from creator");
           break;
       }
@@ -151,9 +160,7 @@ export const HostDetailsPage: React.FC = () => {
       <HostDetailsHeader
         host={host}
         onEdit={() => setIsEditOpen(true)}
-        onStatusChange={() =>
-          openConfirm(host.accountStatus === "active" ? "SUSPEND" : "ACTIVATE")
-        }
+        onStatusChange={() => openConfirm(host.accountStatus === "active" ? "SUSPEND" : "ACTIVATE")}
         onReviewDocuments={() => setActiveTab("documents")}
         onReassignAgency={() => setIsReassignOpen(true)}
       />
@@ -193,9 +200,7 @@ export const HostDetailsPage: React.FC = () => {
       )}
       {activeTab === "calls" && <HostCallsTab calls={calls} />}
       {activeTab === "reports" && <HostReportsTab reports={reports} />}
-      {activeTab === "wallet" && (
-        <HostWalletTab host={host} transactions={transactions} />
-      )}
+      {activeTab === "wallet" && <HostWalletTab host={host} transactions={transactions} />}
       {activeTab === "documents" && (
         <HostDocumentsTab
           host={host}

@@ -22,12 +22,8 @@ import {
   HostTable,
   HostCreateEditModal,
   HostReassignAgencyModal,
-} from "../../components";
-import {
-  HostFilterState,
-  HostListTab,
-  HostColumnVisibility,
-} from "../../types/host.types";
+} from "./components";
+import { HostFilterState, HostListTab, HostColumnVisibility } from "../../types/host.types";
 
 export const HostListPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -40,7 +36,8 @@ export const HostListPage: React.FC = () => {
       search: searchParams.get("search") || "",
       tab: (searchParams.get("tab") as HostListTab) || "ALL",
       accountStatus: (searchParams.get("status") as HostFilterState["accountStatus"]) || "ALL",
-      verificationStatus: (searchParams.get("verif") as HostFilterState["verificationStatus"]) || "ALL",
+      verificationStatus:
+        (searchParams.get("verif") as HostFilterState["verificationStatus"]) || "ALL",
       hostType: (searchParams.get("type") as HostFilterState["hostType"]) || "ALL",
       agencyId: searchParams.get("agencyId") || "ALL",
       registeredVia: "ALL",
@@ -67,18 +64,18 @@ export const HostListPage: React.FC = () => {
     [setSearchParams]
   );
 
-  // Column Visibility State
+  // Column Visibility State — only core columns on by default to fit laptop screens
   const [columnVisibility, setColumnVisibility] = useState<HostColumnVisibility>({
     host: true,
     type: true,
     totalEarnings: true,
-    availableBalance: true,
-    level: true,
-    calls: true,
+    availableBalance: false, // secondary — toggle via Columns menu
+    level: false, // secondary
+    calls: false, // secondary
     reports: true,
     verification: true,
     status: true,
-    joined: true,
+    joined: false, // secondary
     actions: true,
   });
 
@@ -87,9 +84,7 @@ export const HostListPage: React.FC = () => {
   };
 
   // Modal States
-  const [isCreateOpen, setIsCreateOpen] = useState(
-    searchParams.get("action") === "create"
-  );
+  const [isCreateOpen, setIsCreateOpen] = useState(searchParams.get("action") === "create");
   const [hostToEdit, setHostToEdit] = useState<HostEntity | null>(null);
   const [hostToReassign, setHostToReassign] = useState<HostEntity | null>(null);
   const [hostToInspectDoc, setHostToInspectDoc] = useState<HostEntity | null>(null);
@@ -106,7 +101,8 @@ export const HostListPage: React.FC = () => {
       .filter((h) => {
         if (filter.tab === "INDIVIDUAL" && h.hostType !== "INDIVIDUAL") return false;
         if (filter.tab === "UNDER_AGENCY" && h.hostType !== "UNDER_AGENCY") return false;
-        if (filter.tab === "PENDING_VERIFICATION" && h.verificationStatus !== "pending") return false;
+        if (filter.tab === "PENDING_VERIFICATION" && h.verificationStatus !== "pending")
+          return false;
 
         if (filter.search.trim()) {
           const q = filter.search.toLowerCase();
@@ -118,8 +114,13 @@ export const HostListPage: React.FC = () => {
           if (!match) return false;
         }
 
-        if (filter.accountStatus !== "ALL" && h.accountStatus !== filter.accountStatus) return false;
-        if (filter.verificationStatus !== "ALL" && h.verificationStatus !== filter.verificationStatus) return false;
+        if (filter.accountStatus !== "ALL" && h.accountStatus !== filter.accountStatus)
+          return false;
+        if (
+          filter.verificationStatus !== "ALL" &&
+          h.verificationStatus !== filter.verificationStatus
+        )
+          return false;
         if (filter.agencyId !== "ALL") {
           if (filter.agencyId === "INDIVIDUAL" && h.hostType !== "INDIVIDUAL") return false;
           if (filter.agencyId !== "INDIVIDUAL" && h.agencyId !== filter.agencyId) return false;
@@ -262,10 +263,7 @@ export const HostListPage: React.FC = () => {
       </div>
 
       {/* KPI Stats Strip */}
-      <HostStatsCards
-        hosts={hosts}
-        onSelectFilter={(tab) => updateFilters({ tab, page: 1 })}
-      />
+      <HostStatsCards hosts={hosts} onSelectFilter={(tab) => updateFilters({ tab, page: 1 })} />
 
       {/* Filters Bar */}
       <HostFilterBar
@@ -349,42 +347,43 @@ export const HostListPage: React.FC = () => {
       />
 
       {/* Document Lightbox Review */}
-      {hostToInspectDoc && (hostToInspectDoc.documentImageUrl || hostToInspectDoc.documentBackImageUrl) && (
-        <DocumentViewer
-          isOpen={Boolean(hostToInspectDoc)}
-          onClose={() => setHostToInspectDoc(null)}
-          documentImageUrl={hostToInspectDoc.documentImageUrl}
-          documentBackImageUrl={hostToInspectDoc.documentBackImageUrl}
-          documentType={hostToInspectDoc.documentType || "NID"}
-          applicantName={hostToInspectDoc.fullName}
-          dateOfBirth={hostToInspectDoc.dateOfBirth}
-          verificationStatus={hostToInspectDoc.verificationStatus}
-          onApprove={() => {
-            setHostToInspectDoc(null);
-            setConfirmDialog({
-              isOpen: true,
-              host: hostToInspectDoc,
-              action: "APPROVE_VERIFICATION",
-            });
-          }}
-          onReject={() => {
-            setHostToInspectDoc(null);
-            setConfirmDialog({
-              isOpen: true,
-              host: hostToInspectDoc,
-              action: "REJECT_VERIFICATION",
-            });
-          }}
-          onRequestResubmission={() => {
-            setHostToInspectDoc(null);
-            setConfirmDialog({
-              isOpen: true,
-              host: hostToInspectDoc,
-              action: "REQUEST_RESUBMISSION",
-            });
-          }}
-        />
-      )}
+      {hostToInspectDoc &&
+        (hostToInspectDoc.documentImageUrl || hostToInspectDoc.documentBackImageUrl) && (
+          <DocumentViewer
+            isOpen={Boolean(hostToInspectDoc)}
+            onClose={() => setHostToInspectDoc(null)}
+            documentImageUrl={hostToInspectDoc.documentImageUrl}
+            documentBackImageUrl={hostToInspectDoc.documentBackImageUrl}
+            documentType={hostToInspectDoc.documentType || "NID"}
+            applicantName={hostToInspectDoc.fullName}
+            dateOfBirth={hostToInspectDoc.dateOfBirth}
+            verificationStatus={hostToInspectDoc.verificationStatus}
+            onApprove={() => {
+              setHostToInspectDoc(null);
+              setConfirmDialog({
+                isOpen: true,
+                host: hostToInspectDoc,
+                action: "APPROVE_VERIFICATION",
+              });
+            }}
+            onReject={() => {
+              setHostToInspectDoc(null);
+              setConfirmDialog({
+                isOpen: true,
+                host: hostToInspectDoc,
+                action: "REJECT_VERIFICATION",
+              });
+            }}
+            onRequestResubmission={() => {
+              setHostToInspectDoc(null);
+              setConfirmDialog({
+                isOpen: true,
+                host: hostToInspectDoc,
+                action: "REQUEST_RESUBMISSION",
+              });
+            }}
+          />
+        )}
     </div>
   );
 };

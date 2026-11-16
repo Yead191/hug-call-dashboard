@@ -19,7 +19,7 @@ import { HostEntity, HostAccountStatus } from "@/features/shared/types";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { DiamondAmount } from "@/components/common/DiamondAmount";
 import { formatDate } from "@/lib/date";
-import { HostColumnVisibility, HostFilterState } from "../types/host.types";
+import { HostColumnVisibility, HostFilterState } from "../../../types/host.types";
 
 interface HostTableProps {
   hosts: HostEntity[];
@@ -60,25 +60,25 @@ export const HostTable: React.FC<HostTableProps> = ({
             <tr className="border-b border-[#362168] bg-[#130538]/70 text-slate-400 font-bold uppercase text-[11px] tracking-wider select-none">
               {columnVisibility.host && (
                 <th
-                  className="py-3.5 px-4 cursor-pointer hover:text-white"
+                  className="py-3 px-4 cursor-pointer hover:text-white min-w-[180px]"
                   onClick={() => onSortChange("fullName")}
                 >
                   <div className="flex items-center gap-1.5">
-                    <span>Host Creator</span>
+                    <span>Host</span>
                     <ArrowUpDown className="w-3 h-3 text-slate-500" />
                   </div>
                 </th>
               )}
 
-              {columnVisibility.type && <th className="py-3.5 px-4">Affiliation Type</th>}
+              {columnVisibility.type && <th className="py-3 px-4 min-w-[130px]">Type</th>}
 
               {columnVisibility.totalEarnings && (
                 <th
-                  className="py-3.5 px-4 cursor-pointer hover:text-white"
+                  className="py-3 px-4 cursor-pointer hover:text-white min-w-[120px]"
                   onClick={() => onSortChange("totalEarningDiamonds")}
                 >
                   <div className="flex items-center gap-1.5">
-                    <span>Total Earnings</span>
+                    <span>Earnings</span>
                     <ArrowUpDown className="w-3 h-3 text-slate-500" />
                   </div>
                 </th>
@@ -86,11 +86,11 @@ export const HostTable: React.FC<HostTableProps> = ({
 
               {columnVisibility.availableBalance && (
                 <th
-                  className="py-3.5 px-4 cursor-pointer hover:text-white"
+                  className="py-3 px-4 cursor-pointer hover:text-white min-w-[120px]"
                   onClick={() => onSortChange("availableBalanceDiamonds")}
                 >
                   <div className="flex items-center gap-1.5">
-                    <span>Available Balance</span>
+                    <span>Balance</span>
                     <ArrowUpDown className="w-3 h-3 text-slate-500" />
                   </div>
                 </th>
@@ -98,7 +98,7 @@ export const HostTable: React.FC<HostTableProps> = ({
 
               {columnVisibility.level && (
                 <th
-                  className="py-3.5 px-4 cursor-pointer hover:text-white"
+                  className="py-3 px-4 cursor-pointer hover:text-white min-w-[80px]"
                   onClick={() => onSortChange("level")}
                 >
                   <div className="flex items-center gap-1.5">
@@ -108,14 +108,16 @@ export const HostTable: React.FC<HostTableProps> = ({
                 </th>
               )}
 
-              {columnVisibility.calls && <th className="py-3.5 px-4">Calls</th>}
-              {columnVisibility.reports && <th className="py-3.5 px-4">Reports</th>}
-              {columnVisibility.verification && <th className="py-3.5 px-4">Verification</th>}
-              {columnVisibility.status && <th className="py-3.5 px-4">Account Status</th>}
+              {columnVisibility.calls && <th className="py-3 px-4 min-w-[80px]">Calls</th>}
+              {columnVisibility.reports && <th className="py-3 px-4 min-w-[90px]">Reports</th>}
+              {columnVisibility.verification && (
+                <th className="py-3 px-4 min-w-[120px]">Verification</th>
+              )}
+              {columnVisibility.status && <th className="py-3 px-4 min-w-[110px]">Status</th>}
 
               {columnVisibility.joined && (
                 <th
-                  className="py-3.5 px-4 cursor-pointer hover:text-white"
+                  className="py-3 px-4 cursor-pointer hover:text-white min-w-[100px]"
                   onClick={() => onSortChange("joinedAt")}
                 >
                   <div className="flex items-center gap-1.5">
@@ -125,7 +127,9 @@ export const HostTable: React.FC<HostTableProps> = ({
                 </th>
               )}
 
-              {columnVisibility.actions && <th className="py-3.5 px-4 text-right">Actions</th>}
+              {columnVisibility.actions && (
+                <th className="py-3 px-4 text-right min-w-[70px]">Actions</th>
+              )}
             </tr>
           </thead>
 
@@ -145,13 +149,13 @@ export const HostTable: React.FC<HostTableProps> = ({
                 >
                   {/* Host Identity */}
                   {columnVisibility.host && (
-                    <td className="py-3.5 px-4">
-                      <div className="flex items-center gap-3">
+                    <td className="py-3 px-4">
+                      <div className="flex items-center gap-2.5">
                         <div className="relative shrink-0">
                           <img
                             src={host.avatarUrl}
                             alt={host.fullName}
-                            className="w-10 h-10 rounded-xl object-cover border border-[#362168]"
+                            className="w-9 h-9 rounded-xl object-cover border border-[#362168]"
                           />
                           {host.isLive && (
                             <span className="absolute -bottom-1 -right-1 px-1 py-0.2 rounded-full bg-rose-500 text-[9px] font-bold text-white flex items-center gap-0.5 border border-[#1F1142]">
@@ -161,7 +165,7 @@ export const HostTable: React.FC<HostTableProps> = ({
                           )}
                         </div>
                         <div>
-                          <div className="font-bold text-white group-hover:text-[#6DF8FB] transition-colors flex items-center gap-2">
+                          <div className="font-bold text-white group-hover:text-[#6DF8FB] transition-colors whitespace-nowrap">
                             <span>{host.fullName}</span>
                           </div>
                           <div className="flex items-center gap-1.5 text-[11px] text-slate-400 font-mono">
@@ -191,7 +195,10 @@ export const HostTable: React.FC<HostTableProps> = ({
 
                   {/* Type / Agency Affiliation */}
                   {columnVisibility.type && (
-                    <td className="py-3.5 px-4" onClick={(e) => e.stopPropagation()}>
+                    <td
+                      className="py-3 px-4 whitespace-nowrap"
+                      onClick={(e) => e.stopPropagation()}
+                    >
                       {host.hostType === "UNDER_AGENCY" && host.agencyId ? (
                         <button
                           type="button"
@@ -199,7 +206,7 @@ export const HostTable: React.FC<HostTableProps> = ({
                           className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-pink-500/10 border border-pink-500/25 text-pink-300 hover:text-white hover:bg-pink-500/20 text-xs font-bold transition-colors cursor-pointer"
                         >
                           <Building2 className="w-3 h-3 text-pink-400" />
-                          <span className="max-w-[120px] truncate">{host.agencyName}</span>
+                          <span className="max-w-[110px] truncate">{host.agencyName}</span>
                         </button>
                       ) : (
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-500/10 border border-purple-500/25 text-purple-300 text-xs font-bold">
@@ -212,35 +219,35 @@ export const HostTable: React.FC<HostTableProps> = ({
 
                   {/* Earnings */}
                   {columnVisibility.totalEarnings && (
-                    <td className="py-3.5 px-4">
+                    <td className="py-3 px-4 whitespace-nowrap">
                       <DiamondAmount amount={host.totalEarningDiamonds} />
                     </td>
                   )}
 
                   {/* Available Balance */}
                   {columnVisibility.availableBalance && (
-                    <td className="py-3.5 px-4">
+                    <td className="py-3 px-4 whitespace-nowrap">
                       <DiamondAmount amount={host.availableBalanceDiamonds} />
                     </td>
                   )}
 
                   {/* Level */}
                   {columnVisibility.level && (
-                    <td className="py-3.5 px-4 font-bold text-[#A78BFA]">
+                    <td className="py-3 px-4 font-bold text-[#A78BFA] whitespace-nowrap">
                       Lvl {host.level}
                     </td>
                   )}
 
                   {/* Calls Count */}
                   {columnVisibility.calls && (
-                    <td className="py-3.5 px-4 text-slate-300 font-mono">
+                    <td className="py-3 px-4 text-slate-300 font-mono whitespace-nowrap">
                       {host.receivedCallsCount}
                     </td>
                   )}
 
                   {/* Reports Count */}
                   {columnVisibility.reports && (
-                    <td className="py-3.5 px-4">
+                    <td className="py-3 px-4 whitespace-nowrap">
                       {host.receivedReportsCount > 0 ? (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 font-bold text-[10px]">
                           {host.receivedReportsCount} flags
@@ -253,21 +260,21 @@ export const HostTable: React.FC<HostTableProps> = ({
 
                   {/* Verification */}
                   {columnVisibility.verification && (
-                    <td className="py-3.5 px-4">
+                    <td className="py-3 px-4 whitespace-nowrap">
                       <StatusBadge status={host.verificationStatus} />
                     </td>
                   )}
 
                   {/* Account Status */}
                   {columnVisibility.status && (
-                    <td className="py-3.5 px-4">
+                    <td className="py-3 px-4 whitespace-nowrap">
                       <StatusBadge status={host.accountStatus as HostAccountStatus} />
                     </td>
                   )}
 
                   {/* Joined Date */}
                   {columnVisibility.joined && (
-                    <td className="py-3.5 px-4 text-slate-400 text-[11px] font-mono">
+                    <td className="py-3 px-4 text-slate-400 text-[11px] font-mono whitespace-nowrap">
                       {formatDate(host.joinedAt)}
                     </td>
                   )}
@@ -275,14 +282,12 @@ export const HostTable: React.FC<HostTableProps> = ({
                   {/* Actions Dropdown */}
                   {columnVisibility.actions && (
                     <td
-                      className="py-3.5 px-4 text-right relative"
+                      className="py-3 px-4 text-right relative"
                       onClick={(e) => e.stopPropagation()}
                     >
                       <button
                         type="button"
-                        onClick={() =>
-                          setActiveMenuId(activeMenuId === host.id ? null : host.id)
-                        }
+                        onClick={() => setActiveMenuId(activeMenuId === host.id ? null : host.id)}
                         className="w-8 h-8 rounded-lg bg-[#130538] hover:bg-[#2A1A50] border border-[#362168] inline-flex items-center justify-center text-slate-400 hover:text-white transition-colors cursor-pointer"
                       >
                         <MoreVertical className="w-4 h-4" />

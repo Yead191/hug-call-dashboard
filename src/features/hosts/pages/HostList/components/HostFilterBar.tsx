@@ -1,16 +1,6 @@
 import React, { useState, useEffect } from "react";
-import {
-  Search,
-  Download,
-  X,
-  Eye,
-  Check,
-} from "lucide-react";
-import {
-  HostFilterState,
-  HostListTab,
-  HostColumnVisibility,
-} from "../types/host.types";
+import { Search, Download, X, Eye, Check } from "lucide-react";
+import { HostFilterState, HostListTab, HostColumnVisibility } from "../../../types/host.types";
 import { HostAccountStatus, VerificationStatus, AgencyEntity } from "@/features/shared/types";
 import {
   Select,
@@ -164,9 +154,7 @@ export const HostFilterBar: React.FC<HostFilterBarProps> = ({
           <div className="w-44">
             <Select
               value={filter.agencyId}
-              onValueChange={(val) =>
-                onFilterChange({ agencyId: val, page: 1 })
-              }
+              onValueChange={(val) => onFilterChange({ agencyId: val, page: 1 })}
             >
               <SelectTrigger className="w-full h-8 text-xs bg-[#130538] border-[#362168] text-slate-200 truncate">
                 <SelectValue placeholder="All Agencies" />
@@ -196,21 +184,17 @@ export const HostFilterBar: React.FC<HostFilterBarProps> = ({
 
             {showColumnsMenu && (
               <div className="absolute right-0 top-10 w-48 rounded-xl bg-[#1F1142] border border-[#362168] shadow-2xl p-2 z-50 space-y-1">
-                {(Object.keys(columnVisibility) as (keyof HostColumnVisibility)[]).map(
-                  (col) => (
-                    <button
-                      key={col}
-                      type="button"
-                      onClick={() => onToggleColumn(col)}
-                      className="w-full flex items-center justify-between px-2.5 py-1.5 text-xs text-left rounded-lg hover:bg-[#2A1A50] text-slate-300 capitalize cursor-pointer"
-                    >
-                      <span>{col}</span>
-                      {columnVisibility[col] && (
-                        <Check className="w-3.5 h-3.5 text-[#6DF8FB]" />
-                      )}
-                    </button>
-                  )
-                )}
+                {(Object.keys(columnVisibility) as (keyof HostColumnVisibility)[]).map((col) => (
+                  <button
+                    key={col}
+                    type="button"
+                    onClick={() => onToggleColumn(col)}
+                    className="w-full flex items-center justify-between px-2.5 py-1.5 text-xs text-left rounded-lg hover:bg-[#2A1A50] text-slate-300 capitalize cursor-pointer"
+                  >
+                    <span>{col}</span>
+                    {columnVisibility[col] && <Check className="w-3.5 h-3.5 text-[#6DF8FB]" />}
+                  </button>
+                ))}
               </div>
             )}
           </div>
@@ -263,7 +247,10 @@ export const HostFilterBar: React.FC<HostFilterBarProps> = ({
           )}
           {filter.agencyId !== "ALL" && (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] bg-[#2A1A50] border border-[#362168] text-white">
-              Agency: {filter.agencyId === "INDIVIDUAL" ? "Individual Only" : agencies.find(a => a.id === filter.agencyId)?.name || filter.agencyId}
+              Agency:{" "}
+              {filter.agencyId === "INDIVIDUAL"
+                ? "Individual Only"
+                : agencies.find((a) => a.id === filter.agencyId)?.name || filter.agencyId}
               <X
                 className="w-3 h-3 cursor-pointer text-slate-400 hover:text-white"
                 onClick={() => onFilterChange({ agencyId: "ALL", page: 1 })}
