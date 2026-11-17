@@ -8,43 +8,54 @@ import {
   PendingActionsQueue,
   PlatformActivityBar,
 } from "./components";
+import { useDashboardAccess } from "./useDashboardAccess";
 
 export const SuperAdminDashboard: React.FC = () => {
   const [timeRange, setTimeRange] = useState("7d");
+  const access = useDashboardAccess();
+  const showMiddle = access.revenue || access.activity;
+  const showLower = access.agencies || access.pending;
 
   return (
     <div className="space-y-6">
-      {/* 1. Header Greeting & Range Filter */}
       <DashboardHeader
         timeRange={timeRange}
         onTimeRangeChange={setTimeRange}
       />
 
-      {/* 2. Top KPI Metric Cards (Total Users, Active Hosts, Diamonds, Agencies) */}
-      <KpiStatCards />
+      {access.kpis && <KpiStatCards />}
 
-      {/* 3. Middle Section: Platform Revenue (Bar + Donut) & Recent Activity */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <div className="lg:col-span-8">
-          <PlatformRevenueSection />
+      {showMiddle && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          {access.revenue && (
+            <div className={access.activity ? "lg:col-span-8" : "lg:col-span-12"}>
+              <PlatformRevenueSection />
+            </div>
+          )}
+          {access.activity && (
+            <div className={access.revenue ? "lg:col-span-4" : "lg:col-span-12"}>
+              <RecentActivityFeed />
+            </div>
+          )}
         </div>
-        <div className="lg:col-span-4">
-          <RecentActivityFeed />
-        </div>
-      </div>
+      )}
 
-      {/* 4. Lower Section: Top Agencies Table & Pending Actions Queue */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <div className="lg:col-span-7">
-          <TopAgenciesTable />
+      {showLower && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          {access.agencies && (
+            <div className={access.pending ? "lg:col-span-7" : "lg:col-span-12"}>
+              <TopAgenciesTable />
+            </div>
+          )}
+          {access.pending && (
+            <div className={access.agencies ? "lg:col-span-5" : "lg:col-span-12"}>
+              <PendingActionsQueue />
+            </div>
+          )}
         </div>
-        <div className="lg:col-span-5">
-          <PendingActionsQueue />
-        </div>
-      </div>
+      )}
 
-      {/* 5. Bottom Section: Live Platform Activity Telemetry */}
-      <PlatformActivityBar />
+      {access.platform && <PlatformActivityBar />}
     </div>
   );
 };

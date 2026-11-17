@@ -10,6 +10,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { ROUTES } from "@/routes/routePaths";
+import { useDashboardAccess } from "../useDashboardAccess";
 
 export interface ActivityFeedItem {
   id: string;
@@ -88,6 +89,17 @@ const DEFAULT_ACTIVITIES: ActivityFeedItem[] = [
 ];
 
 export const RecentActivityFeed: React.FC = () => {
+  const access = useDashboardAccess();
+  const activities = DEFAULT_ACTIVITIES.filter((item) => {
+    if (item.type === "USER_REGISTERED") return access.users;
+    if (item.type === "HOST_VERIFIED") return access.hosts;
+    if (item.type === "WITHDRAWAL_REQUEST") return access.withdrawals;
+    if (item.type === "AGENCY_REGISTERED") return access.agencies;
+    return access.reports;
+  });
+
+  if (activities.length === 0) return null;
+
   const getIcon = (type: ActivityFeedItem["type"]) => {
     switch (type) {
       case "USER_REGISTERED":
@@ -119,7 +131,7 @@ export const RecentActivityFeed: React.FC = () => {
 
       {/* Feed List */}
       <div className="space-y-3 overflow-y-auto max-h-[380px] pr-1">
-        {DEFAULT_ACTIVITIES.map((act) => (
+        {activities.map((act) => (
           <Link
             key={act.id}
             to={act.path}
@@ -151,15 +163,17 @@ export const RecentActivityFeed: React.FC = () => {
       </div>
 
       {/* Footer Link */}
-      <div className="pt-2 border-t border-[#362168]/50 text-right">
-        <Link
-          to={ROUTES.AUDIT_LOGS}
-          className="inline-flex items-center gap-1.5 text-xs text-[#6DF8FB] hover:underline font-semibold"
-        >
-          <span>View All Audit Logs</span>
-          <ArrowRight className="w-3.5 h-3.5" />
-        </Link>
-      </div>
+      {access.auditLogs && (
+        <div className="pt-2 border-t border-[#362168]/50 text-right">
+          <Link
+            to={ROUTES.AUDIT_LOGS}
+            className="inline-flex items-center gap-1.5 text-xs text-[#6DF8FB] hover:underline font-semibold"
+          >
+            <span>View All Audit Logs</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+      )}
     </div>
   );
 };

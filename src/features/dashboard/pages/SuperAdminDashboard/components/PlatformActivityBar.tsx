@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { PhoneCall, Radio, Users, Sparkles } from "lucide-react";
 import { ROUTES } from "@/routes/routePaths";
+import { useDashboardAccess } from "../useDashboardAccess";
 
 export interface ActivityStats {
   directCalls: number;
@@ -15,12 +16,24 @@ export interface PlatformActivityBarProps {
 }
 
 export const PlatformActivityBar: React.FC<PlatformActivityBarProps> = ({ stats }) => {
+  const access = useDashboardAccess();
   const data = {
     directCalls: stats?.directCalls ?? 821,
     liveStreams: stats?.liveStreams ?? 186,
     partyRooms: stats?.partyRooms ?? 214,
     onlineUsers: stats?.onlineUsers ?? 12843,
   };
+  const showCalls = access.liveStreams || access.partyRooms;
+  const visibleCount = [showCalls, access.liveStreams, access.partyRooms, access.users].filter(Boolean).length;
+
+  if (visibleCount === 0) return null;
+
+  const columns =
+    visibleCount >= 4
+      ? "sm:grid-cols-4"
+      : visibleCount === 3
+        ? "sm:grid-cols-3"
+        : "sm:grid-cols-2";
 
   return (
     <div className="rounded-2xl bg-gradient-to-r from-[#241352] via-[#1F1142] to-[#241352] border border-[#362168] p-4 sm:p-5 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -36,8 +49,8 @@ export const PlatformActivityBar: React.FC<PlatformActivityBarProps> = ({ stats 
       </div>
 
       {/* Right Stats Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-6 items-center">
-        {/* 1/1 Calls */}
+      <div className={`grid grid-cols-2 ${columns} gap-3 sm:gap-6 items-center`}>
+        {showCalls && (
         <div className="flex items-center gap-3 p-2 rounded-xl bg-[#130538]/50 border border-[#362168]/50">
           <div className="p-2 rounded-lg bg-sky-500/10 text-sky-400 shrink-0">
             <PhoneCall className="w-4 h-4" />
@@ -51,8 +64,9 @@ export const PlatformActivityBar: React.FC<PlatformActivityBarProps> = ({ stats 
             </span>
           </div>
         </div>
+        )}
 
-        {/* Live Streams */}
+        {access.liveStreams && (
         <Link
           to={ROUTES.LIVE_STREAMS}
           className="flex items-center gap-3 p-2 rounded-xl bg-[#130538]/50 hover:bg-[#2A1A50] border border-[#362168]/50 hover:border-[#6DF8FB]/40 transition-all group"
@@ -69,8 +83,9 @@ export const PlatformActivityBar: React.FC<PlatformActivityBarProps> = ({ stats 
             </span>
           </div>
         </Link>
+        )}
 
-        {/* Party Rooms */}
+        {access.partyRooms && (
         <Link
           to={ROUTES.PARTY_ROOMS}
           className="flex items-center gap-3 p-2 rounded-xl bg-[#130538]/50 hover:bg-[#2A1A50] border border-[#362168]/50 hover:border-[#A78BFA]/40 transition-all group"
@@ -87,8 +102,9 @@ export const PlatformActivityBar: React.FC<PlatformActivityBarProps> = ({ stats 
             </span>
           </div>
         </Link>
+        )}
 
-        {/* Online Users */}
+        {access.users && (
         <Link
           to={ROUTES.USERS}
           className="flex items-center gap-3 p-2 rounded-xl bg-[#130538]/50 hover:bg-[#2A1A50] border border-[#362168]/50 hover:border-emerald-400/40 transition-all group"
@@ -105,6 +121,7 @@ export const PlatformActivityBar: React.FC<PlatformActivityBarProps> = ({ stats 
             </span>
           </div>
         </Link>
+        )}
       </div>
     </div>
   );

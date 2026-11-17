@@ -10,6 +10,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { ROUTES } from "@/routes/routePaths";
+import { useDashboardAccess } from "../useDashboardAccess";
 
 export interface PendingActionItem {
   id: string;
@@ -76,6 +77,19 @@ const DEFAULT_PENDING_ACTIONS: PendingActionItem[] = [
 ];
 
 export const PendingActionsQueue: React.FC = () => {
+  const access = useDashboardAccess();
+  const actions = DEFAULT_PENDING_ACTIONS.filter((item) => {
+    if (item.id === "action-1") return access.verification;
+    if (item.id === "action-2") return access.withdrawals;
+    if (item.id === "action-3") return access.buyRequests;
+    if (item.id === "action-4") return access.agencies;
+    return access.reports;
+  });
+
+  if (actions.length === 0) return null;
+
+  const total = actions.reduce((sum, item) => sum + item.count, 0);
+
   return (
     <div className="rounded-2xl bg-[#1F1142] border border-[#362168] p-5 sm:p-6 shadow-xl flex flex-col justify-between space-y-4">
       {/* Header */}
@@ -91,13 +105,13 @@ export const PendingActionsQueue: React.FC = () => {
         </div>
 
         <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#2A1A50] text-[#6DF8FB] border border-[#362168]">
-          202 Total
+          {total} Total
         </span>
       </div>
 
       {/* Action Items List */}
       <div className="space-y-2.5">
-        {DEFAULT_PENDING_ACTIONS.map((item) => {
+        {actions.map((item) => {
           const Icon = item.icon;
           return (
             <Link
