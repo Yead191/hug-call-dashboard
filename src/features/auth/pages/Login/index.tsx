@@ -8,9 +8,6 @@ import {
   Loader2,
   Lock,
   Mail,
-  ShieldCheck,
-  Crown,
-  Sliders,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAppDispatch } from "@/app/store";
@@ -194,10 +191,7 @@ export const LoginPage: React.FC = () => {
       {/* 1-Click Instant Demo Role Switcher */}
       <div className="pt-4 border-t border-[#362168]/70 space-y-2.5">
         <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">
-          <span className="flex items-center gap-1.5">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#6DF8FB]" />
-            Instant 1-Click Role Login
-          </span>
+          <span>Instant 1-Click Role Login</span>
           <span className="text-[10px] text-slate-500 font-normal">Demo</span>
         </div>
 
@@ -205,28 +199,25 @@ export const LoginPage: React.FC = () => {
           <button
             type="button"
             onClick={() => handleQuickSwitch("superadmin@hugcall.com")}
-            className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-[#2A1A50]/70 hover:bg-[#2A1A50] border border-[#362168] hover:border-[#6DF8FB]/50 text-slate-200 hover:text-[#6DF8FB] transition-all cursor-pointer group shadow-sm text-center"
+            className="py-2.5 px-3 rounded-full bg-[#2A1A50]/70 hover:bg-[#2A1A50] border border-[#362168] hover:border-[#6DF8FB]/50 text-xs font-bold leading-tight text-slate-200 hover:text-[#6DF8FB] transition-all cursor-pointer text-center"
           >
-            <Crown className="w-3.5 h-3.5 text-[#6DF8FB] shrink-0" />
-            <span className="text-xs font-bold leading-tight">Super Admin</span>
+            Super Admin
           </button>
 
           <button
             type="button"
             onClick={() => handleQuickSwitch("admin@hugcall.com")}
-            className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-[#2A1A50]/70 hover:bg-[#2A1A50] border border-[#362168] hover:border-[#A78BFA]/60 text-slate-200 hover:text-[#A78BFA] transition-all cursor-pointer group shadow-sm text-center"
+            className="py-2.5 px-3 rounded-full bg-[#2A1A50]/70 hover:bg-[#2A1A50] border border-[#362168] hover:border-[#A78BFA]/60 text-xs font-bold leading-tight text-slate-200 hover:text-[#A78BFA] transition-all cursor-pointer text-center"
           >
-            <ShieldCheck className="w-3.5 h-3.5 text-[#A78BFA] shrink-0" />
-            <span className="text-xs font-bold leading-tight">Full admin</span>
+            Full admin
           </button>
 
           <button
             type="button"
             onClick={() => handleQuickSwitch("fatima.safety@hugcall.com")}
-            className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-[#2A1A50]/70 hover:bg-[#2A1A50] border border-[#362168] hover:border-amber-300/60 text-slate-200 hover:text-amber-200 transition-all cursor-pointer group shadow-sm text-center"
+            className="py-2.5 px-3 rounded-full bg-[#2A1A50]/70 hover:bg-[#2A1A50] border border-[#362168] hover:border-amber-300/60 text-xs font-bold leading-tight text-slate-200 hover:text-amber-200 transition-all cursor-pointer text-center"
           >
-            <Sliders className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-            <span className="text-xs font-bold leading-tight">Limited admin</span>
+            Limited admin
           </button>
         </div>
       </div>
