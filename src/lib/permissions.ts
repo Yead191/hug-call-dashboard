@@ -64,38 +64,8 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<Role, readonly Permission[]> = {
     "settings:manage",
     "security:manage",
   ],
-  ADMIN: [
-    "dashboard:view",
-    "users:view",
-    "users:update",
-    "users:suspend",
-    "users:ban",
-    "hosts:view",
-    "hosts:update",
-    "hosts:verify",
-    "verification:view",
-    "verification:review",
-    "live_streams:view",
-    "live_streams:moderate",
-    "party_rooms:view",
-    "party_rooms:moderate",
-    "games:view",
-    "buy_requests:view",
-    "withdrawals:view",
-    // Notice: Financial approval permissions (buy_requests:approve, withdrawals:approve) are omitted for regular ADMIN
-    "reports:view",
-    "reports:resolve",
-    "bans:view",
-    "bans:manage",
-    "suspensions:view",
-    "suspensions:manage",
-    "support:view",
-    "support:reply",
-    "disputes:view",
-    "transactions:view",
-    "notifications:view",
-    "settings:view",
-  ],
+  // Admins do not inherit a bundle. Super admin grants areas, and that list is the access.
+  ADMIN: ["dashboard:view"],
   AGENCY: [
     "dashboard:view",
     "agency_hosts:view",
@@ -111,21 +81,25 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<Role, readonly Permission[]> = {
 };
 
 /**
- * Computes all effective permissions for a user (combining role defaults + custom overrides).
+ * Effective access.
+ * SUPER_ADMIN and AGENCY use their role bundle, plus any extra grants.
+ * ADMIN uses only the areas a super admin checked. Dashboard stays available so they can sign in.
  */
 export function getUserEffectivePermissions(user: User | null | undefined): Set<Permission> {
   if (!user) return new Set();
 
-  const roleDefaults = ROLE_DEFAULT_PERMISSIONS[user.role] ?? [];
-  const permissions = new Set<Permission>(roleDefaults);
-
-  // If backend provided custom permission overrides:
-  if (user.permissions && Array.isArray(user.permissions)) {
-    for (const perm of user.permissions) {
-      permissions.add(perm);
-    }
+  if (user.role === "ADMIN") {
+    const granted = new Set<Permission>(["dashboard:view", ...(user.permissions ?? [])]);
+    // Package catalog is super-admin only, even if an old session still lists it.
+    granted.delete("diamond_packages:view");
+    granted.delete("diamond_packages:manage");
+    return granted;
   }
 
+  const permissions = new Set<Permission>(ROLE_DEFAULT_PERMISSIONS[user.role] ?? []);
+  for (const permission of user.permissions ?? []) {
+    permissions.add(permission);
+  }
   return permissions;
 }
 

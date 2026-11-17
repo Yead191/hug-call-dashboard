@@ -408,7 +408,7 @@ const AdminFormContent: React.FC<{
                       "finance",
                       "host_verification",
                       "streams_rooms",
-                      "diamond_economy",
+                      "buy_requests",
                       "agency_management",
                       "security_audit",
                     ]

@@ -44,9 +44,10 @@ describe("RBAC Permissions", () => {
     expect(hasPermission(mockSuperAdmin, "security:manage")).toBe(true);
   });
 
-  it("restricts ADMIN from sensitive financial approvals by default", () => {
-    expect(hasPermission(mockAdmin, "withdrawals:view")).toBe(true);
-    expect(hasPermission(mockAdmin, "withdrawals:approve")).toBe(false);
+  it("gives an admin only dashboard until areas are granted", () => {
+    expect(hasPermission(mockAdmin, "dashboard:view")).toBe(true);
+    expect(hasPermission(mockAdmin, "withdrawals:view")).toBe(false);
+    expect(hasPermission(mockAdmin, "users:view")).toBe(false);
     expect(hasPermission(mockAdmin, "admins:create")).toBe(false);
   });
 
@@ -57,12 +58,33 @@ describe("RBAC Permissions", () => {
     expect(hasPermission(mockAgency, "admins:view")).toBe(false);
   });
 
-  it("supports custom permission overrides from backend", () => {
-    const adminWithApproval: User = {
+  it("keeps diamond packages with the super admin", () => {
+    const financeAdmin: User = {
       ...mockAdmin,
-      permissions: ["withdrawals:approve"],
+      permissions: [
+        "buy_requests:view",
+        "buy_requests:approve",
+        "buy_requests:reject",
+        "diamond_packages:view",
+        "diamond_packages:manage",
+      ],
     };
-    expect(hasPermission(adminWithApproval, "withdrawals:approve")).toBe(true);
+    expect(hasPermission(financeAdmin, "buy_requests:view")).toBe(true);
+    expect(hasPermission(financeAdmin, "buy_requests:approve")).toBe(true);
+    expect(hasPermission(financeAdmin, "diamond_packages:view")).toBe(false);
+    expect(hasPermission(financeAdmin, "diamond_packages:manage")).toBe(false);
+    expect(hasPermission(mockSuperAdmin, "diamond_packages:manage")).toBe(true);
+  });
+
+  it("limits an admin to the granted areas", () => {
+    const limitedAdmin: User = {
+      ...mockAdmin,
+      permissions: ["users:view", "reports:view"],
+    };
+    expect(hasPermission(limitedAdmin, "users:view")).toBe(true);
+    expect(hasPermission(limitedAdmin, "reports:view")).toBe(true);
+    expect(hasPermission(limitedAdmin, "withdrawals:view")).toBe(false);
+    expect(hasPermission(limitedAdmin, "hosts:view")).toBe(false);
   });
 
   it("checks hasAnyPermission correctly", () => {

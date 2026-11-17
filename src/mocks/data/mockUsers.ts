@@ -1,4 +1,6 @@
 import { User } from "@/types/auth.types";
+import { getAdminsList } from "@/features/admins/mock/mockAdmins";
+import { permissionsForPageGrants } from "@/lib/pageGrants";
 
 export const DEMO_USERS: Record<string, User & { passwordHash: string }> = {
   "superadmin@hugcall.com": {
@@ -12,13 +14,23 @@ export const DEMO_USERS: Record<string, User & { passwordHash: string }> = {
     passwordHash: "Password123!",
   },
   "admin@hugcall.com": {
-    id: "usr-admin-01",
+    id: "adm-02",
     fullName: "Sarah Chen",
     email: "admin@hugcall.com",
     role: "ADMIN",
     status: "ACTIVE",
     avatarUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
     createdAt: "2025-02-15T10:30:00Z",
+    passwordHash: "Password123!",
+  },
+  "fatima.safety@hugcall.com": {
+    id: "adm-04",
+    fullName: "Fatima Zahra",
+    email: "fatima.safety@hugcall.com",
+    role: "ADMIN",
+    status: "ACTIVE",
+    avatarUrl: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80",
+    createdAt: "2025-04-12T09:00:00Z",
     passwordHash: "Password123!",
   },
   "agency@hugcall.com": {
@@ -53,4 +65,22 @@ export function changeDemoPassword(email: string, currentPassword: string, nextP
     throw new Error("Current password is incorrect.");
   }
   current.passwordHash = nextPassword;
+}
+
+export function getDemoSession(email: string): User | null {
+  const demo = DEMO_USERS[email.toLowerCase()];
+  if (!demo) return null;
+  const { passwordHash: _, ...safeUser } = demo;
+  if (safeUser.role !== "ADMIN") return safeUser;
+
+  const record = getAdminsList().find((admin) => admin.email.toLowerCase() === email.toLowerCase());
+  if (!record || record.role !== "ADMIN" || record.status !== "ACTIVE") return null;
+
+  return {
+    ...safeUser,
+    id: record.id,
+    fullName: record.fullName,
+    avatarUrl: record.avatarUrl,
+    permissions: permissionsForPageGrants(record.permissions),
+  };
 }

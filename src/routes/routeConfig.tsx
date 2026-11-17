@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import { lazy } from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
+import { Permission, Role } from "@/types/permission.types";
 import { ROUTES } from "./routePaths";
 
 // Layouts
@@ -60,6 +61,10 @@ const ProfileSettingsPage = lazy(() => import("@/features/settings/pages/Profile
 const ForbiddenPage = lazy(() => import("@/features/errors/pages/Forbidden"));
 const NotFoundPage = lazy(() => import("@/features/errors/pages/NotFound"));
 
+const guard = (allowedRoles: Role | Role[], permission?: Permission) => (
+  <RoleGuard allowedRoles={allowedRoles} permission={permission} />
+);
+
 export const router = createBrowserRouter([
   // Public Authentication Routes
   {
@@ -89,49 +94,91 @@ export const router = createBrowserRouter([
           { index: true, element: <Navigate to={ROUTES.DASHBOARD} replace /> },
           { path: ROUTES.DASHBOARD, element: <DashboardRouter /> },
 
-          // Platform Control (Super Admin)
           {
-            element: <RoleGuard allowedRoles={["SUPER_ADMIN"]} />,
+            element: guard("SUPER_ADMIN", "admins:view"),
             children: [
               { path: ROUTES.ADMINS, element: <AdminListPage /> },
               { path: "/admins/:id", element: <AdminDetailsPage /> },
-              { path: ROUTES.AGENCIES, element: <AgencyListPage /> },
-              { path: "/agencies/:id", element: <AgencyDetailsPage /> },
-              { path: ROUTES.DIAMOND_PACKAGES, element: <DiamondPackageListPage /> },
-              { path: ROUTES.REPORTS, element: <ReportListPage /> },
-              { path: ROUTES.AUDIT_LOGS, element: <AuditLogListPage /> },
             ],
           },
-
-          // User & Host Management (Super Admin & Admin)
           {
-            element: <RoleGuard allowedRoles={["SUPER_ADMIN", "ADMIN"]} />,
+            element: guard(["SUPER_ADMIN", "ADMIN"], "agencies:view"),
+            children: [
+              { path: ROUTES.AGENCIES, element: <AgencyListPage /> },
+              { path: "/agencies/:id", element: <AgencyDetailsPage /> },
+            ],
+          },
+          {
+            element: guard(["SUPER_ADMIN", "ADMIN"], "users:view"),
             children: [
               { path: ROUTES.USERS, element: <UserListPage /> },
               { path: "/users/:id", element: <UserDetailsPage /> },
-              { path: ROUTES.HOSTS, element: <HostListPage /> },
-              { path: "/hosts/:id", element: <HostDetailsPage /> },
-              { path: ROUTES.LIVE_STREAMS, element: <LiveStreamListPage /> },
-              { path: "/live-streams/:id", element: <LiveStreamDetailsPage /> },
-              { path: ROUTES.PARTY_ROOMS, element: <PartyRoomListPage /> },
-              { path: "/party-rooms/:id", element: <PartyRoomDetailsPage /> },
-              { path: ROUTES.GAMES, element: <GameListPage /> },
-              { path: ROUTES.BUY_REQUESTS, element: <BuyRequestListPage /> },
-              { path: ROUTES.WITHDRAWALS, element: <WithdrawalListPage /> },
-              { path: ROUTES.BANS, element: <BanListPage /> },
             ],
           },
-
-          // Admin Operations
           {
-            element: <RoleGuard allowedRoles={["SUPER_ADMIN", "ADMIN"]} />,
+            element: guard(["SUPER_ADMIN", "ADMIN"], "hosts:view"),
             children: [
-              { path: ROUTES.VERIFICATION, element: <VerificationQueuePage /> },
+              { path: ROUTES.HOSTS, element: <HostListPage /> },
+              { path: "/hosts/:id", element: <HostDetailsPage /> },
+            ],
+          },
+          {
+            element: guard(["SUPER_ADMIN", "ADMIN"], "live_streams:view"),
+            children: [
+              { path: ROUTES.LIVE_STREAMS, element: <LiveStreamListPage /> },
+              { path: "/live-streams/:id", element: <LiveStreamDetailsPage /> },
+            ],
+          },
+          {
+            element: guard(["SUPER_ADMIN", "ADMIN"], "party_rooms:view"),
+            children: [
+              { path: ROUTES.PARTY_ROOMS, element: <PartyRoomListPage /> },
+              { path: "/party-rooms/:id", element: <PartyRoomDetailsPage /> },
+            ],
+          },
+          {
+            element: guard(["SUPER_ADMIN", "ADMIN"], "games:view"),
+            children: [{ path: ROUTES.GAMES, element: <GameListPage /> }],
+          },
+          {
+            element: guard(["SUPER_ADMIN"], "diamond_packages:view"),
+            children: [{ path: ROUTES.DIAMOND_PACKAGES, element: <DiamondPackageListPage /> }],
+          },
+          {
+            element: guard(["SUPER_ADMIN", "ADMIN"], "buy_requests:view"),
+            children: [{ path: ROUTES.BUY_REQUESTS, element: <BuyRequestListPage /> }],
+          },
+          {
+            element: guard(["SUPER_ADMIN", "ADMIN"], "withdrawals:view"),
+            children: [{ path: ROUTES.WITHDRAWALS, element: <WithdrawalListPage /> }],
+          },
+          {
+            element: guard(["SUPER_ADMIN", "ADMIN"], "reports:view"),
+            children: [
+              { path: ROUTES.REPORTS, element: <ReportListPage /> },
               { path: ROUTES.MODERATION_REPORTS, element: <ReportListPage /> },
               { path: ROUTES.SAFETY_REPORTS, element: <ReportListPage /> },
-              { path: ROUTES.SUSPENSIONS, element: <SuspensionListPage /> },
-              { path: ROUTES.ACCOUNT_SETTINGS, element: <AccountSettingsPage /> },
             ],
+          },
+          {
+            element: guard(["SUPER_ADMIN", "ADMIN"], "bans:view"),
+            children: [{ path: ROUTES.BANS, element: <BanListPage /> }],
+          },
+          {
+            element: guard(["SUPER_ADMIN", "ADMIN"], "verification:view"),
+            children: [{ path: ROUTES.VERIFICATION, element: <VerificationQueuePage /> }],
+          },
+          {
+            element: guard(["SUPER_ADMIN", "ADMIN"], "suspensions:view"),
+            children: [{ path: ROUTES.SUSPENSIONS, element: <SuspensionListPage /> }],
+          },
+          {
+            element: guard(["SUPER_ADMIN", "ADMIN"], "audit_logs:view"),
+            children: [{ path: ROUTES.AUDIT_LOGS, element: <AuditLogListPage /> }],
+          },
+          {
+            element: guard("ADMIN"),
+            children: [{ path: ROUTES.ACCOUNT_SETTINGS, element: <AccountSettingsPage /> }],
           },
 
           // Agency Specific Workflows

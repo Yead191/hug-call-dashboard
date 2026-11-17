@@ -10,15 +10,11 @@ import {
   ShoppingBag,
   ArrowDownToLine,
   Flag,
-  Ban,
   Settings,
   UserCheck,
   HelpCircle,
   FileText,
   BadgeDollarSign,
-  AlertTriangle,
-  History,
-  Lock,
   LucideIcon,
 } from "lucide-react";
 import { Role, Permission } from "@/types/permission.types";
@@ -57,7 +53,7 @@ export const NAVIGATION_ITEMS: NavItemConfig[] = [
     path: ROUTES.AGENCIES,
     icon: Building2,
     group: "MANAGEMENT",
-    allowedRoles: ["SUPER_ADMIN"],
+    allowedRoles: ["SUPER_ADMIN", "ADMIN"],
     requiredPermissions: ["agencies:view"],
   },
 
@@ -83,7 +79,7 @@ export const NAVIGATION_ITEMS: NavItemConfig[] = [
     path: ROUTES.VERIFICATION,
     icon: UserCheck,
     group: "MEMBERSHIP",
-    allowedRoles: ["ADMIN"],
+    allowedRoles: ["SUPER_ADMIN", "ADMIN"],
     requiredPermissions: ["verification:view"],
   },
 
@@ -145,40 +141,8 @@ export const NAVIGATION_ITEMS: NavItemConfig[] = [
     path: ROUTES.REPORTS,
     icon: Flag,
     group: "SAFETY & MODERATION",
-    allowedRoles: ["SUPER_ADMIN"],
-    requiredPermissions: ["reports:view"],
-  },
-  {
-    title: "Moderation Reports",
-    path: ROUTES.MODERATION_REPORTS,
-    icon: Flag,
-    group: "SAFETY & MODERATION",
-    allowedRoles: ["ADMIN"],
-    requiredPermissions: ["reports:view"],
-  },
-  {
-    title: "Safety Reports",
-    path: ROUTES.SAFETY_REPORTS,
-    icon: AlertTriangle,
-    group: "SAFETY & MODERATION",
-    allowedRoles: ["ADMIN"],
-    requiredPermissions: ["reports:view"],
-  },
-  {
-    title: "Suspensions",
-    path: ROUTES.SUSPENSIONS,
-    icon: Lock,
-    group: "SAFETY & MODERATION",
-    allowedRoles: ["ADMIN"],
-    requiredPermissions: ["suspensions:view"],
-  },
-  {
-    title: "Bans",
-    path: ROUTES.BANS,
-    icon: Ban,
-    group: "SAFETY & MODERATION",
     allowedRoles: ["SUPER_ADMIN", "ADMIN"],
-    requiredPermissions: ["bans:view"],
+    requiredPermissions: ["reports:view"],
   },
 
   // Agency Specific Workflows
@@ -220,16 +184,6 @@ export const NAVIGATION_ITEMS: NavItemConfig[] = [
     icon: FileText,
     group: "AGENCY PORTAL",
     allowedRoles: ["AGENCY"],
-  },
-
-  // Operations & Auditing
-  {
-    title: "Audit Logs",
-    path: ROUTES.AUDIT_LOGS,
-    icon: History,
-    group: "OPERATIONS",
-    allowedRoles: ["SUPER_ADMIN"],
-    requiredPermissions: ["audit_logs:view"],
   },
 
   // Settings

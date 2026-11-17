@@ -82,7 +82,7 @@ export const AdminPermissionSelector: React.FC<AdminPermissionSelectorProps> = (
             <span className="text-slate-600">•</span>
             <button
               type="button"
-              onClick={() => handleApplyPreset(["finance", "diamond_economy"])}
+              onClick={() => handleApplyPreset(["finance", "buy_requests"])}
               className="text-pink-300 hover:text-pink-200 transition-colors"
             >
               Finance

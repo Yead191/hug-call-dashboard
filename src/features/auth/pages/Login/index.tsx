@@ -11,12 +11,11 @@ import {
   ShieldCheck,
   Crown,
   Sliders,
-  Building2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAppDispatch } from "@/app/store";
 import { setCredentials } from "../../slice/authSlice";
-import { DEMO_USERS } from "@/mocks/data/mockUsers";
+import { DEMO_USERS, getDemoSession } from "@/mocks/data/mockUsers";
 import { loginSchema, LoginFormData } from "../../schemas/auth.schemas";
 import { ROUTES } from "@/routes/routePaths";
 import { AppLogo } from "@/components/common/AppLogo";
@@ -55,7 +54,12 @@ export const LoginPage: React.FC = () => {
       return;
     }
 
-    const { passwordHash: _, ...safeUser } = demo;
+    const safeUser = getDemoSession(email);
+    if (!safeUser) {
+      setIsLoading(false);
+      toast.error("This account cannot sign in.");
+      return;
+    }
     dispatch(setCredentials({ user: safeUser }));
     toast.success(`Welcome back, ${safeUser.fullName}! (${safeUser.role.replace("_", " ")})`);
 
@@ -197,35 +201,32 @@ export const LoginPage: React.FC = () => {
           <span className="text-[10px] text-slate-500 font-normal">Demo</span>
         </div>
 
-        <div className="grid grid-cols-3 gap-2">
-          {/* Super Admin */}
+        <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
             onClick={() => handleQuickSwitch("superadmin@hugcall.com")}
             className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-[#2A1A50]/70 hover:bg-[#2A1A50] border border-[#362168] hover:border-[#6DF8FB]/50 text-slate-200 hover:text-[#6DF8FB] transition-all cursor-pointer group shadow-sm text-center"
           >
-            <Crown className="w-3.5 h-3.5 text-[#6DF8FB] group-hover:scale-110 transition-transform shrink-0" />
+            <Crown className="w-3.5 h-3.5 text-[#6DF8FB] shrink-0" />
             <span className="text-xs font-bold leading-tight">Super Admin</span>
           </button>
 
-          {/* Operations Admin */}
           <button
             type="button"
             onClick={() => handleQuickSwitch("admin@hugcall.com")}
             className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-[#2A1A50]/70 hover:bg-[#2A1A50] border border-[#362168] hover:border-[#A78BFA]/60 text-slate-200 hover:text-[#A78BFA] transition-all cursor-pointer group shadow-sm text-center"
           >
-            <Sliders className="w-3.5 h-3.5 text-[#A78BFA] group-hover:scale-110 transition-transform shrink-0" />
-            <span className="text-xs font-bold leading-tight">Operations</span>
+            <ShieldCheck className="w-3.5 h-3.5 text-[#A78BFA] shrink-0" />
+            <span className="text-xs font-bold leading-tight">Full admin</span>
           </button>
 
-          {/* Agency Portal */}
           <button
             type="button"
-            onClick={() => handleQuickSwitch("agency@hugcall.com")}
-            className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-[#2A1A50]/70 hover:bg-[#2A1A50] border border-[#362168] hover:border-emerald-400/60 text-slate-200 hover:text-emerald-400 transition-all cursor-pointer group shadow-sm text-center"
+            onClick={() => handleQuickSwitch("fatima.safety@hugcall.com")}
+            className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-[#2A1A50]/70 hover:bg-[#2A1A50] border border-[#362168] hover:border-amber-300/60 text-slate-200 hover:text-amber-200 transition-all cursor-pointer group shadow-sm text-center"
           >
-            <Building2 className="w-3.5 h-3.5 text-emerald-400 group-hover:scale-110 transition-transform shrink-0" />
-            <span className="text-xs font-bold leading-tight">Agency</span>
+            <Sliders className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+            <span className="text-xs font-bold leading-tight">Limited admin</span>
           </button>
         </div>
       </div>
