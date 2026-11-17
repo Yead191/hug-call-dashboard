@@ -1,0 +1,88 @@
+export type PackageStatus = "active" | "inactive";
+export type DiscountType = "NONE" | "PERCENT" | "FLAT";
+export type PackageListTab = "ALL" | "ACTIVE" | "INACTIVE" | "DISCOUNTED";
+export type PackageSort = "store_order" | "diamonds" | "price" | "discount";
+
+export interface DiamondPackage {
+  id: string;
+  code: string;
+  name: string;
+  diamonds: number;
+  priceBdt: number;
+  discountType: DiscountType;
+  discountValue: number;
+  status: PackageStatus;
+  displayOrder: number;
+  diamondsSold: number;
+  updatedAt: string;
+}
+
+export interface PackageFormData {
+  name: string;
+  diamonds: number;
+  priceBdt: number;
+  discountType: DiscountType;
+  discountValue: number;
+  status: PackageStatus;
+  displayOrder: number;
+}
+
+export interface PackageFilterState {
+  search: string;
+  tab: PackageListTab;
+  sortBy: PackageSort;
+  page: number;
+  pageSize: number;
+}
+
+export interface PackageColumnVisibility {
+  package: boolean;
+  diamonds: boolean;
+  price: boolean;
+  discount: boolean;
+  order: boolean;
+  status: boolean;
+}
+
+export function formatBdt(amount: number): string {
+  return `৳${Math.round(amount).toLocaleString("en-US")}`;
+}
+
+export function getSalePriceBdt(
+  priceBdt: number,
+  discountType: DiscountType,
+  discountValue: number
+): number {
+  if (discountType === "PERCENT" && discountValue > 0) {
+    return Math.max(0, Math.round(priceBdt * (1 - discountValue / 100)));
+  }
+  if (discountType === "FLAT" && discountValue > 0) {
+    return Math.max(0, priceBdt - Math.round(discountValue));
+  }
+  return priceBdt;
+}
+
+export function getSavingsBdt(
+  priceBdt: number,
+  discountType: DiscountType,
+  discountValue: number
+): number {
+  return Math.max(0, priceBdt - getSalePriceBdt(priceBdt, discountType, discountValue));
+}
+
+export function hasDiscount(pkg: Pick<DiamondPackage, "discountType" | "discountValue">): boolean {
+  return pkg.discountType !== "NONE" && pkg.discountValue > 0;
+}
+
+export function discountLabel(pkg: Pick<DiamondPackage, "discountType" | "discountValue">): string {
+  if (!hasDiscount(pkg)) return "Full price";
+  if (pkg.discountType === "PERCENT") return `${pkg.discountValue}% off`;
+  return `${formatBdt(pkg.discountValue)} off`;
+}
+
+export function ratePerHundredDiamonds(salePriceBdt: number, diamonds: number): string {
+  if (diamonds <= 0) return "—";
+  const rate = (salePriceBdt / diamonds) * 100;
+  const rounded = rate >= 10 ? rate.toFixed(0) : rate.toFixed(1).replace(/\.0$/, "");
+  return `৳${rounded} / 100`;
+}
