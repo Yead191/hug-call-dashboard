@@ -42,12 +42,16 @@ export const LoginPage: React.FC = () => {
     },
   });
 
-  const performLogin = (email: string) => {
+  const performLogin = (email: string, password?: string) => {
     setIsLoading(true);
     const demo = DEMO_USERS[email.toLowerCase()];
-    if (!demo) {
+    if (!demo || (password !== undefined && demo.passwordHash !== password)) {
       setIsLoading(false);
-      toast.error("Account not recognized. Try one of the demo accounts below.");
+      toast.error(
+        password === undefined
+          ? "Account not recognized. Try one of the demo accounts below."
+          : "Email or password is incorrect."
+      );
       return;
     }
 
@@ -64,7 +68,7 @@ export const LoginPage: React.FC = () => {
   };
 
   const onSubmit = (data: LoginFormData) => {
-    performLogin(data.email);
+    performLogin(data.email, data.password);
   };
 
   const handleQuickSwitch = (email: string) => {

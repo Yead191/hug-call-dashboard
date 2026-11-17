@@ -34,3 +34,23 @@ export const DEMO_USERS: Record<string, User & { passwordHash: string }> = {
     passwordHash: "Password123!",
   },
 };
+
+export function updateDemoProfile(
+  email: string,
+  patch: { fullName: string; avatarUrl?: string }
+): User {
+  const current = DEMO_USERS[email.toLowerCase()];
+  if (!current) throw new Error("Account not found.");
+  current.fullName = patch.fullName.trim();
+  current.avatarUrl = patch.avatarUrl;
+  const { passwordHash: _, ...safeUser } = current;
+  return safeUser;
+}
+
+export function changeDemoPassword(email: string, currentPassword: string, nextPassword: string): void {
+  const current = DEMO_USERS[email.toLowerCase()];
+  if (!current || current.passwordHash !== currentPassword) {
+    throw new Error("Current password is incorrect.");
+  }
+  current.passwordHash = nextPassword;
+}
