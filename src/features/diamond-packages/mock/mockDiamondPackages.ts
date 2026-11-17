@@ -177,6 +177,12 @@ export function getDiamondPackages(): DiamondPackage[] {
   return packages.map((pkg) => ({ ...pkg }));
 }
 
+export function recordPackageSale(packageId: string, diamonds: number): void {
+  packages = packages.map((pkg) =>
+    pkg.id === packageId ? { ...pkg, diamondsSold: pkg.diamondsSold + diamonds } : pkg
+  );
+}
+
 export function createDiamondPackage(input: PackageFormData): DiamondPackage {
   const created: DiamondPackage = {
     id: `pkg-${Date.now()}`,
