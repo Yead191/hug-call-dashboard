@@ -33,7 +33,7 @@ function createCode(): string {
 const accounts: AgencyAccount[] = [
   {
     id: "agn-001",
-    agencyName: "Royal Stars Media",
+    agencyName: "Dream Agency",
     ownerName: "Elena Rostova",
     phone: "+880 1711 000222",
     email: "agency@hugcall.com",

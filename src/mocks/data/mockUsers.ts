@@ -40,7 +40,7 @@ export const DEMO_USERS: Record<string, User & { passwordHash: string }> = {
     email: "agency@hugcall.com",
     role: "AGENCY",
     agencyId: "agn-001",
-    agencyName: "Royal Stars Media",
+    agencyName: "Dream Agency",
     status: "ACTIVE",
     avatarUrl: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80",
     createdAt: "2025-03-01T12:00:00Z",

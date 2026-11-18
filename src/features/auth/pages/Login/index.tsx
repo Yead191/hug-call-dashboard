@@ -257,6 +257,14 @@ export const LoginPage: React.FC = () => {
           >
             Limited admin
           </button>
+
+          <button
+            type="button"
+            onClick={() => handleQuickSwitch("agency@hugcall.com")}
+            className="py-2.5 px-3 rounded-full bg-[#2A1A50]/70 hover:bg-[#2A1A50] border border-[#362168] hover:border-emerald-300/60 text-xs font-bold leading-tight text-slate-200 hover:text-emerald-200 transition-all cursor-pointer text-center"
+          >
+            Agency
+          </button>
         </div>
       </div>
     </div>
