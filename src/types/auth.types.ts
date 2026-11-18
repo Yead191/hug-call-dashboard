@@ -9,6 +9,7 @@ export interface User {
   permissions?: Permission[];
   agencyId?: string;
   agencyName?: string;
+  emailVerified?: boolean;
   status: "ACTIVE" | "INACTIVE" | "SUSPENDED";
   createdAt: string;
 }

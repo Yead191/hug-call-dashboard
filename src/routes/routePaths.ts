@@ -1,6 +1,9 @@
 export const ROUTES = {
   // Public Auth
   LOGIN: "/login",
+  APPLY: "/apply",
+  VERIFY_EMAIL: "/verify-email",
+  AGENCY_PENDING: "/agency-pending",
   FORGOT_PASSWORD: "/forgot-password",
   RESET_PASSWORD: "/reset-password",
   RESET_ACCOUNT: "/reset-account",

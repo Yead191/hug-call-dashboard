@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { useAppDispatch } from "@/app/store";
 import { setCredentials } from "../../slice/authSlice";
 import { DEMO_USERS, getDemoSession } from "@/mocks/data/mockUsers";
+import { findAgencyAccount, toAgencySession } from "../../mock/agencyAccounts";
 import { loginSchema, LoginFormData } from "../../schemas/auth.schemas";
 import { ROUTES } from "@/routes/routePaths";
 import { AppLogo } from "@/components/common/AppLogo";
@@ -40,7 +41,37 @@ export const LoginPage: React.FC = () => {
 
   const performLogin = (email: string, password?: string) => {
     setIsLoading(true);
-    const demo = DEMO_USERS[email.toLowerCase()];
+    const normalized = email.trim().toLowerCase();
+    const agency = findAgencyAccount(normalized);
+    if (agency) {
+      if (password !== undefined && agency.password !== password) {
+        setIsLoading(false);
+        toast.error("Email or password is incorrect.");
+        return;
+      }
+      if (!agency.emailVerified) {
+        setIsLoading(false);
+        toast.error("Verify the email before signing in.");
+        navigate(ROUTES.VERIFY_EMAIL, { state: { email: agency.email } });
+        return;
+      }
+      if (agency.status !== "ACTIVE") {
+        setIsLoading(false);
+        toast.error("This agency is waiting for approval.");
+        navigate(ROUTES.AGENCY_PENDING, {
+          state: { email: agency.email, agencyName: agency.agencyName },
+        });
+        return;
+      }
+      const safeUser = toAgencySession(agency);
+      dispatch(setCredentials({ user: safeUser }));
+      toast.success(`Welcome back, ${safeUser.fullName}!`);
+      setIsLoading(false);
+      navigate(ROUTES.DASHBOARD, { replace: true });
+      return;
+    }
+
+    const demo = DEMO_USERS[normalized];
     if (!demo || (password !== undefined && demo.passwordHash !== password)) {
       setIsLoading(false);
       toast.error(
@@ -51,7 +82,7 @@ export const LoginPage: React.FC = () => {
       return;
     }
 
-    const safeUser = getDemoSession(email);
+    const safeUser = getDemoSession(normalized);
     if (!safeUser) {
       setIsLoading(false);
       toast.error("This account cannot sign in.");
@@ -187,6 +218,13 @@ export const LoginPage: React.FC = () => {
           )}
         </button>
       </form>
+
+      <p className="text-center text-xs text-slate-400">
+        Running an agency?{" "}
+        <Link to={ROUTES.APPLY} className="text-[#6DF8FB] hover:underline font-medium">
+          Apply as an agency
+        </Link>
+      </p>
 
       {/* 1-Click Instant Demo Role Switcher */}
       <div className="pt-4 border-t border-[#362168]/70 space-y-2.5">
