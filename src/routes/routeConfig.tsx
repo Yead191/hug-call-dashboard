@@ -209,7 +209,7 @@ export const router = createBrowserRouter([
 
           // Shared Settings
           {
-            element: <RoleGuard allowedRoles={["SUPER_ADMIN", "AGENCY"]} />,
+            element: <RoleGuard allowedRoles={["SUPER_ADMIN"]} />,
             children: [{ path: ROUTES.SETTINGS, element: <PlatformSettingsPage /> }],
           },
 

@@ -192,7 +192,7 @@ export const NAVIGATION_ITEMS: NavItemConfig[] = [
     path: ROUTES.SETTINGS,
     icon: Settings,
     group: "SYSTEM",
-    allowedRoles: ["SUPER_ADMIN", "AGENCY"],
+    allowedRoles: ["SUPER_ADMIN"],
   },
   {
     title: "Account Settings",

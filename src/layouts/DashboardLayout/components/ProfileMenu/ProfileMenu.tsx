@@ -96,15 +96,17 @@ export const ProfileMenu: React.FC = () => {
             </div>
           </div>
 
-          <DropdownMenu.Item asChild>
-            <Link
-              to={settingsRoute}
-              className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-[#2A1A50] transition-colors cursor-pointer outline-none text-xs font-medium"
-            >
-              <Settings className="w-4 h-4 text-slate-400" />
-              Settings
-            </Link>
-          </DropdownMenu.Item>
+          {role !== "AGENCY" && (
+            <DropdownMenu.Item asChild>
+              <Link
+                to={settingsRoute}
+                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-[#2A1A50] transition-colors cursor-pointer outline-none text-xs font-medium"
+              >
+                <Settings className="w-4 h-4 text-slate-400" />
+                Settings
+              </Link>
+            </DropdownMenu.Item>
+          )}
 
           <DropdownMenu.Item asChild>
             <Link
