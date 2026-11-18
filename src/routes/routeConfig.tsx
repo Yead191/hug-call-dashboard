@@ -52,6 +52,7 @@ const GameListPage = lazy(() => import("@/features/games/pages/GameList"));
 const BanListPage = lazy(() => import("@/features/bans/pages/BanList"));
 const SuspensionListPage = lazy(() => import("@/features/suspensions/pages/SuspensionList"));
 const AgencyHostListPage = lazy(() => import("@/features/agency/pages/HostManagement"));
+const AgencyHostDetailsPage = lazy(() => import("@/features/agency/pages/HostDetails"));
 const EarningsOverviewPage = lazy(() => import("@/features/agency/pages/EarningsCommissions"));
 const DiamondSalesPage = lazy(() => import("@/features/agency/pages/DiamondsSell"));
 const HelpCenterPage = lazy(() => import("@/features/agency/pages/HelpCenter"));
@@ -189,9 +190,16 @@ export const router = createBrowserRouter([
 
           // Agency Specific Workflows
           {
+            path: "/host-management",
             element: <RoleGuard allowedRoles={["AGENCY"]} />,
             children: [
-              { path: ROUTES.HOST_MANAGEMENT, element: <AgencyHostListPage /> },
+              { index: true, element: <AgencyHostListPage /> },
+              { path: ":hostId", element: <AgencyHostDetailsPage /> },
+            ],
+          },
+          {
+            element: <RoleGuard allowedRoles={["AGENCY"]} />,
+            children: [
               { path: ROUTES.EARNINGS_COMMISSIONS, element: <EarningsOverviewPage /> },
               { path: ROUTES.DIAMONDS_SELL, element: <DiamondSalesPage /> },
               { path: ROUTES.HELP_CENTER, element: <HelpCenterPage /> },

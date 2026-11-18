@@ -50,6 +50,7 @@ export const ROUTES = {
 
   // Agency Specific Workflows
   HOST_MANAGEMENT: "/host-management",
+  HOST_MANAGEMENT_DETAILS: (hostId: string = ":hostId") => `/host-management/${hostId}`,
   EARNINGS_COMMISSIONS: "/earnings-commissions",
   DIAMONDS_SELL: "/diamonds-sell",
   HELP_CENTER: "/help-center",
