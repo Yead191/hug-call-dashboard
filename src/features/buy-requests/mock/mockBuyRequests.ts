@@ -268,6 +268,26 @@ export function getBuyRequests(): BuyRequest[] {
   return requests.map((request) => ({ ...request }));
 }
 
+export function createBuyRequest(
+  input: Omit<BuyRequest, "id" | "reference" | "status" | "submittedAt">
+): BuyRequest {
+  const maxRef = requests.reduce((highest, r) => {
+    const val = Number(r.reference.replace("BR-", ""));
+    return Number.isFinite(val) ? Math.max(highest, val) : highest;
+  }, 2400);
+
+  const created: BuyRequest = {
+    id: `br-${Date.now()}`,
+    reference: `BR-${maxRef + 1}`,
+    ...input,
+    status: "pending",
+    submittedAt: new Date().toISOString(),
+  };
+
+  requests = [created, ...requests];
+  return { ...created };
+}
+
 export function approveBuyRequest(id: string): BuyRequest {
   const current = requests.find((request) => request.id === id);
   if (!current) throw new Error("Request not found.");
