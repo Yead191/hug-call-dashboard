@@ -28,15 +28,9 @@ The application enforces strict **Role-Based Access Control (RBAC)** across thre
 
 ---
 
-## 🔑 Demo Login Credentials
+## 🔐 Authentication
 
-For demonstration and local development, the login screen provides 1-click quick-fill buttons for each role:
-
-| Role | Email Address | Password | Permissions & Scope |
-| :--- | :--- | :--- | :--- |
-| **SUPER_ADMIN** | `superadmin@hugcall.com` | `Password123!` | Platform-wide root access, financial payouts, admin setup |
-| **ADMIN** | `admin@hugcall.com` | `Password123!` | Safety moderation, verification queue, bans, suspensions |
-| **AGENCY** | `agency@hugcall.com` | `Password123!` | Scoped to **Royal Stars Media** (`agn-001`) hosts & earnings |
+Dashboard sign-in uses the backend admin-login and profile APIs. Demo login credentials are not provided.
 
 ---
 

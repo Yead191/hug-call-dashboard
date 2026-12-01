@@ -1,7 +1,4 @@
 import { User } from "@/types/auth.types";
-import { getAdminsList } from "@/features/admins/mock/mockAdmins";
-import { permissionsForPageGrants } from "@/lib/pageGrants";
-import { findAgencyAccount, toAgencySession } from "@/features/auth/mock/agencyAccounts";
 
 export const DEMO_USERS: Record<string, User & { passwordHash: string }> = {
   "superadmin@hugcall.com": {
@@ -66,28 +63,4 @@ export function changeDemoPassword(email: string, currentPassword: string, nextP
     throw new Error("Current password is incorrect.");
   }
   current.passwordHash = nextPassword;
-}
-
-export function getDemoSession(email: string): User | null {
-  const agency = findAgencyAccount(email);
-  if (agency) {
-    if (!agency.emailVerified || agency.status !== "ACTIVE") return null;
-    return toAgencySession(agency);
-  }
-
-  const demo = DEMO_USERS[email.toLowerCase()];
-  if (!demo) return null;
-  const { passwordHash: _, ...safeUser } = demo;
-  if (safeUser.role !== "ADMIN") return safeUser;
-
-  const record = getAdminsList().find((admin) => admin.email.toLowerCase() === email.toLowerCase());
-  if (!record || record.role !== "ADMIN" || record.status !== "ACTIVE") return null;
-
-  return {
-    ...safeUser,
-    id: record.id,
-    fullName: record.fullName,
-    avatarUrl: record.avatarUrl,
-    permissions: permissionsForPageGrants(record.permissions),
-  };
 }

@@ -1,5 +1,4 @@
 import { http, HttpResponse, delay } from "msw";
-import { DEMO_USERS } from "../data/mockUsers";
 import {
   INITIAL_USERS,
   INITIAL_AGENCIES,
@@ -11,7 +10,6 @@ import {
   INITIAL_AUDIT_LOGS,
   INITIAL_NOTIFICATIONS,
 } from "../data/mockEntities";
-import { authStorage } from "@/services/auth/auth-storage";
 
 // In-memory mutable states during session
 const users = [...INITIAL_USERS];
@@ -41,74 +39,6 @@ function paginate<T>(items: T[], page = 1, limit = 10) {
 
 export const handlers = [
   // ---------------- AUTH HANDLERS ----------------
-  http.post("/api/v1/auth/login", async ({ request }) => {
-    await delay(200);
-    const body = (await request.json()) as { email?: string; password?: string };
-    const { email, password } = body;
-
-    if (!email || !password) {
-      return HttpResponse.json(
-        { success: false, message: "Email and password are required." },
-        { status: 400 }
-      );
-    }
-
-    const demoUser = DEMO_USERS[email.toLowerCase()];
-    if (!demoUser || demoUser.passwordHash !== password) {
-      return HttpResponse.json(
-        { success: false, message: "Invalid email or password." },
-        { status: 401 }
-      );
-    }
-
-    const { passwordHash: _, ...safeUser } = demoUser;
-    authStorage.setStoredRole(safeUser.role);
-
-    return HttpResponse.json({
-      success: true,
-      message: "Login successful.",
-      data: {
-        user: safeUser,
-        token: `mock-jwt-token-for-${safeUser.role.toLowerCase()}`,
-      },
-    });
-  }),
-
-  http.get("/api/v1/auth/me", async () => {
-    await delay(150);
-    const storedRole = authStorage.getStoredRole();
-    if (!storedRole) {
-      return HttpResponse.json(
-        { success: false, message: "Unauthenticated" },
-        { status: 401 }
-      );
-    }
-
-    const user = Object.values(DEMO_USERS).find((u) => u.role === storedRole);
-    if (!user) {
-      return HttpResponse.json(
-        { success: false, message: "User not found" },
-        { status: 401 }
-      );
-    }
-
-    const { passwordHash: _, ...safeUser } = user;
-    return HttpResponse.json({
-      success: true,
-      data: safeUser,
-    });
-  }),
-
-  http.post("/api/v1/auth/logout", async () => {
-    await delay(100);
-    authStorage.clear();
-    return HttpResponse.json({
-      success: true,
-      message: "Logged out successfully.",
-      data: null,
-    });
-  }),
-
   http.post("/api/v1/auth/forgot-password", async () => {
     await delay(200);
     return HttpResponse.json({

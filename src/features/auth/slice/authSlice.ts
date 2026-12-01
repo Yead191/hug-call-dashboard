@@ -5,18 +5,16 @@ import { authStorage } from "@/services/auth/auth-storage";
 const initialAuthMode = authStorage.getAuthMode();
 const initialAccessToken = authStorage.getAccessToken();
 const initialRefreshToken = authStorage.getRefreshToken();
-const initialDemoUser =
-  initialAuthMode === "demo" ? authStorage.getStoredUser() : null;
-
 const hasApiSessionToHydrate =
   initialAuthMode === "api" && Boolean(initialAccessToken || initialRefreshToken);
 
 const initialState: AuthState = {
-  user: initialDemoUser,
+  user: null,
   accessToken: initialAccessToken,
   refreshToken: initialRefreshToken,
   authMode: initialAuthMode,
-  isAuthenticated: Boolean(initialDemoUser),
+  // Demo sessions are no longer accepted; authenticate and hydrate via the API.
+  isAuthenticated: false,
   // Wait for live GET /user/profile hydration when resuming an API session on boot
   isLoading: hasApiSessionToHydrate,
   error: null,
@@ -54,7 +52,7 @@ export const authSlice = createSlice({
       );
     },
     setCredentials: (state, action: PayloadAction<SetCredentialsPayload>) => {
-      const mode: AuthMode = action.payload.authMode ?? "demo";
+      const mode: AuthMode = action.payload.authMode ?? "api";
       state.user = action.payload.user;
       state.authMode = mode;
       state.isAuthenticated = true;

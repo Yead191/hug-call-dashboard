@@ -18,8 +18,6 @@ import {
   NotificationEntity,
   AgencyEntity,
 } from "@/mocks/data/mockEntities";
-import { DEMO_USERS } from "@/mocks/data/mockUsers";
-import { User } from "@/types/auth.types";
 
 export interface MockStoreState {
   users: PlatformUserEntity[];
@@ -97,46 +95,8 @@ export function handleMockRequest(
     return "";
   };
 
-  // 1. Auth Login
-  if (cleanUrl === "auth/login" && method === "POST") {
-    const email = typeof recordBody?.email === "string" ? recordBody.email.toLowerCase() : "";
-    const demo = DEMO_USERS[email];
-    if (demo) {
-      const { passwordHash: _, ...safeUser } = demo;
-      return {
-        success: true,
-        message: "Login successful",
-        data: { user: safeUser, token: "mock-token" },
-      };
-    }
-    const genericUser: User = {
-      id: "usr-custom",
-      fullName: "Platform Operator",
-      email: typeof recordBody?.email === "string" ? recordBody.email : "operator@hugcall.com",
-      role: "SUPER_ADMIN",
-      status: "ACTIVE",
-      createdAt: new Date().toISOString(),
-    };
-    return {
-      success: true,
-      message: "Login successful",
-      data: { user: genericUser, token: "mock-token" },
-    };
-  }
-
-  // 2. Auth Me
-  if (cleanUrl === "auth/me") {
-    const demo = DEMO_USERS["superadmin@hugcall.com"];
-    const { passwordHash: _, ...safeUser } = demo;
-    return { success: true, data: safeUser };
-  }
-
-  // 3. Auth Logout
-  if (cleanUrl === "auth/logout") {
-    return { success: true, data: null };
-  }
-
-  // 3a. Auth Forgot Password
+  // Auth login/profile are handled by the backend. Remaining auth helpers are mockable.
+  // Auth Forgot Password
   if (cleanUrl === "auth/forgot-password" && method === "POST") {
     return { success: true, message: "Security OTP code dispatched to email", data: null };
   }
