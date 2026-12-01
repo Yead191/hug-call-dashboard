@@ -14,7 +14,8 @@ export const ProfileMenu: React.FC = () => {
     navigate(ROUTES.LOGIN);
   };
 
-  const settingsRoute = role === "ADMIN" ? ROUTES.ACCOUNT_SETTINGS : ROUTES.SETTINGS;
+  const settingsRoute =
+    role === "ADMIN" || role === "SUB_ADMIN" ? ROUTES.ACCOUNT_SETTINGS : ROUTES.SETTINGS;
 
   const initials = user?.fullName
     ? user.fullName
@@ -25,7 +26,7 @@ export const ProfileMenu: React.FC = () => {
         .slice(0, 2)
     : "HC";
 
-  const formattedRole = role?.replace("_", " ") || "USER";
+  const formattedRole = role?.replace(/_/g, " ") || "USER";
 
   return (
     <DropdownMenu.Root>

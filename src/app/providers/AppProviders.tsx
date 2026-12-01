@@ -3,6 +3,7 @@ import { Provider } from "react-redux";
 import { ErrorBoundary } from "react-error-boundary";
 import { Toaster } from "sonner";
 import { store } from "../store";
+import { AuthInitializer } from "@/features/auth/components/AuthInitializer";
 
 function ErrorFallback({ error, resetErrorBoundary }: { error: unknown; resetErrorBoundary: () => void }) {
   const message = error instanceof Error ? error.message : "An unexpected platform failure occurred.";
@@ -27,7 +28,7 @@ export const AppProviders: React.FC<{ children: React.ReactNode }> = ({ children
   return (
     <ErrorBoundary FallbackComponent={ErrorFallback}>
       <Provider store={store}>
-        {children}
+        <AuthInitializer>{children}</AuthInitializer>
         <Toaster
           theme="dark"
           position="top-right"

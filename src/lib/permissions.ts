@@ -66,6 +66,42 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<Role, readonly Permission[]> = {
   ],
   // Admins do not inherit a bundle. Super admin grants areas, and that list is the access.
   ADMIN: ["dashboard:view"],
+  // Sub-admins receive operational moderation & finance review defaults unless backend returns granular permissions.
+  SUB_ADMIN: [
+    "dashboard:view",
+    "agencies:view",
+    "agencies:update",
+    "users:view",
+    "users:update",
+    "users:suspend",
+    "users:ban",
+    "hosts:view",
+    "hosts:update",
+    "hosts:verify",
+    "verification:view",
+    "verification:review",
+    "live_streams:view",
+    "live_streams:moderate",
+    "party_rooms:view",
+    "party_rooms:moderate",
+    "games:view",
+    "games:manage",
+    "buy_requests:view",
+    "buy_requests:approve",
+    "buy_requests:reject",
+    "withdrawals:view",
+    "withdrawals:approve",
+    "withdrawals:reject",
+    "reports:view",
+    "reports:resolve",
+    "bans:view",
+    "bans:manage",
+    "suspensions:view",
+    "suspensions:manage",
+    "audit_logs:view",
+    "notifications:view",
+    "settings:view",
+  ],
   AGENCY: [
     "dashboard:view",
     "agency_hosts:view",
@@ -91,6 +127,17 @@ export function getUserEffectivePermissions(user: User | null | undefined): Set<
   if (user.role === "ADMIN") {
     const granted = new Set<Permission>(["dashboard:view", ...(user.permissions ?? [])]);
     // Package catalog is super-admin only, even if an old session still lists it.
+    granted.delete("diamond_packages:view");
+    granted.delete("diamond_packages:manage");
+    return granted;
+  }
+
+  if (user.role === "SUB_ADMIN") {
+    const base =
+      user.permissions && user.permissions.length > 0
+        ? ["dashboard:view" as Permission, ...user.permissions]
+        : ROLE_DEFAULT_PERMISSIONS.SUB_ADMIN;
+    const granted = new Set<Permission>(base);
     granted.delete("diamond_packages:view");
     granted.delete("diamond_packages:manage");
     return granted;

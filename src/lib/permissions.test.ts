@@ -117,4 +117,28 @@ describe("RBAC Permissions", () => {
     expect(hasRole(null, "ADMIN")).toBe(false);
     expect(getUserEffectivePermissions(null).size).toBe(0);
   });
+
+  it("supports backend SUB_ADMIN operational defaults and respects explicit overrides", () => {
+    const subAdminDefault: User = {
+      id: "sub-1",
+      fullName: "Sub Admin",
+      email: "subadmin@hugcall.com",
+      role: "SUB_ADMIN",
+      status: "ACTIVE",
+      createdAt: "2026-01-01T00:00:00Z",
+    };
+
+    expect(hasPermission(subAdminDefault, "users:view")).toBe(true);
+    expect(hasPermission(subAdminDefault, "withdrawals:approve")).toBe(true);
+    expect(hasPermission(subAdminDefault, "admins:create")).toBe(false);
+    expect(hasPermission(subAdminDefault, "diamond_packages:manage")).toBe(false);
+
+    const scopedSubAdmin: User = {
+      ...subAdminDefault,
+      permissions: ["users:view", "diamond_packages:manage"],
+    };
+    expect(hasPermission(scopedSubAdmin, "users:view")).toBe(true);
+    expect(hasPermission(scopedSubAdmin, "withdrawals:approve")).toBe(false);
+    expect(hasPermission(scopedSubAdmin, "diamond_packages:manage")).toBe(false);
+  });
 });

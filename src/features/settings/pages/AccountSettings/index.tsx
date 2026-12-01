@@ -25,7 +25,7 @@ export const AccountSettingsPage: React.FC = () => {
             <p className="text-xs text-slate-400">{user?.email}</p>
             <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded bg-[#2A1A50] text-[#6DF8FB] border border-[#362168] uppercase">
               <Shield className="w-3 h-3" />
-              {role?.replace("_", " ")}
+              {role?.replace(/_/g, " ")}
             </span>
           </div>
         </div>

@@ -60,7 +60,7 @@ function readAvatar(file: File): Promise<string> {
 }
 
 export const ProfileSettingsPage: React.FC = () => {
-  const { user } = useAuth();
+  const { user, authMode } = useAuth();
   const dispatch = useAppDispatch();
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -101,6 +101,10 @@ export const ProfileSettingsPage: React.FC = () => {
       setProfileError("Name needs at least 2 characters.");
       return;
     }
+    if (authMode !== "demo") {
+      toast.info("Profile editing API endpoint is not integrated yet.");
+      return;
+    }
     const updated = updateDemoProfile(user.email, { fullName: name, avatarUrl });
     dispatch(setUser(updated));
     setProfileError("");
@@ -109,6 +113,10 @@ export const ProfileSettingsPage: React.FC = () => {
 
   const savePassword = () => {
     if (!user) return;
+    if (authMode !== "demo") {
+      toast.info("Password change API endpoint is not integrated yet.");
+      return;
+    }
     if (!currentPassword || !nextPassword || !confirmPassword) {
       setPasswordError("Fill in the current password and the new one.");
       return;

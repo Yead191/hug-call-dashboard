@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import {
+  AlertCircle,
   Eye,
   EyeOff,
   Loader2,
@@ -11,19 +12,33 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAppDispatch } from "@/app/store";
-import { setCredentials } from "../../slice/authSlice";
+import { APP_CONFIG } from "@/config/app.config";
+import { useLoginMutation, useLazyGetProfileQuery } from "@/api/authApi";
+import { normalizeApiError } from "@/api/apiError";
+import {
+  logout as logoutAction,
+  setCredentials,
+  setTokens,
+} from "../../slice/authSlice";
 import { DEMO_USERS, getDemoSession } from "@/mocks/data/mockUsers";
-import { findAgencyAccount, toAgencySession } from "../../mock/agencyAccounts";
 import { loginSchema, LoginFormData } from "../../schemas/auth.schemas";
 import { ROUTES } from "@/routes/routePaths";
 import { AppLogo } from "@/components/common/AppLogo";
+import {
+  isDashboardAllowedRole,
+  mapProfileDtoToUser,
+} from "@/types/auth.types";
 
 export const LoginPage: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const location = useLocation();
+
+  const [loginMutation] = useLoginMutation();
+  const [triggerGetProfile] = useLazyGetProfileQuery();
 
   const {
     register,
@@ -33,80 +48,111 @@ export const LoginPage: React.FC = () => {
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      email: "superadmin@hugcall.com",
-      password: "Password123!",
+      email: "",
+      password: "",
       rememberMe: true,
     },
   });
 
-  const performLogin = (email: string, password?: string) => {
-    setIsLoading(true);
-    const normalized = email.trim().toLowerCase();
-    const agency = findAgencyAccount(normalized);
-    if (agency) {
-      if (password !== undefined && agency.password !== password) {
-        setIsLoading(false);
-        toast.error("Email or password is incorrect.");
-        return;
-      }
-      if (!agency.emailVerified) {
-        setIsLoading(false);
-        toast.error("Verify the email before signing in.");
-        navigate(ROUTES.VERIFY_EMAIL, { state: { email: agency.email } });
-        return;
-      }
-      if (agency.status !== "ACTIVE") {
-        setIsLoading(false);
-        toast.error("This agency is waiting for approval.");
-        navigate(ROUTES.AGENCY_PENDING, {
-          state: { email: agency.email, agencyName: agency.agencyName },
-        });
-        return;
-      }
-      const safeUser = toAgencySession(agency);
-      dispatch(setCredentials({ user: safeUser }));
-      toast.success(`Welcome back, ${safeUser.fullName}!`);
-      setIsLoading(false);
-      navigate(ROUTES.DASHBOARD, { replace: true });
-      return;
-    }
-
-    const demo = DEMO_USERS[normalized];
-    if (!demo || (password !== undefined && demo.passwordHash !== password)) {
-      setIsLoading(false);
-      toast.error(
-        password === undefined
-          ? "Account not recognized. Try one of the demo accounts below."
-          : "Email or password is incorrect."
-      );
-      return;
-    }
-
-    const safeUser = getDemoSession(normalized);
-    if (!safeUser) {
-      setIsLoading(false);
-      toast.error("This account cannot sign in.");
-      return;
-    }
-    dispatch(setCredentials({ user: safeUser }));
-    toast.success(`Welcome back, ${safeUser.fullName}! (${safeUser.role.replace("_", " ")})`);
-
+  const getSafeDestination = (): string => {
     const from = (location.state as { from?: string })?.from;
-    const destination =
-      from && from.startsWith("/") && from !== ROUTES.LOGIN ? from : ROUTES.DASHBOARD;
-
-    setIsLoading(false);
-    navigate(destination, { replace: true });
+    return from && from.startsWith("/") && from !== ROUTES.LOGIN
+      ? from
+      : ROUTES.DASHBOARD;
   };
 
-  const onSubmit = (data: LoginFormData) => {
-    performLogin(data.email, data.password);
+  const onSubmit = async (data: LoginFormData) => {
+    setIsLoading(true);
+    setAuthError(null);
+
+    try {
+      const loginRes = await loginMutation({
+        email: data.email.trim(),
+        password: data.password,
+      }).unwrap();
+
+      if (
+        !loginRes?.success ||
+        !loginRes.data?.accessToken ||
+        !loginRes.data?.refreshToken
+      ) {
+        throw new Error(loginRes?.message || "Invalid authentication response.");
+      }
+
+      const { accessToken, refreshToken, role } = loginRes.data;
+
+      if (!isDashboardAllowedRole(role)) {
+        throw new Error(
+          "Access denied: Only Super Admin, Sub Admin, and Agency accounts can sign in."
+        );
+      }
+
+      const rememberMe = Boolean(data.rememberMe);
+      dispatch(setTokens({ accessToken, refreshToken, rememberMe }));
+
+      const profileRes = await triggerGetProfile().unwrap();
+      if (!profileRes?.success || !profileRes.data) {
+        throw new Error(
+          profileRes?.message || "Unable to load signed-in user profile."
+        );
+      }
+
+      if (profileRes.data.isBanned) {
+        throw new Error(
+          "Your account has been banned. Please contact system administration."
+        );
+      }
+
+      if (!isDashboardAllowedRole(profileRes.data.role)) {
+        throw new Error(
+          "Access denied: Only Super Admin, Sub Admin, and Agency accounts can access this dashboard."
+        );
+      }
+
+      const mappedUser = mapProfileDtoToUser(profileRes.data);
+
+      dispatch(
+        setCredentials({
+          user: mappedUser,
+          accessToken,
+          refreshToken,
+          authMode: "api",
+          rememberMe,
+        })
+      );
+
+      toast.success(
+        `Welcome back, ${mappedUser.fullName}! (${mappedUser.role.replace(/_/g, " ")})`
+      );
+      navigate(getSafeDestination(), { replace: true });
+    } catch (err) {
+      dispatch(logoutAction());
+      const normalized = normalizeApiError(err);
+      setAuthError(normalized.message);
+      toast.error(normalized.message);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const handleQuickSwitch = (email: string) => {
+  const handleQuickDemoSwitch = (email: string) => {
+    setAuthError(null);
+    const normalized = email.trim().toLowerCase();
     setValue("email", email);
     setValue("password", "Password123!");
-    performLogin(email);
+
+    const demo = DEMO_USERS[normalized];
+    const safeUser = demo ? getDemoSession(normalized) : null;
+    if (!safeUser) {
+      toast.error("Demo account unavailable.");
+      return;
+    }
+
+    dispatch(setCredentials({ user: safeUser, authMode: "demo" }));
+    toast.success(
+      `Welcome back, ${safeUser.fullName}! (${safeUser.role.replace(/_/g, " ")})`
+    );
+    navigate(getSafeDestination(), { replace: true });
   };
 
   return (
@@ -128,6 +174,16 @@ export const LoginPage: React.FC = () => {
         </div>
       </div>
 
+      {authError && (
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 px-4 py-3 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs"
+        >
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-400" />
+          <span>{authError}</span>
+        </div>
+      )}
+
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         {/* Email Address */}
         <div className="space-y-1.5">
@@ -139,7 +195,7 @@ export const LoginPage: React.FC = () => {
             <input
               type="email"
               {...register("email")}
-              placeholder="name@hugcall.com"
+              placeholder="admin@example.com"
               className="w-full pl-11 pr-4 py-2.5 text-sm rounded-full bg-[#130538]/90 border border-[#362168] text-white placeholder-slate-500 focus:outline-none focus:border-[#6DF8FB] focus:ring-2 focus:ring-[#6DF8FB]/20 transition-all shadow-inner"
             />
           </div>
@@ -226,47 +282,49 @@ export const LoginPage: React.FC = () => {
         </Link>
       </p>
 
-      {/* 1-Click Instant Demo Role Switcher */}
-      <div className="pt-4 border-t border-[#362168]/70 space-y-2.5">
-        <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">
-          <span>Instant 1-Click Role Login</span>
-          <span className="text-[10px] text-slate-500 font-normal">Demo</span>
+      {/* 1-Click Instant Demo Role Switcher (Available when mock mode is enabled) */}
+      {APP_CONFIG.enableMockApi && (
+        <div className="pt-4 border-t border-[#362168]/70 space-y-2.5">
+          <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">
+            <span>Instant 1-Click Role Login</span>
+            <span className="text-[10px] text-slate-500 font-normal">Offline Demo</span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => handleQuickDemoSwitch("superadmin@hugcall.com")}
+              className="py-2.5 px-3 rounded-full bg-[#2A1A50]/70 hover:bg-[#2A1A50] border border-[#362168] hover:border-[#6DF8FB]/50 text-xs font-bold leading-tight text-slate-200 hover:text-[#6DF8FB] transition-all cursor-pointer text-center"
+            >
+              Super Admin
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleQuickDemoSwitch("admin@hugcall.com")}
+              className="py-2.5 px-3 rounded-full bg-[#2A1A50]/70 hover:bg-[#2A1A50] border border-[#362168] hover:border-[#A78BFA]/60 text-xs font-bold leading-tight text-slate-200 hover:text-[#A78BFA] transition-all cursor-pointer text-center"
+            >
+              Full admin
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleQuickDemoSwitch("fatima.safety@hugcall.com")}
+              className="py-2.5 px-3 rounded-full bg-[#2A1A50]/70 hover:bg-[#2A1A50] border border-[#362168] hover:border-amber-300/60 text-xs font-bold leading-tight text-slate-200 hover:text-amber-200 transition-all cursor-pointer text-center"
+            >
+              Limited admin
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleQuickDemoSwitch("agency@hugcall.com")}
+              className="py-2.5 px-3 rounded-full bg-[#2A1A50]/70 hover:bg-[#2A1A50] border border-[#362168] hover:border-emerald-300/60 text-xs font-bold leading-tight text-slate-200 hover:text-emerald-200 transition-all cursor-pointer text-center"
+            >
+              Agency
+            </button>
+          </div>
         </div>
-
-        <div className="grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            onClick={() => handleQuickSwitch("superadmin@hugcall.com")}
-            className="py-2.5 px-3 rounded-full bg-[#2A1A50]/70 hover:bg-[#2A1A50] border border-[#362168] hover:border-[#6DF8FB]/50 text-xs font-bold leading-tight text-slate-200 hover:text-[#6DF8FB] transition-all cursor-pointer text-center"
-          >
-            Super Admin
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleQuickSwitch("admin@hugcall.com")}
-            className="py-2.5 px-3 rounded-full bg-[#2A1A50]/70 hover:bg-[#2A1A50] border border-[#362168] hover:border-[#A78BFA]/60 text-xs font-bold leading-tight text-slate-200 hover:text-[#A78BFA] transition-all cursor-pointer text-center"
-          >
-            Full admin
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleQuickSwitch("fatima.safety@hugcall.com")}
-            className="py-2.5 px-3 rounded-full bg-[#2A1A50]/70 hover:bg-[#2A1A50] border border-[#362168] hover:border-amber-300/60 text-xs font-bold leading-tight text-slate-200 hover:text-amber-200 transition-all cursor-pointer text-center"
-          >
-            Limited admin
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleQuickSwitch("agency@hugcall.com")}
-            className="py-2.5 px-3 rounded-full bg-[#2A1A50]/70 hover:bg-[#2A1A50] border border-[#362168] hover:border-emerald-300/60 text-xs font-bold leading-tight text-slate-200 hover:text-emerald-200 transition-all cursor-pointer text-center"
-          >
-            Agency
-          </button>
-        </div>
-      </div>
+      )}
     </div>
   );
 };

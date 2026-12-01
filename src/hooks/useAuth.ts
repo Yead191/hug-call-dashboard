@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import { useAppDispatch, useAppSelector } from "@/app/store";
 import { logout as logoutAction } from "@/features/auth/slice/authSlice";
 import { baseApi } from "@/api";
+import { authStorage } from "@/services/auth/auth-storage";
 import {
   hasPermission as checkPermission,
   hasAnyPermission as checkAnyPermission,
@@ -12,13 +13,13 @@ import { Permission, Role } from "@/types/permission.types";
 
 export function useAuth() {
   const dispatch = useAppDispatch();
-  const { user, isAuthenticated, isLoading, error } = useAppSelector(
-    (state) => state.auth
-  );
+  const { user, accessToken, authMode, isAuthenticated, isLoading, error } =
+    useAppSelector((state) => state.auth);
 
   const logout = useCallback(() => {
     dispatch(logoutAction());
     dispatch(baseApi.util.resetApiState());
+    authStorage.broadcastLogout();
   }, [dispatch]);
 
   const hasPermission = useCallback(
@@ -44,6 +45,8 @@ export function useAuth() {
   return {
     user,
     role: user?.role,
+    accessToken,
+    authMode,
     isAuthenticated,
     isLoading,
     error,

@@ -109,42 +109,42 @@ export const router = createBrowserRouter([
             ],
           },
           {
-            element: guard(["SUPER_ADMIN", "ADMIN"], "agencies:view"),
+            element: guard(["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"], "agencies:view"),
             children: [
               { path: ROUTES.AGENCIES, element: <AgencyListPage /> },
               { path: "/agencies/:id", element: <AgencyDetailsPage /> },
             ],
           },
           {
-            element: guard(["SUPER_ADMIN", "ADMIN"], "users:view"),
+            element: guard(["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"], "users:view"),
             children: [
               { path: ROUTES.USERS, element: <UserListPage /> },
               { path: "/users/:id", element: <UserDetailsPage /> },
             ],
           },
           {
-            element: guard(["SUPER_ADMIN", "ADMIN"], "hosts:view"),
+            element: guard(["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"], "hosts:view"),
             children: [
               { path: ROUTES.HOSTS, element: <HostListPage /> },
               { path: "/hosts/:id", element: <HostDetailsPage /> },
             ],
           },
           {
-            element: guard(["SUPER_ADMIN", "ADMIN"], "live_streams:view"),
+            element: guard(["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"], "live_streams:view"),
             children: [
               { path: ROUTES.LIVE_STREAMS, element: <LiveStreamListPage /> },
               { path: "/live-streams/:id", element: <LiveStreamDetailsPage /> },
             ],
           },
           {
-            element: guard(["SUPER_ADMIN", "ADMIN"], "party_rooms:view"),
+            element: guard(["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"], "party_rooms:view"),
             children: [
               { path: ROUTES.PARTY_ROOMS, element: <PartyRoomListPage /> },
               { path: "/party-rooms/:id", element: <PartyRoomDetailsPage /> },
             ],
           },
           {
-            element: guard(["SUPER_ADMIN", "ADMIN"], "games:view"),
+            element: guard(["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"], "games:view"),
             children: [{ path: ROUTES.GAMES, element: <GameListPage /> }],
           },
           {
@@ -152,15 +152,15 @@ export const router = createBrowserRouter([
             children: [{ path: ROUTES.DIAMOND_PACKAGES, element: <DiamondPackageListPage /> }],
           },
           {
-            element: guard(["SUPER_ADMIN", "ADMIN"], "buy_requests:view"),
+            element: guard(["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"], "buy_requests:view"),
             children: [{ path: ROUTES.BUY_REQUESTS, element: <BuyRequestListPage /> }],
           },
           {
-            element: guard(["SUPER_ADMIN", "ADMIN"], "withdrawals:view"),
+            element: guard(["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"], "withdrawals:view"),
             children: [{ path: ROUTES.WITHDRAWALS, element: <WithdrawalListPage /> }],
           },
           {
-            element: guard(["SUPER_ADMIN", "ADMIN"], "reports:view"),
+            element: guard(["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"], "reports:view"),
             children: [
               { path: ROUTES.REPORTS, element: <ReportListPage /> },
               { path: ROUTES.MODERATION_REPORTS, element: <ReportListPage /> },
@@ -168,23 +168,23 @@ export const router = createBrowserRouter([
             ],
           },
           {
-            element: guard(["SUPER_ADMIN", "ADMIN"], "bans:view"),
+            element: guard(["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"], "bans:view"),
             children: [{ path: ROUTES.BANS, element: <BanListPage /> }],
           },
           {
-            element: guard(["SUPER_ADMIN", "ADMIN"], "verification:view"),
+            element: guard(["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"], "verification:view"),
             children: [{ path: ROUTES.VERIFICATION, element: <VerificationQueuePage /> }],
           },
           {
-            element: guard(["SUPER_ADMIN", "ADMIN"], "suspensions:view"),
+            element: guard(["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"], "suspensions:view"),
             children: [{ path: ROUTES.SUSPENSIONS, element: <SuspensionListPage /> }],
           },
           {
-            element: guard(["SUPER_ADMIN", "ADMIN"], "audit_logs:view"),
+            element: guard(["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"], "audit_logs:view"),
             children: [{ path: ROUTES.AUDIT_LOGS, element: <AuditLogListPage /> }],
           },
           {
-            element: guard("ADMIN"),
+            element: guard(["ADMIN", "SUB_ADMIN"]),
             children: [{ path: ROUTES.ACCOUNT_SETTINGS, element: <AccountSettingsPage /> }],
           },
 

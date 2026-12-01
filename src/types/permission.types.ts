@@ -1,4 +1,4 @@
-export type Role = "SUPER_ADMIN" | "ADMIN" | "AGENCY";
+export type Role = "SUPER_ADMIN" | "SUB_ADMIN" | "ADMIN" | "AGENCY";
 
 export type Permission =
   | "dashboard:view"

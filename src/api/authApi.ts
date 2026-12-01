@@ -1,58 +1,46 @@
 import { baseApi } from "./baseApi";
 import { API_TAGS } from "./apiTags";
 import { ApiResponse } from "./api.types";
-import { AuthResponse, LoginCredentials, User } from "@/types/auth.types";
-import { setCredentials, logout as logoutAction, setUser } from "@/features/auth/slice/authSlice";
+import {
+  AdminLoginRequest,
+  AuthTokensPayload,
+  RefreshTokenRequest,
+  UserProfileDto,
+} from "@/types/auth.types";
+
+export type { AdminLoginRequest };
 
 export const authApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    login: builder.mutation<ApiResponse<AuthResponse>, LoginCredentials>({
+    login: builder.mutation<
+      ApiResponse<AuthTokensPayload>,
+      { email: string; password: string }
+    >({
       query: (credentials) => ({
-        url: "/auth/login",
+        url: "/auth/admin-login",
         method: "POST",
         body: credentials,
       }),
       invalidatesTags: [API_TAGS.Auth],
-      async onQueryStarted(_, { dispatch, queryFulfilled }) {
-        try {
-          const { data } = await queryFulfilled;
-          if (data.data?.user) {
-            dispatch(setCredentials({ user: data.data.user }));
-          }
-        } catch {
-          // Handled by component / toast
-        }
-      },
     }),
 
-    getMe: builder.query<ApiResponse<User>, void>({
-      query: () => "/auth/me",
-      providesTags: [API_TAGS.Auth],
-      async onQueryStarted(_, { dispatch, queryFulfilled }) {
-        try {
-          const { data } = await queryFulfilled;
-          if (data.data) {
-            dispatch(setUser(data.data));
-          }
-        } catch {
-          dispatch(logoutAction());
-        }
-      },
-    }),
-
-    logout: builder.mutation<ApiResponse<null>, void>({
-      query: () => ({
-        url: "/auth/logout",
+    refreshToken: builder.mutation<
+      ApiResponse<AuthTokensPayload>,
+      RefreshTokenRequest
+    >({
+      query: (body) => ({
+        url: "/auth/refresh-token",
         method: "POST",
+        body,
       }),
-      invalidatesTags: [API_TAGS.Auth],
-      async onQueryStarted(_, { dispatch, queryFulfilled }) {
-        try {
-          await queryFulfilled;
-        } finally {
-          dispatch(logoutAction());
-        }
-      },
+    }),
+
+    getProfile: builder.query<ApiResponse<UserProfileDto>, void>({
+      query: () => ({
+        url: "/user/profile",
+        method: "GET",
+      }),
+      providesTags: [API_TAGS.Auth],
     }),
 
     forgotPassword: builder.mutation<ApiResponse<null>, { email: string }>({
@@ -86,8 +74,9 @@ export const authApi = baseApi.injectEndpoints({
 
 export const {
   useLoginMutation,
-  useGetMeQuery,
-  useLogoutMutation,
+  useRefreshTokenMutation,
+  useGetProfileQuery,
+  useLazyGetProfileQuery,
   useForgotPasswordMutation,
   useResetPasswordMutation,
   useVerifyOtpMutation,

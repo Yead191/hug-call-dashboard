@@ -6,7 +6,7 @@ import { AgencyDashboard } from "./AgencyDashboard";
 export const DashboardRouter: React.FC = () => {
   const { role } = useAuth();
 
-  if (role === "SUPER_ADMIN" || role === "ADMIN") {
+  if (role === "SUPER_ADMIN" || role === "ADMIN" || role === "SUB_ADMIN") {
     return <SuperAdminDashboard />;
   }
   if (role === "AGENCY") {

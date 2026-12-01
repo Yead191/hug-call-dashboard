@@ -53,7 +53,7 @@ export const NAVIGATION_ITEMS: NavItemConfig[] = [
     path: ROUTES.AGENCIES,
     icon: Building2,
     group: "MANAGEMENT",
-    allowedRoles: ["SUPER_ADMIN", "ADMIN"],
+    allowedRoles: ["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"],
     requiredPermissions: ["agencies:view"],
   },
 
@@ -63,7 +63,7 @@ export const NAVIGATION_ITEMS: NavItemConfig[] = [
     path: ROUTES.USERS,
     icon: Users,
     group: "MANAGEMENT",
-    allowedRoles: ["SUPER_ADMIN", "ADMIN"],
+    allowedRoles: ["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"],
     requiredPermissions: ["users:view"],
   },
   {
@@ -71,7 +71,7 @@ export const NAVIGATION_ITEMS: NavItemConfig[] = [
     path: ROUTES.HOSTS,
     icon: Video,
     group: "MANAGEMENT",
-    allowedRoles: ["SUPER_ADMIN", "ADMIN"],
+    allowedRoles: ["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"],
     requiredPermissions: ["hosts:view"],
   },
   {
@@ -79,7 +79,7 @@ export const NAVIGATION_ITEMS: NavItemConfig[] = [
     path: ROUTES.VERIFICATION,
     icon: UserCheck,
     group: "MEMBERSHIP",
-    allowedRoles: ["SUPER_ADMIN", "ADMIN"],
+    allowedRoles: ["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"],
     requiredPermissions: ["verification:view"],
   },
 
@@ -89,7 +89,7 @@ export const NAVIGATION_ITEMS: NavItemConfig[] = [
     path: ROUTES.LIVE_STREAMS,
     icon: Radio,
     group: "BROADCASTING",
-    allowedRoles: ["SUPER_ADMIN", "ADMIN"],
+    allowedRoles: ["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"],
     requiredPermissions: ["live_streams:view"],
   },
   {
@@ -97,7 +97,7 @@ export const NAVIGATION_ITEMS: NavItemConfig[] = [
     path: ROUTES.PARTY_ROOMS,
     icon: Users,
     group: "BROADCASTING",
-    allowedRoles: ["SUPER_ADMIN", "ADMIN"],
+    allowedRoles: ["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"],
     requiredPermissions: ["party_rooms:view"],
   },
   {
@@ -105,7 +105,7 @@ export const NAVIGATION_ITEMS: NavItemConfig[] = [
     path: ROUTES.GAMES,
     icon: Gamepad2,
     group: "BROADCASTING",
-    allowedRoles: ["SUPER_ADMIN", "ADMIN"],
+    allowedRoles: ["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"],
     requiredPermissions: ["games:view"],
   },
 
@@ -123,7 +123,7 @@ export const NAVIGATION_ITEMS: NavItemConfig[] = [
     path: ROUTES.BUY_REQUESTS,
     icon: ShoppingBag,
     group: "FINANCE",
-    allowedRoles: ["SUPER_ADMIN", "ADMIN"],
+    allowedRoles: ["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"],
     requiredPermissions: ["buy_requests:view"],
   },
   {
@@ -131,7 +131,7 @@ export const NAVIGATION_ITEMS: NavItemConfig[] = [
     path: ROUTES.WITHDRAWALS,
     icon: ArrowDownToLine,
     group: "FINANCE",
-    allowedRoles: ["SUPER_ADMIN", "ADMIN"],
+    allowedRoles: ["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"],
     requiredPermissions: ["withdrawals:view"],
   },
 
@@ -141,7 +141,7 @@ export const NAVIGATION_ITEMS: NavItemConfig[] = [
     path: ROUTES.REPORTS,
     icon: Flag,
     group: "SAFETY & MODERATION",
-    allowedRoles: ["SUPER_ADMIN", "ADMIN"],
+    allowedRoles: ["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"],
     requiredPermissions: ["reports:view"],
   },
 
@@ -199,6 +199,6 @@ export const NAVIGATION_ITEMS: NavItemConfig[] = [
     path: ROUTES.ACCOUNT_SETTINGS,
     icon: Settings,
     group: "SYSTEM",
-    allowedRoles: ["ADMIN"],
+    allowedRoles: ["ADMIN", "SUB_ADMIN"],
   },
 ];
