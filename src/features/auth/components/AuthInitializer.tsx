@@ -81,6 +81,9 @@ export const AuthInitializer: React.FC<{ children: React.ReactNode }> = ({
 
     return () => {
       cancelled = true;
+      // StrictMode runs effect cleanup and setup again in development. Allow
+      // the second setup to start/observe the session hydration request.
+      hasHydratedRef.current = false;
     };
   }, [authMode, accessToken, refreshToken, user, dispatch, triggerGetProfile]);
 

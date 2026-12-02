@@ -4,6 +4,7 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { LogOut, Settings, User as UserIcon, Shield, ChevronDown } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { ROUTES } from "@/routes/routePaths";
+import { getImageUrl } from "@/lib/getImageUrl";
 
 export const ProfileMenu: React.FC = () => {
   const { user, role, logout } = useAuth();
@@ -38,9 +39,9 @@ export const ProfileMenu: React.FC = () => {
         >
           {/* Avatar */}
           <div className="relative shrink-0">
-            {user?.avatarUrl ? (
+            {user?.profile ? (
               <img
-                src={user.avatarUrl}
+                src={getImageUrl(user?.profile)}
                 alt={user.fullName}
                 className="w-8 h-8 rounded-full object-cover border border-[#362168] group-hover:border-[#6DF8FB]/50 transition-colors"
               />

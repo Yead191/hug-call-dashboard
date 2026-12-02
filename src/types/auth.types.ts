@@ -19,7 +19,8 @@ export interface UserProfileRelation {
  * Exact payload returned inside `response.data` of `GET /user/profile`.
  */
 export interface UserProfileDto {
-  _id: string;
+  _id?: string;
+  id?: string;
   name: string;
   role: ApiRole | Role;
   email: string;
@@ -164,7 +165,7 @@ export function mapProfileDtoToUser(profile: UserProfileDto): User {
     : "SUB_ADMIN";
 
   return {
-    id: profile._id,
+    id: profile._id ?? profile.id ?? profile.email,
     fullName: profile.name || profile.email,
     email: profile.email,
     avatarUrl: resolveProfileAvatarUrl(profile.profile),
