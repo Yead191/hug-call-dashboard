@@ -11,10 +11,7 @@ import {
 import { DocumentType } from "@/features/shared/types";
 import { ConfirmReasonDialog, ConfirmActionType } from "@/components/common/ConfirmReasonDialog";
 import { DocumentViewer } from "@/components/common/DocumentViewer";
-import {
-  VerificationQueueItem,
-  VerificationQueueTab,
-} from "../../types/verification.types";
+import { VerificationQueueItem, VerificationQueueTab } from "../../types/verification.types";
 import {
   VerificationQueueStats,
   VerificationQueueFilterBar,
@@ -40,7 +37,10 @@ export const VerificationQueuePage: React.FC = () => {
   // Map pending agencies and hosts into unified queue items
   const queueItems: VerificationQueueItem[] = useMemo(() => {
     const agencyItems: VerificationQueueItem[] = agencies
-      .filter((a) => a.verificationStatus === "pending" || a.verificationStatus === "resubmission_required")
+      .filter(
+        (a) =>
+          a.verificationStatus === "pending" || a.verificationStatus === "resubmission_required"
+      )
       .map((a) => {
         // eslint-disable-next-line react-hooks/purity
         const diff = a.dateOfBirth ? Date.now() - new Date(a.dateOfBirth).getTime() : 0;
@@ -52,7 +52,7 @@ export const VerificationQueuePage: React.FC = () => {
           code: a.code,
           email: a.email,
           phone: a.phone,
-          avatarUrl:
+          profile:
             a.logoUrl ||
             "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
           documentType: a.documentType,
@@ -68,7 +68,10 @@ export const VerificationQueuePage: React.FC = () => {
       });
 
     const hostItems: VerificationQueueItem[] = hosts
-      .filter((h) => h.verificationStatus === "pending" || h.verificationStatus === "resubmission_required")
+      .filter(
+        (h) =>
+          h.verificationStatus === "pending" || h.verificationStatus === "resubmission_required"
+      )
       .map((h) => {
         // eslint-disable-next-line react-hooks/purity
         const diff = h.dateOfBirth ? Date.now() - new Date(h.dateOfBirth).getTime() : 0;
@@ -80,7 +83,7 @@ export const VerificationQueuePage: React.FC = () => {
           code: h.hostCode,
           email: h.email,
           phone: h.phone,
-          avatarUrl: h.avatarUrl,
+          profile: h.profile,
           documentType: h.documentType,
           documentImageUrl: h.documentImageUrl || "",
           documentBackImageUrl: h.documentBackImageUrl || undefined,
@@ -159,9 +162,12 @@ export const VerificationQueuePage: React.FC = () => {
     <div className="space-y-6">
       {/* Page Title */}
       <div>
-        <h1 className="text-2xl font-bold text-white tracking-tight">Identity Verification Queue</h1>
+        <h1 className="text-2xl font-bold text-white tracking-tight">
+          Identity Verification Queue
+        </h1>
         <p className="text-xs text-slate-400">
-          Manual visual inspection of submitted NID & Passport documents. Verify age 18+ eligibility.
+          Manual visual inspection of submitted NID & Passport documents. Verify age 18+
+          eligibility.
         </p>
       </div>
 
@@ -217,7 +223,9 @@ export const VerificationQueuePage: React.FC = () => {
         actionType={confirmDialog.action}
         entityType={confirmDialog.item?.entityType || "HOST"}
         targetName={confirmDialog.item?.name || "Applicant"}
-        onClose={() => setConfirmDialog({ isOpen: false, item: null, action: "APPROVE_VERIFICATION" })}
+        onClose={() =>
+          setConfirmDialog({ isOpen: false, item: null, action: "APPROVE_VERIFICATION" })
+        }
         onConfirm={handleConfirmAction}
       />
 

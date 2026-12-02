@@ -77,15 +77,31 @@ export const UserTable: React.FC<UserTableProps> = ({
           <thead>
             <tr className="border-b border-[#362168] bg-[#130538]/70 text-slate-400 font-bold uppercase text-[11px] tracking-wider select-none">
               {columnVisibility.user && <th className="py-3 px-4 min-w-[200px]">User</th>}
-              {columnVisibility.contact && <th className="py-3 px-4 min-w-[170px]">Contact & Location</th>}
-              {columnVisibility.demographics && <th className="py-3 px-4 min-w-[120px]">Demographics</th>}
-              {columnVisibility.diamonds && <th className="py-3 px-4 min-w-[140px] whitespace-nowrap">Diamonds</th>}
+              {columnVisibility.contact && (
+                <th className="py-3 px-4 min-w-[170px]">Contact & Location</th>
+              )}
+              {columnVisibility.demographics && (
+                <th className="py-3 px-4 min-w-[120px]">Demographics</th>
+              )}
+              {columnVisibility.diamonds && (
+                <th className="py-3 px-4 min-w-[140px] whitespace-nowrap">Diamonds</th>
+              )}
               {columnVisibility.riskTier && <th className="py-3 px-4 min-w-[100px]">Risk Tier</th>}
-              {columnVisibility.activity && <th className="py-3 px-4 min-w-[120px] whitespace-nowrap">Activity</th>}
-              {columnVisibility.emailVerified && <th className="py-3 px-4 min-w-[100px]">Email Status</th>}
-              {columnVisibility.status && <th className="py-3 px-4 min-w-[110px] whitespace-nowrap">Status</th>}
-              {columnVisibility.registered && <th className="py-3 px-4 min-w-[110px] whitespace-nowrap">Registered</th>}
-              {columnVisibility.actions && <th className="py-3 px-4 text-right w-[60px]">Actions</th>}
+              {columnVisibility.activity && (
+                <th className="py-3 px-4 min-w-[120px] whitespace-nowrap">Activity</th>
+              )}
+              {columnVisibility.emailVerified && (
+                <th className="py-3 px-4 min-w-[100px]">Email Status</th>
+              )}
+              {columnVisibility.status && (
+                <th className="py-3 px-4 min-w-[110px] whitespace-nowrap">Status</th>
+              )}
+              {columnVisibility.registered && (
+                <th className="py-3 px-4 min-w-[110px] whitespace-nowrap">Registered</th>
+              )}
+              {columnVisibility.actions && (
+                <th className="py-3 px-4 text-right w-[60px]">Actions</th>
+              )}
             </tr>
           </thead>
           <tbody className="divide-y divide-[#362168]/50">
@@ -117,7 +133,7 @@ export const UserTable: React.FC<UserTableProps> = ({
                         <div className="flex items-center gap-2.5">
                           <div className="relative shrink-0">
                             <img
-                              src={u.avatarUrl}
+                              src={u.profile}
                               alt={u.fullName}
                               className="w-9 h-9 rounded-full object-cover border border-[#362168] group-hover:border-[#6DF8FB]/50 transition-colors"
                             />
@@ -197,7 +213,11 @@ export const UserTable: React.FC<UserTableProps> = ({
                           <DiamondAmount amount={u.availableDiamonds} size="sm" />
                           <div className="text-[10px] text-slate-400 flex items-center gap-1">
                             <span>Spent:</span>
-                            <DiamondAmount amount={u.spentDiamonds} size="xs" className="text-slate-300" />
+                            <DiamondAmount
+                              amount={u.spentDiamonds}
+                              size="xs"
+                              className="text-slate-300"
+                            />
                           </div>
                         </div>
                       </td>

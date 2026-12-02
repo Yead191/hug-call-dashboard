@@ -18,7 +18,8 @@ export const INITIAL_USERS: UserEntity[] = [
     userCode: "USR-1001",
     fullName: "Farhan Ahmed",
     username: "farhan_vibe",
-    avatarUrl: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80",
     email: "farhan.ahmed@example.com",
     isEmailVerified: true,
     phone: "+880 1712 345678",
@@ -49,7 +50,8 @@ export const INITIAL_USERS: UserEntity[] = [
     userCode: "USR-1002",
     fullName: "Elena Rostova",
     username: "elena_dance",
-    avatarUrl: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80",
     email: "elena.rostova@worldmail.com",
     isEmailVerified: true,
     phone: "+44 7911 123456",
@@ -80,7 +82,8 @@ export const INITIAL_USERS: UserEntity[] = [
     userCode: "USR-1003",
     fullName: "Tariqul Hasan",
     username: "tariq_tiger",
-    avatarUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
     email: "tariq.hasan@dhakamail.com",
     isEmailVerified: true,
     phone: "+880 1819 887766",
@@ -91,7 +94,8 @@ export const INITIAL_USERS: UserEntity[] = [
     age: 31,
     bio: "Trading commodities and spending free evenings on party audio broadcasts.",
     riskTier: "HIGH_RISK",
-    internalNotes: "Multiple host complaints for verbal hostility. Monitored for suspension compliance.",
+    internalNotes:
+      "Multiple host complaints for verbal hostility. Monitored for suspension compliance.",
     availableDiamonds: 8400,
     spentDiamonds: 87500,
     purchasedDiamonds: 95900,
@@ -99,7 +103,8 @@ export const INITIAL_USERS: UserEntity[] = [
     reportCount: 4,
     accountStatus: "suspended",
     suspensionDurationDays: 7,
-    suspensionReason: "Disruptive verbal harassment reported during 3 consecutive host live sessions.",
+    suspensionReason:
+      "Disruptive verbal harassment reported during 3 consecutive host live sessions.",
     suspendedAt: "2026-11-13T10:30:00Z",
     registeredAt: "2025-05-18T08:45:00Z",
     lastActiveAt: "2026-11-13T10:28:00Z",
@@ -114,7 +119,8 @@ export const INITIAL_USERS: UserEntity[] = [
     userCode: "USR-1004",
     fullName: "Chloe Dubois",
     username: "chloe_paris",
-    avatarUrl: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&auto=format&fit=crop&q=80",
     email: "chloe.dubois@montreal.ca",
     isEmailVerified: false,
     phone: "+1 514 555 0192",
@@ -145,7 +151,8 @@ export const INITIAL_USERS: UserEntity[] = [
     userCode: "USR-1005",
     fullName: "Viktor Ivanov",
     username: "viktor_shadow",
-    avatarUrl: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80",
     email: "viktor.ivanov@secmail.org",
     isEmailVerified: false,
     phone: "+7 916 555 7890",
@@ -163,7 +170,8 @@ export const INITIAL_USERS: UserEntity[] = [
     gaveCallCount: 89,
     reportCount: 7,
     accountStatus: "banned",
-    banReason: "Permanent ban: Fraudulent card chargebacks and repeated malicious payment disputes exceeding $4,500.",
+    banReason:
+      "Permanent ban: Fraudulent card chargebacks and repeated malicious payment disputes exceeding $4,500.",
     bannedAt: "2026-11-02T16:45:00Z",
     registeredAt: "2025-01-20T09:15:00Z",
     lastActiveAt: "2026-11-02T16:40:00Z",
@@ -178,7 +186,8 @@ export const INITIAL_USERS: UserEntity[] = [
     userCode: "USR-1006",
     fullName: "Aaliyah Al-Mansoor",
     username: "aaliyah_vibes",
-    avatarUrl: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=150&auto=format&fit=crop&q=80",
     email: "aaliyah.mansoor@gulfbiz.ae",
     isEmailVerified: true,
     phone: "+971 50 123 9876",
@@ -189,7 +198,8 @@ export const INITIAL_USERS: UserEntity[] = [
     age: 28,
     bio: "VIP diamond patron and live room host supporter. Always supporting top singers.",
     riskTier: "VIP",
-    internalNotes: "Top tier whale patron. Whitelisted for high-volume transactions and priority support.",
+    internalNotes:
+      "Top tier whale patron. Whitelisted for high-volume transactions and priority support.",
     availableDiamonds: 385000,
     spentDiamonds: 1420000,
     purchasedDiamonds: 1805000,
@@ -209,7 +219,8 @@ export const INITIAL_USERS: UserEntity[] = [
     userCode: "USR-1007",
     fullName: "Liam O'Connor",
     username: "liam_dublin",
-    avatarUrl: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=150&auto=format&fit=crop&q=80",
     email: "liam.oconnor@irelandmail.ie",
     isEmailVerified: true,
     phone: "+353 87 654 3210",
@@ -240,7 +251,8 @@ export const INITIAL_USERS: UserEntity[] = [
     userCode: "USR-1008",
     fullName: "Alex Rivera",
     username: "alex_nonbinary",
-    avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
     email: "alex.rivera@solomail.net",
     isEmailVerified: false,
     phone: "+1 415 555 8899",
@@ -271,7 +283,8 @@ export const INITIAL_USERS: UserEntity[] = [
     userCode: "USR-1009",
     fullName: "Nusrat Jahan",
     username: "nusrat_sweet",
-    avatarUrl: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80",
     email: "nusrat.jahan@uttaramail.com",
     isEmailVerified: true,
     phone: "+880 1612 998877",
@@ -302,7 +315,8 @@ export const INITIAL_USERS: UserEntity[] = [
     userCode: "USR-1010",
     fullName: "Marcus Sterling",
     username: "marcus_uk",
-    avatarUrl: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop&q=80",
     email: "marcus.sterling@londonlaw.co.uk",
     isEmailVerified: true,
     phone: "+44 7700 900123",
@@ -321,7 +335,8 @@ export const INITIAL_USERS: UserEntity[] = [
     reportCount: 3,
     accountStatus: "suspended",
     suspensionDurationDays: 14,
-    suspensionReason: "Suspicious gifting pattern and multiple host reports regarding inappropriate remarks during private calls.",
+    suspensionReason:
+      "Suspicious gifting pattern and multiple host reports regarding inappropriate remarks during private calls.",
     suspendedAt: "2026-11-10T12:00:00Z",
     registeredAt: "2025-06-15T18:25:00Z",
     lastActiveAt: "2026-11-10T11:58:00Z",
@@ -342,7 +357,8 @@ export const INITIAL_USER_CALLS: Record<string, UserCallRecord[]> = {
       hostId: "hst-01",
       hostName: "Nusrat Jahan",
       hostUsername: "nusrat_live",
-      hostAvatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+      hostprofile:
+        "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
       hostCode: "HST-1001",
       durationSeconds: 1240,
       diamondsSpent: 2480,
@@ -354,7 +370,8 @@ export const INITIAL_USER_CALLS: Record<string, UserCallRecord[]> = {
       hostId: "hst-02",
       hostName: "Sadia Islam",
       hostUsername: "sadia_melody",
-      hostAvatarUrl: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80",
+      hostprofile:
+        "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80",
       hostCode: "HST-1002",
       durationSeconds: 860,
       diamondsSpent: 1720,
@@ -366,7 +383,8 @@ export const INITIAL_USER_CALLS: Record<string, UserCallRecord[]> = {
       hostId: "hst-03",
       hostName: "Rahim Chowdhury",
       hostUsername: "rahim_acoustic",
-      hostAvatarUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
+      hostprofile:
+        "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
       hostCode: "HST-1003",
       durationSeconds: 0,
       diamondsSpent: 0,
@@ -378,7 +396,8 @@ export const INITIAL_USER_CALLS: Record<string, UserCallRecord[]> = {
       hostId: "hst-01",
       hostName: "Nusrat Jahan",
       hostUsername: "nusrat_live",
-      hostAvatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+      hostprofile:
+        "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
       hostCode: "HST-1001",
       durationSeconds: 2450,
       diamondsSpent: 4900,
@@ -436,7 +455,8 @@ export const INITIAL_USER_REPORTS: Record<string, UserReportRecord[]> = {
       reportId: "REP-9921",
       reportedBy: "Nusrat Jahan (@nusrat_live)",
       reason: "Inappropriate language and harassment in private call",
-      details: "User repeatedly demanded personal contact details and made hostile remarks after request was declined.",
+      details:
+        "User repeatedly demanded personal contact details and made hostile remarks after request was declined.",
       status: "RESOLVED",
       severity: "HIGH",
       createdAt: "2026-11-13T09:45:00Z",
@@ -587,10 +607,7 @@ export const adjustUserDiamonds = (
 };
 
 // Trust & Safety Moderation profile controls
-export const moderateUserProfile = (
-  userId: string,
-  payload: UserModerationPayload
-): UserEntity => {
+export const moderateUserProfile = (userId: string, payload: UserModerationPayload): UserEntity => {
   const existingIndex = userStore.findIndex((u) => u.id === userId);
   if (existingIndex === -1) {
     throw new Error(`User with ID ${userId} not found.`);
@@ -600,8 +617,9 @@ export const moderateUserProfile = (
   const updated: UserEntity = {
     ...existing,
     riskTier: payload.riskTier,
-    internalNotes: payload.internalNotes !== undefined ? payload.internalNotes.trim() : existing.internalNotes,
-    avatarUrl: payload.resetAvatar ? DEFAULT_MODERATED_AVATAR : existing.avatarUrl,
+    internalNotes:
+      payload.internalNotes !== undefined ? payload.internalNotes.trim() : existing.internalNotes,
+    profile: payload.resetAvatar ? DEFAULT_MODERATED_AVATAR : existing.profile,
     avatarFlagged: payload.resetAvatar ? true : existing.avatarFlagged,
     bio: payload.clearBio ? "" : existing.bio,
     sessionsRevokedAt: payload.forceLogout ? new Date().toISOString() : existing.sessionsRevokedAt,
@@ -617,7 +635,8 @@ export const moderateUserProfile = (
   if (payload.resetAvatar) actionsTaken.push("Avatar reset to standard placeholder");
   if (payload.clearBio) actionsTaken.push("Profile bio wiped");
   if (payload.forceLogout) actionsTaken.push("All active device sessions revoked");
-  if (payload.riskTier !== existing.riskTier) actionsTaken.push(`Risk tier set to ${payload.riskTier}`);
+  if (payload.riskTier !== existing.riskTier)
+    actionsTaken.push(`Risk tier set to ${payload.riskTier}`);
 
   if (actionsTaken.length > 0) {
     const audit: UserActivityLog = {
@@ -732,7 +751,8 @@ export const getUserCalls = (userId: string): UserCallRecord[] => {
       hostId: "hst-01",
       hostName: "Nusrat Jahan",
       hostUsername: "nusrat_live",
-      hostAvatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+      hostprofile:
+        "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
       hostCode: "HST-1001",
       durationSeconds: 980,
       diamondsSpent: 1960,
@@ -744,7 +764,8 @@ export const getUserCalls = (userId: string): UserCallRecord[] => {
       hostId: "hst-02",
       hostName: "Sadia Islam",
       hostUsername: "sadia_melody",
-      hostAvatarUrl: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80",
+      hostprofile:
+        "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80",
       hostCode: "HST-1002",
       durationSeconds: 1540,
       diamondsSpent: 3080,

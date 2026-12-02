@@ -5,10 +5,7 @@ import {
   BuyPackageInput,
   DiamondTransferInput,
 } from "../types/diamondSales.types";
-import {
-  getDiamondPackages,
-  getSalePriceBdt,
-} from "@/features/diamond-packages";
+import { getDiamondPackages, getSalePriceBdt } from "@/features/diamond-packages";
 import { createBuyRequest } from "@/features/buy-requests/mock/mockBuyRequests";
 import { getHostById, updateHostRecord } from "@/features/shared/mock/mockData";
 import { getUserById, adjustUserDiamonds } from "@/features/users/mock/mockUsers";
@@ -30,7 +27,8 @@ let salesStore: AgencySaleRecord[] = [
     recipientCode: "HST-2041",
     recipientName: "Farhana Akter",
     recipientUsername: "farhana_live",
-    recipientAvatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80",
+    recipientAvatar:
+      "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80",
     recipientType: "HOST",
     diamonds: 50000,
     wholesaleCostBdt: 24250,
@@ -48,7 +46,8 @@ let salesStore: AgencySaleRecord[] = [
     recipientCode: "USR-1001",
     recipientName: "Farhan Ahmed",
     recipientUsername: "farhan_vibe",
-    recipientAvatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80",
+    recipientAvatar:
+      "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80",
     recipientType: "USER",
     diamonds: 25000,
     wholesaleCostBdt: 12125,
@@ -66,7 +65,8 @@ let salesStore: AgencySaleRecord[] = [
     recipientCode: "HST-2042",
     recipientName: "Nabila Rahman",
     recipientUsername: "nabila_r",
-    recipientAvatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+    recipientAvatar:
+      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
     recipientType: "HOST",
     diamonds: 100000,
     wholesaleCostBdt: 48500,
@@ -84,7 +84,8 @@ let salesStore: AgencySaleRecord[] = [
     recipientCode: "USR-1044",
     recipientName: "Nusrat Jahan",
     recipientUsername: "nusrat_j",
-    recipientAvatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&auto=format&fit=crop&q=80",
+    recipientAvatar:
+      "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&auto=format&fit=crop&q=80",
     recipientType: "USER",
     diamonds: 10000,
     wholesaleCostBdt: 4850,
@@ -102,7 +103,8 @@ let salesStore: AgencySaleRecord[] = [
     recipientCode: "HST-2044",
     recipientName: "Mitu Sultana",
     recipientUsername: "mitu_s",
-    recipientAvatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80",
+    recipientAvatar:
+      "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80",
     recipientType: "HOST",
     diamonds: 15000,
     wholesaleCostBdt: 7275,
@@ -167,7 +169,7 @@ export function getAgencyDiamondStats(agencyId: string): AgencyDiamondStats {
 
   return {
     availableStock: stock,
-    totalPurchased: totalPurchased || (stock + totalSold),
+    totalPurchased: totalPurchased || stock + totalSold,
     totalSold,
     totalRevenueBdt,
     totalWholesaleCostBdt,
@@ -213,7 +215,7 @@ export function executeDiamondTransfer(
     if (!host) throw new Error("Host not found in roster.");
     recipientName = host.fullName;
     recipientUsername = host.username;
-    recipientAvatar = host.avatarUrl;
+    recipientAvatar = host.profile;
     recipientCode = host.hostCode;
 
     // Credit host's diamond balance
@@ -227,7 +229,7 @@ export function executeDiamondTransfer(
     if (!user) throw new Error("User not found on platform.");
     recipientName = user.fullName;
     recipientUsername = user.username;
-    recipientAvatar = user.avatarUrl;
+    recipientAvatar = user.profile;
     recipientCode = user.userCode;
 
     // Credit user's wallet
@@ -250,9 +252,7 @@ export function executeDiamondTransfer(
       ? wholesaleCostBdt // 0 profit for gifts
       : Math.round((input.diamonds / 100) * (input.sellingRatePer100 || 55));
   const profitBdt =
-    input.paymentMethod === "INCENTIVE_GIFT"
-      ? 0
-      : Math.max(0, sellingPriceBdt - wholesaleCostBdt);
+    input.paymentMethod === "INCENTIVE_GIFT" ? 0 : Math.max(0, sellingPriceBdt - wholesaleCostBdt);
 
   const saleRecord: AgencySaleRecord = {
     id: `sale-${Date.now()}`,

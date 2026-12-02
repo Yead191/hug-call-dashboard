@@ -66,7 +66,11 @@ export const AgencyHostTable: React.FC<AgencyHostTableProps> = ({
                 <tr key={host.id} className="transition-colors hover:bg-[#2A1A50]/40">
                   <td className="px-4 py-3.5">
                     <div className="flex items-center gap-3">
-                      <img src={host.avatarUrl} alt="" className="h-10 w-10 rounded-xl object-cover border border-[#362168]" />
+                      <img
+                        src={host.profile}
+                        alt=""
+                        className="h-10 w-10 rounded-xl object-cover border border-[#362168]"
+                      />
                       <div>
                         <p className="font-bold text-white">{host.fullName}</p>
                         <p className="text-[11px] text-slate-400">
@@ -82,7 +86,9 @@ export const AgencyHostTable: React.FC<AgencyHostTableProps> = ({
                     <p className="font-bold text-[#6DF8FB]">{formatBdt(commission)}</p>
                     <p className="text-[11px] text-slate-500">{commissionRate}% of earnings</p>
                   </td>
-                  <td className="px-4 py-3.5 font-semibold text-white">{host.receivedCallsCount.toLocaleString("en-US")}</td>
+                  <td className="px-4 py-3.5 font-semibold text-white">
+                    {host.receivedCallsCount.toLocaleString("en-US")}
+                  </td>
                   <td className="px-4 py-3.5">
                     <StatusBadge status={host.verificationStatus} />
                   </td>

@@ -38,7 +38,7 @@ export interface AdminEntity {
   email: string;
   role: AdminRole;
   status: AdminStatus;
-  avatarUrl: string;
+  profile: string;
   phone?: string;
   department: string;
   permissions: AdminPermissionKey[];
@@ -65,7 +65,7 @@ export interface CreateAdminInput {
   department: string;
   phone?: string;
   permissions: AdminPermissionKey[];
-  avatarUrl?: string;
+  profile?: string;
 }
 
 export interface UpdateAdminInput {
@@ -76,5 +76,5 @@ export interface UpdateAdminInput {
   department: string;
   phone?: string;
   permissions: AdminPermissionKey[];
-  avatarUrl?: string;
+  profile?: string;
 }

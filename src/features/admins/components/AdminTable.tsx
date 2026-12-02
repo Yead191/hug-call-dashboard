@@ -77,7 +77,9 @@ export const AdminTable: React.FC<AdminTableProps> = ({
                   <div className="flex flex-col items-center justify-center space-y-2">
                     <ShieldAlert className="w-10 h-10 text-slate-500" />
                     <p className="text-base font-bold text-slate-300">No administrators found</p>
-                    <p className="text-xs text-slate-400">Try adjusting your search query or filters.</p>
+                    <p className="text-xs text-slate-400">
+                      Try adjusting your search query or filters.
+                    </p>
                   </div>
                 </td>
               </tr>
@@ -87,16 +89,13 @@ export const AdminTable: React.FC<AdminTableProps> = ({
                 const isMenuOpen = activeMenuId === admin.id;
 
                 return (
-                  <tr
-                    key={admin.id}
-                    className="hover:bg-[#2A1A50]/40 transition-colors group"
-                  >
+                  <tr key={admin.id} className="hover:bg-[#2A1A50]/40 transition-colors group">
                     {/* Identity Column */}
                     <td className="py-4 px-4">
                       <div className="flex items-center gap-3">
                         <div className="relative">
                           <img
-                            src={admin.avatarUrl}
+                            src={admin.profile}
                             alt={admin.fullName}
                             className="w-10 h-10 rounded-full object-cover border border-[#362168]"
                           />
@@ -105,8 +104,8 @@ export const AdminTable: React.FC<AdminTableProps> = ({
                               admin.status === "ACTIVE"
                                 ? "bg-emerald-400"
                                 : admin.status === "SUSPENDED"
-                                ? "bg-red-500"
-                                : "bg-slate-500"
+                                  ? "bg-red-500"
+                                  : "bg-slate-500"
                             }`}
                           />
                         </div>
@@ -237,9 +236,7 @@ export const AdminTable: React.FC<AdminTableProps> = ({
                         </button>
                         <button
                           type="button"
-                          onClick={() =>
-                            setActiveMenuId(isMenuOpen ? null : admin.id)
-                          }
+                          onClick={() => setActiveMenuId(isMenuOpen ? null : admin.id)}
                           className="p-1.5 text-slate-400 hover:text-white hover:bg-[#2A1A50] rounded-lg transition-colors"
                         >
                           <MoreVertical className="w-4 h-4" />

@@ -2,11 +2,7 @@ export type AgencyAccountStatus = "pending" | "active" | "suspended" | "banned";
 export type HostAccountStatus = "pending" | "active" | "inactive" | "suspended" | "banned";
 
 export type VerificationStatus =
-  | "not_submitted"
-  | "pending"
-  | "approved"
-  | "rejected"
-  | "resubmission_required";
+  "not_submitted" | "pending" | "approved" | "rejected" | "resubmission_required";
 
 export type DocumentType = "NID" | "PASSPORT";
 
@@ -96,7 +92,7 @@ export interface HostEntity {
   hostCode: string;
   fullName: string;
   username: string;
-  avatarUrl: string;
+  profile: string;
   phone: string;
   email: string;
   country: string;
@@ -132,7 +128,7 @@ export interface HostEntity {
 export interface HostCallRecord {
   id: string;
   callerUsername: string;
-  callerAvatarUrl: string;
+  callerprofile: string;
   durationSeconds: number;
   earnedDiamonds: number;
   status: "COMPLETED" | "MISSED" | "DROPPED";

@@ -11,7 +11,7 @@ export interface PlatformUserEntity {
   level: number;
   agencyId?: string;
   agencyName?: string;
-  avatarUrl: string;
+  profile: string;
   createdAt: string;
   lastActiveAt: string;
 }
@@ -177,7 +177,8 @@ export const INITIAL_USERS: PlatformUserEntity[] = [
     level: 42,
     agencyId: "agn-001",
     agencyName: "Royal Stars Media",
-    avatarUrl: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80",
     createdAt: "2025-01-12T14:20:00Z",
     lastActiveAt: "2026-11-14T19:30:00Z",
   },
@@ -194,7 +195,8 @@ export const INITIAL_USERS: PlatformUserEntity[] = [
     level: 35,
     agencyId: "agn-002",
     agencyName: "Apex Talent Network",
-    avatarUrl: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80",
     createdAt: "2025-02-05T09:15:00Z",
     lastActiveAt: "2026-11-14T18:45:00Z",
   },
@@ -211,7 +213,8 @@ export const INITIAL_USERS: PlatformUserEntity[] = [
     level: 56,
     agencyId: "agn-001",
     agencyName: "Royal Stars Media",
-    avatarUrl: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&auto=format&fit=crop&q=80",
     createdAt: "2025-02-20T11:00:00Z",
     lastActiveAt: "2026-11-14T19:50:00Z",
   },
@@ -226,7 +229,8 @@ export const INITIAL_USERS: PlatformUserEntity[] = [
     diamondsBalance: 3200,
     beansBalance: 1500,
     level: 14,
-    avatarUrl: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&auto=format&fit=crop&q=80",
     createdAt: "2025-03-10T16:40:00Z",
     lastActiveAt: "2026-11-12T10:00:00Z",
   },
@@ -243,7 +247,8 @@ export const INITIAL_USERS: PlatformUserEntity[] = [
     level: 48,
     agencyId: "agn-003",
     agencyName: "Nova Live Creators",
-    avatarUrl: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80",
     createdAt: "2025-03-25T13:20:00Z",
     lastActiveAt: "2026-11-14T19:10:00Z",
   },
@@ -258,7 +263,8 @@ export const INITIAL_USERS: PlatformUserEntity[] = [
     diamondsBalance: 500,
     beansBalance: 0,
     level: 8,
-    avatarUrl: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=150&auto=format&fit=crop&q=80",
     createdAt: "2025-04-02T08:30:00Z",
     lastActiveAt: "2026-11-01T15:20:00Z",
   },
@@ -275,7 +281,8 @@ export const INITIAL_USERS: PlatformUserEntity[] = [
     level: 63,
     agencyId: "agn-001",
     agencyName: "Royal Stars Media",
-    avatarUrl: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=150&auto=format&fit=crop&q=80",
     createdAt: "2025-04-18T10:45:00Z",
     lastActiveAt: "2026-11-14T20:05:00Z",
   },
@@ -508,7 +515,8 @@ export const INITIAL_LIVE_STREAMS: LiveStreamEntity[] = [
     id: "str-901",
     streamerId: "usr-001",
     streamerName: "Aria Thorne",
-    streamerAvatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80",
+    streamerAvatar:
+      "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80",
     agencyId: "agn-001",
     title: "Acoustic Chill Vibes & Chatting",
     category: "MUSIC",
@@ -516,13 +524,15 @@ export const INITIAL_LIVE_STREAMS: LiveStreamEntity[] = [
     diamondsEarned: 38400,
     status: "LIVE",
     startedAt: "2026-11-14T18:30:00Z",
-    thumbnailUrl: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=500&auto=format&fit=crop&q=80",
+    thumbnailUrl:
+      "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=500&auto=format&fit=crop&q=80",
   },
   {
     id: "str-902",
     streamerId: "usr-007",
     streamerName: "Maya Lin",
-    streamerAvatar: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=150&auto=format&fit=crop&q=80",
+    streamerAvatar:
+      "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=150&auto=format&fit=crop&q=80",
     agencyId: "agn-001",
     title: "Weekend Dance Battle & Requests",
     category: "DANCE",
@@ -530,13 +540,15 @@ export const INITIAL_LIVE_STREAMS: LiveStreamEntity[] = [
     diamondsEarned: 74200,
     status: "LIVE",
     startedAt: "2026-11-14T19:00:00Z",
-    thumbnailUrl: "https://images.unsplash.com/photo-1547153760-18fc86324498?w=500&auto=format&fit=crop&q=80",
+    thumbnailUrl:
+      "https://images.unsplash.com/photo-1547153760-18fc86324498?w=500&auto=format&fit=crop&q=80",
   },
   {
     id: "str-903",
     streamerId: "usr-005",
     streamerName: "Sophia Martinez",
-    streamerAvatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80",
+    streamerAvatar:
+      "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80",
     agencyId: "agn-003",
     title: "Late Night Gaming - Ranked Matches",
     category: "GAMING",
@@ -544,7 +556,8 @@ export const INITIAL_LIVE_STREAMS: LiveStreamEntity[] = [
     diamondsEarned: 18500,
     status: "LIVE",
     startedAt: "2026-11-14T19:15:00Z",
-    thumbnailUrl: "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=500&auto=format&fit=crop&q=80",
+    thumbnailUrl:
+      "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=500&auto=format&fit=crop&q=80",
   },
 ];
 

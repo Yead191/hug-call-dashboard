@@ -13,11 +13,7 @@ interface AgencyHostsTabProps {
   onAddHost: () => void;
 }
 
-export const AgencyHostsTab: React.FC<AgencyHostsTabProps> = ({
-  agencyName,
-  hosts,
-  onAddHost,
-}) => {
+export const AgencyHostsTab: React.FC<AgencyHostsTabProps> = ({ agencyName, hosts, onAddHost }) => {
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
@@ -30,8 +26,7 @@ export const AgencyHostsTab: React.FC<AgencyHostsTabProps> = ({
         host.username.toLowerCase().includes(search.toLowerCase()) ||
         host.hostCode.toLowerCase().includes(search.toLowerCase());
 
-      const matchStatus =
-        statusFilter === "ALL" || host.accountStatus === statusFilter;
+      const matchStatus = statusFilter === "ALL" || host.accountStatus === statusFilter;
 
       return matchSearch && matchStatus;
     });
@@ -120,7 +115,7 @@ export const AgencyHostsTab: React.FC<AgencyHostsTabProps> = ({
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-3">
                         <img
-                          src={host.avatarUrl}
+                          src={host.profile}
                           alt={host.fullName}
                           className="w-9 h-9 rounded-xl object-cover border border-[#362168]"
                         />
@@ -134,9 +129,7 @@ export const AgencyHostsTab: React.FC<AgencyHostsTabProps> = ({
                         </div>
                       </div>
                     </td>
-                    <td className="py-3.5 px-4 font-bold text-[#A78BFA]">
-                      Lvl {host.level}
-                    </td>
+                    <td className="py-3.5 px-4 font-bold text-[#A78BFA]">Lvl {host.level}</td>
                     <td className="py-3.5 px-4">
                       <DiamondAmount amount={host.totalEarningDiamonds} />
                     </td>

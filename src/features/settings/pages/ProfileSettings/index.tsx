@@ -65,7 +65,7 @@ export const ProfileSettingsPage: React.FC = () => {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const [fullName, setFullName] = useState(user?.fullName ?? "");
-  const [avatarUrl, setAvatarUrl] = useState(user?.avatarUrl);
+  const [profile, setprofile] = useState(user?.profile);
   const [profileError, setProfileError] = useState("");
 
   const [currentPassword, setCurrentPassword] = useState("");
@@ -80,14 +80,13 @@ export const ProfileSettingsPage: React.FC = () => {
     .toUpperCase()
     .slice(0, 2);
 
-  const profileDirty =
-    fullName.trim() !== (user?.fullName ?? "") || avatarUrl !== user?.avatarUrl;
+  const profileDirty = fullName.trim() !== (user?.fullName ?? "") || profile !== user?.profile;
 
   const onPickPhoto = async (file?: File) => {
     if (!file) return;
     try {
       const next = await readAvatar(file);
-      setAvatarUrl(next);
+      setprofile(next);
       setProfileError("");
     } catch (error) {
       setProfileError(error instanceof Error ? error.message : "Could not read that image.");
@@ -105,7 +104,7 @@ export const ProfileSettingsPage: React.FC = () => {
       toast.info("Profile editing API endpoint is not integrated yet.");
       return;
     }
-    const updated = updateDemoProfile(user.email, { fullName: name, avatarUrl });
+    const updated = updateDemoProfile(user.email, { fullName: name, profile });
     dispatch(setUser(updated));
     setProfileError("");
     toast.success("Profile updated.");
@@ -151,161 +150,163 @@ export const ProfileSettingsPage: React.FC = () => {
       <div className="space-y-1">
         <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">Profile</h1>
         <p className="text-xs sm:text-sm text-slate-400">
-          Name and photo are yours to update. Email and role are assigned, so this account cannot change them.
+          Name and photo are yours to update. Email and role are assigned, so this account cannot
+          change them.
         </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-
-      <section className="rounded-2xl bg-[#1F1142] border border-[#362168] p-6 shadow-lg space-y-5">
-        <div className="flex items-center gap-4">
-          <button
-            type="button"
-            onClick={() => fileRef.current?.click()}
-            className="relative w-16 h-16 rounded-full overflow-hidden border border-[#362168] cursor-pointer group shrink-0"
-            aria-label="Change photo"
-          >
-            {avatarUrl ? (
-              <img src={avatarUrl} alt="" className="w-full h-full object-cover" />
-            ) : (
-              <span className="flex w-full h-full items-center justify-center bg-[#2A1A50] text-sm font-bold text-[#6DF8FB]">
-                {initials}
-              </span>
-            )}
-            <span className="absolute inset-0 flex items-center justify-center bg-[#130538]/50 opacity-0 group-hover:opacity-100 transition-opacity">
-              <Camera className="w-4 h-4 text-white" />
-            </span>
-          </button>
-          <div>
+        <section className="rounded-2xl bg-[#1F1142] border border-[#362168] p-6 shadow-lg space-y-5">
+          <div className="flex items-center gap-4">
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="text-sm font-bold text-[#6DF8FB] hover:underline cursor-pointer"
+              className="relative w-16 h-16 rounded-full overflow-hidden border border-[#362168] cursor-pointer group shrink-0"
+              aria-label="Change photo"
             >
-              Change photo
+              {profile ? (
+                <img src={profile} alt="" className="w-full h-full object-cover" />
+              ) : (
+                <span className="flex w-full h-full items-center justify-center bg-[#2A1A50] text-sm font-bold text-[#6DF8FB]">
+                  {initials}
+                </span>
+              )}
+              <span className="absolute inset-0 flex items-center justify-center bg-[#130538]/50 opacity-0 group-hover:opacity-100 transition-opacity">
+                <Camera className="w-4 h-4 text-white" />
+              </span>
             </button>
-            <p className="mt-1 text-[11px] text-slate-400">JPG or PNG. Shown in the header.</p>
+            <div>
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                className="text-sm font-bold text-[#6DF8FB] hover:underline cursor-pointer"
+              >
+                Change photo
+              </button>
+              <p className="mt-1 text-[11px] text-slate-400">JPG or PNG. Shown in the header.</p>
+            </div>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(event) => {
+                void onPickPhoto(event.target.files?.[0]);
+                event.target.value = "";
+              }}
+            />
           </div>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={(event) => {
-              void onPickPhoto(event.target.files?.[0]);
-              event.target.value = "";
-            }}
-          />
-        </div>
 
-        <label className="block space-y-1.5">
-          <span className="text-xs font-semibold text-slate-300">Name</span>
-          <input
-            value={fullName}
-            onChange={(event) => {
-              setFullName(event.target.value);
-              setProfileError("");
-            }}
-            className={inputClass}
-          />
-        </label>
+          <label className="block space-y-1.5">
+            <span className="text-xs font-semibold text-slate-300">Name</span>
+            <input
+              value={fullName}
+              onChange={(event) => {
+                setFullName(event.target.value);
+                setProfileError("");
+              }}
+              className={inputClass}
+            />
+          </label>
 
-        <label className="block space-y-1.5">
-          <span className="text-xs font-semibold text-slate-300">Email</span>
-          <input value={user?.email ?? ""} disabled className={lockedClass} />
-        </label>
+          <label className="block space-y-1.5">
+            <span className="text-xs font-semibold text-slate-300">Email</span>
+            <input value={user?.email ?? ""} disabled className={lockedClass} />
+          </label>
 
-        <label className="block space-y-1.5">
-          <span className="text-xs font-semibold text-slate-300">Role</span>
-          <input value={roleLabel(user?.role)} disabled className={lockedClass} />
-        </label>
+          <label className="block space-y-1.5">
+            <span className="text-xs font-semibold text-slate-300">Role</span>
+            <input value={roleLabel(user?.role)} disabled className={lockedClass} />
+          </label>
 
-        {profileError && <p className="text-xs text-rose-300">{profileError}</p>}
+          {profileError && <p className="text-xs text-rose-300">{profileError}</p>}
 
-        <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={saveProfile}
-            disabled={!profileDirty}
-            className="px-5 py-2.5 rounded-full text-sm font-bold text-[#130538] bg-[#6DF8FB] hover:bg-[#6DF8FB]/90 disabled:opacity-40 cursor-pointer"
-          >
-            Save profile
-          </button>
-        </div>
-      </section>
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={saveProfile}
+              disabled={!profileDirty}
+              className="px-5 py-2.5 rounded-full text-sm font-bold text-[#130538] bg-[#6DF8FB] hover:bg-[#6DF8FB]/90 disabled:opacity-40 cursor-pointer"
+            >
+              Save profile
+            </button>
+          </div>
+        </section>
 
-      <form
-        autoComplete="off"
-        onSubmit={(event) => event.preventDefault()}
-        className="rounded-2xl bg-[#1F1142] border border-[#362168] p-6 shadow-lg space-y-4"
-      >
-        <div className="space-y-1">
-          <h2 className="text-base font-bold text-white">Password</h2>
-          <p className="text-xs text-slate-400">Leave this alone if the current password is fine.</p>
-        </div>
+        <form
+          autoComplete="off"
+          onSubmit={(event) => event.preventDefault()}
+          className="rounded-2xl bg-[#1F1142] border border-[#362168] p-6 shadow-lg space-y-4"
+        >
+          <div className="space-y-1">
+            <h2 className="text-base font-bold text-white">Password</h2>
+            <p className="text-xs text-slate-400">
+              Leave this alone if the current password is fine.
+            </p>
+          </div>
 
-        <label className="block space-y-1.5">
-          <span className="text-xs font-semibold text-slate-300">Current password</span>
-          <input
-            type="password"
-            name="hugcall-current-secret"
-            value={currentPassword}
-            autoComplete="off"
-            readOnly
-            onFocus={unlockOnFocus}
-            onChange={(event) => {
-              setCurrentPassword(event.target.value);
-              setPasswordError("");
-            }}
-            className={inputClass}
-          />
-        </label>
-        <label className="block space-y-1.5">
-          <span className="text-xs font-semibold text-slate-300">New password</span>
-          <input
-            type="password"
-            name="hugcall-next-secret"
-            value={nextPassword}
-            autoComplete="off"
-            readOnly
-            onFocus={unlockOnFocus}
-            onChange={(event) => {
-              setNextPassword(event.target.value);
-              setPasswordError("");
-            }}
-            className={inputClass}
-          />
-        </label>
-        <label className="block space-y-1.5">
-          <span className="text-xs font-semibold text-slate-300">Confirm new password</span>
-          <input
-            type="password"
-            name="hugcall-confirm-secret"
-            value={confirmPassword}
-            autoComplete="off"
-            readOnly
-            onFocus={unlockOnFocus}
-            onChange={(event) => {
-              setConfirmPassword(event.target.value);
-              setPasswordError("");
-            }}
-            className={inputClass}
-          />
-        </label>
+          <label className="block space-y-1.5">
+            <span className="text-xs font-semibold text-slate-300">Current password</span>
+            <input
+              type="password"
+              name="hugcall-current-secret"
+              value={currentPassword}
+              autoComplete="off"
+              readOnly
+              onFocus={unlockOnFocus}
+              onChange={(event) => {
+                setCurrentPassword(event.target.value);
+                setPasswordError("");
+              }}
+              className={inputClass}
+            />
+          </label>
+          <label className="block space-y-1.5">
+            <span className="text-xs font-semibold text-slate-300">New password</span>
+            <input
+              type="password"
+              name="hugcall-next-secret"
+              value={nextPassword}
+              autoComplete="off"
+              readOnly
+              onFocus={unlockOnFocus}
+              onChange={(event) => {
+                setNextPassword(event.target.value);
+                setPasswordError("");
+              }}
+              className={inputClass}
+            />
+          </label>
+          <label className="block space-y-1.5">
+            <span className="text-xs font-semibold text-slate-300">Confirm new password</span>
+            <input
+              type="password"
+              name="hugcall-confirm-secret"
+              value={confirmPassword}
+              autoComplete="off"
+              readOnly
+              onFocus={unlockOnFocus}
+              onChange={(event) => {
+                setConfirmPassword(event.target.value);
+                setPasswordError("");
+              }}
+              className={inputClass}
+            />
+          </label>
 
-        {passwordError && <p className="text-xs text-rose-300">{passwordError}</p>}
+          {passwordError && <p className="text-xs text-rose-300">{passwordError}</p>}
 
-        <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={savePassword}
-            disabled={!currentPassword && !nextPassword && !confirmPassword}
-            className="px-5 py-2.5 rounded-full text-sm font-bold text-[#130538] bg-[#6DF8FB] hover:bg-[#6DF8FB]/90 disabled:opacity-40 cursor-pointer"
-          >
-            Update password
-          </button>
-        </div>
-      </form>
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={savePassword}
+              disabled={!currentPassword && !nextPassword && !confirmPassword}
+              className="px-5 py-2.5 rounded-full text-sm font-bold text-[#130538] bg-[#6DF8FB] hover:bg-[#6DF8FB]/90 disabled:opacity-40 cursor-pointer"
+            >
+              Update password
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   );

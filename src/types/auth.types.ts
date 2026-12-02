@@ -1,5 +1,6 @@
 import { APP_CONFIG } from "@/config/app.config";
 import { Role, Permission } from "./permission.types";
+import { getImageUrl } from "@/lib/getImageUrl";
 
 /**
  * Exact roles supported by the backend API.
@@ -59,7 +60,7 @@ export interface User {
   id: string;
   fullName: string;
   email: string;
-  avatarUrl?: string;
+  profile?: string;
   profilePath?: string;
   role: Role;
   apiRole?: ApiRole | Role;
@@ -146,7 +147,7 @@ export function isDashboardAllowedRole(role: string | undefined | null): role is
   return Boolean(role && DASHBOARD_ALLOWED_ROLES.has(role));
 }
 
-export function resolveProfileAvatarUrl(profilePath?: string): string | undefined {
+export function resolveProfileprofile(profilePath?: string): string | undefined {
   if (!profilePath) return undefined;
   if (/^https?:\/\//i.test(profilePath) || profilePath.startsWith("data:")) {
     return profilePath;
@@ -160,15 +161,13 @@ export function resolveProfileAvatarUrl(profilePath?: string): string | undefine
 }
 
 export function mapProfileDtoToUser(profile: UserProfileDto): User {
-  const normalizedRole: Role = isDashboardAllowedRole(profile.role)
-    ? profile.role
-    : "SUB_ADMIN";
+  const normalizedRole: Role = isDashboardAllowedRole(profile.role) ? profile.role : "SUB_ADMIN";
 
   return {
     id: profile._id ?? profile.id ?? profile.email,
     fullName: profile.name || profile.email,
     email: profile.email,
-    avatarUrl: resolveProfileAvatarUrl(profile.profile),
+    profile: getImageUrl(profile.profile),
     profilePath: profile.profile,
     role: normalizedRole,
     apiRole: profile.role,

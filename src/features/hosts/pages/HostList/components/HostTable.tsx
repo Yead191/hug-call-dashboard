@@ -153,7 +153,7 @@ export const HostTable: React.FC<HostTableProps> = ({
                       <div className="flex items-center gap-2.5">
                         <div className="relative shrink-0">
                           <img
-                            src={host.avatarUrl}
+                            src={host.profile}
                             alt={host.fullName}
                             className="w-9 h-9 rounded-xl object-cover border border-[#362168]"
                           />

@@ -72,7 +72,8 @@ export const INITIAL_ADMINS: AdminEntity[] = [
     role: "SUPER_ADMIN",
     status: "ACTIVE",
     department: "Executive & Core Infra",
-    avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
     phone: "+880 1711 000111",
     permissions: [
       "user_management",
@@ -98,7 +99,8 @@ export const INITIAL_ADMINS: AdminEntity[] = [
     role: "ADMIN",
     status: "ACTIVE",
     department: "Platform Operations",
-    avatarUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
     phone: "+880 1812 222333",
     permissions: PERMISSION_OPTIONS.map((option) => option.key),
     createdAt: "2025-02-15T10:30:00Z",
@@ -114,13 +116,10 @@ export const INITIAL_ADMINS: AdminEntity[] = [
     role: "ADMIN",
     status: "ACTIVE",
     department: "Finance & Settlement",
-    avatarUrl: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80",
     phone: "+880 1913 333444",
-    permissions: [
-      "finance",
-      "buy_requests",
-      "user_management",
-    ],
+    permissions: ["finance", "buy_requests", "user_management"],
     createdAt: "2025-03-01T12:00:00Z",
     lastLoginAt: "2026-11-14T17:20:00Z",
     lastLoginIp: "103.114.98.88 (Dhaka, BD)",
@@ -134,13 +133,10 @@ export const INITIAL_ADMINS: AdminEntity[] = [
     role: "ADMIN",
     status: "ACTIVE",
     department: "Trust & Safety Moderation",
-    avatarUrl: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80",
     phone: "+880 1614 444555",
-    permissions: [
-      "reports_moderation",
-      "user_management",
-      "streams_rooms",
-    ],
+    permissions: ["reports_moderation", "user_management", "streams_rooms"],
     createdAt: "2025-04-12T09:00:00Z",
     lastLoginAt: "2026-11-15T08:05:00Z",
     lastLoginIp: "103.114.99.15 (Dhaka, BD)",
@@ -154,12 +150,10 @@ export const INITIAL_ADMINS: AdminEntity[] = [
     role: "ADMIN",
     status: "INACTIVE",
     department: "Agency Relations",
-    avatarUrl: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop&q=80",
     phone: "+880 1715 555666",
-    permissions: [
-      "agency_management",
-      "host_management",
-    ],
+    permissions: ["agency_management", "host_management"],
     createdAt: "2025-06-20T14:15:00Z",
     lastLoginAt: "2026-11-02T11:20:00Z",
     lastLoginIp: "182.160.100.2 (Sylhet, BD)",
@@ -173,12 +167,10 @@ export const INITIAL_ADMINS: AdminEntity[] = [
     role: "ADMIN",
     status: "SUSPENDED",
     department: "Night Shift Operations",
-    avatarUrl: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80",
     phone: "+880 1516 666777",
-    permissions: [
-      "streams_rooms",
-      "reports_moderation",
-    ],
+    permissions: ["streams_rooms", "reports_moderation"],
     createdAt: "2025-08-01T16:00:00Z",
     lastLoginAt: "2026-10-25T03:10:00Z",
     lastLoginIp: "103.114.98.40 (Dhaka, BD)",
@@ -309,8 +301,8 @@ export const createAdmin = (input: CreateAdminInput): AdminEntity => {
     role: input.role,
     status: input.status,
     department: input.department.trim() || "General Administration",
-    avatarUrl:
-      input.avatarUrl ||
+    profile:
+      input.profile ||
       `https://images.unsplash.com/photo-${1534528741775 + adminStore.length * 500}?w=150&auto=format&fit=crop&q=80`,
     phone: input.phone?.trim() || undefined,
     permissions: input.permissions,
@@ -339,7 +331,7 @@ export const updateAdmin = (id: string, input: UpdateAdminInput): AdminEntity =>
     department: input.department.trim() || existing.department,
     phone: input.phone?.trim() || undefined,
     permissions: input.permissions,
-    avatarUrl: input.avatarUrl !== undefined ? input.avatarUrl : existing.avatarUrl,
+    profile: input.profile !== undefined ? input.profile : existing.profile,
   };
 
   adminStore = [

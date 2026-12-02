@@ -19,7 +19,8 @@ export const INITIAL_AGENCIES: AgencyEntity[] = [
     phone: "+880 1711 000222",
     country: "Bangladesh",
     address: "Banani, Dhaka",
-    logoUrl: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80",
+    logoUrl:
+      "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80",
     commissionRate: 8,
     totalEarningDiamonds: 186400,
     totalCommissionDiamonds: 14912,
@@ -30,7 +31,8 @@ export const INITIAL_AGENCIES: AgencyEntity[] = [
     accountStatus: "active",
     verificationStatus: "approved",
     documentType: "NID",
-    documentImageUrl: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80",
+    documentImageUrl:
+      "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80",
     dateOfBirth: "1992-04-18",
     registeredVia: "admin",
     createdAt: "2025-03-01T12:00:00Z",
@@ -45,7 +47,8 @@ export const INITIAL_AGENCIES: AgencyEntity[] = [
     phone: "+880 1711 112233",
     country: "Bangladesh",
     address: "Gulshan-2, Dhaka 1212",
-    logoUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+    logoUrl:
+      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
     commissionRate: 10,
     totalEarningDiamonds: 1450000,
     totalCommissionDiamonds: 145000,
@@ -56,7 +59,8 @@ export const INITIAL_AGENCIES: AgencyEntity[] = [
     accountStatus: "active",
     verificationStatus: "approved",
     documentType: "NID",
-    documentImageUrl: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80",
+    documentImageUrl:
+      "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80",
     dateOfBirth: "1994-06-15",
     registeredVia: "admin",
     createdAt: "2025-01-15T10:00:00Z",
@@ -71,7 +75,8 @@ export const INITIAL_AGENCIES: AgencyEntity[] = [
     phone: "+880 1819 223344",
     country: "Bangladesh",
     address: "Agrabad C/A, Chittagong",
-    logoUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
+    logoUrl:
+      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
     commissionRate: 10,
     totalEarningDiamonds: 980000,
     totalCommissionDiamonds: 98000,
@@ -82,7 +87,8 @@ export const INITIAL_AGENCIES: AgencyEntity[] = [
     accountStatus: "active",
     verificationStatus: "approved",
     documentType: "PASSPORT",
-    documentImageUrl: "https://images.unsplash.com/photo-1544717305-2782549b5136?w=800&auto=format&fit=crop&q=80",
+    documentImageUrl:
+      "https://images.unsplash.com/photo-1544717305-2782549b5136?w=800&auto=format&fit=crop&q=80",
     dateOfBirth: "1991-09-20",
     registeredVia: "self",
     createdAt: "2025-02-10T12:00:00Z",
@@ -97,7 +103,8 @@ export const INITIAL_AGENCIES: AgencyEntity[] = [
     phone: "+880 1912 334455",
     country: "Bangladesh",
     address: "Banani, Dhaka",
-    logoUrl: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80",
+    logoUrl:
+      "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80",
     commissionRate: 9,
     totalEarningDiamonds: 640000,
     totalCommissionDiamonds: 57600,
@@ -108,8 +115,10 @@ export const INITIAL_AGENCIES: AgencyEntity[] = [
     accountStatus: "pending",
     verificationStatus: "pending",
     documentType: "NID",
-    documentImageUrl: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&auto=format&fit=crop&q=80",
-    documentBackImageUrl: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80",
+    documentImageUrl:
+      "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&auto=format&fit=crop&q=80",
+    documentBackImageUrl:
+      "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80",
     dateOfBirth: "1997-12-04",
     registeredVia: "self",
     createdAt: "2025-04-18T08:30:00Z",
@@ -124,7 +133,8 @@ export const INITIAL_AGENCIES: AgencyEntity[] = [
     phone: "+880 1613 445566",
     country: "Bangladesh",
     address: "Dhanmondi, Dhaka",
-    logoUrl: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80",
+    logoUrl:
+      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80",
     commissionRate: 8,
     totalEarningDiamonds: 510000,
     totalCommissionDiamonds: 40800,
@@ -135,7 +145,8 @@ export const INITIAL_AGENCIES: AgencyEntity[] = [
     accountStatus: "active",
     verificationStatus: "approved",
     documentType: "PASSPORT",
-    documentImageUrl: "https://images.unsplash.com/photo-1557804506-669a67965ba0?w=800&auto=format&fit=crop&q=80",
+    documentImageUrl:
+      "https://images.unsplash.com/photo-1557804506-669a67965ba0?w=800&auto=format&fit=crop&q=80",
     dateOfBirth: "1993-03-28",
     registeredVia: "admin",
     createdAt: "2025-06-01T15:00:00Z",
@@ -150,7 +161,8 @@ export const INITIAL_AGENCIES: AgencyEntity[] = [
     phone: "+880 1714 556677",
     country: "Bangladesh",
     address: "Uttara Sector 7, Dhaka",
-    logoUrl: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop&q=80",
+    logoUrl:
+      "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop&q=80",
     commissionRate: 5,
     totalEarningDiamonds: 320000,
     totalCommissionDiamonds: 16000,
@@ -161,7 +173,8 @@ export const INITIAL_AGENCIES: AgencyEntity[] = [
     accountStatus: "suspended",
     verificationStatus: "approved",
     documentType: "NID",
-    documentImageUrl: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80",
+    documentImageUrl:
+      "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80",
     dateOfBirth: "1995-11-12",
     registeredVia: "self",
     createdAt: "2025-07-22T09:20:00Z",
@@ -178,7 +191,8 @@ export const INITIAL_AGENCIES: AgencyEntity[] = [
     phone: "+880 1515 667788",
     country: "Bangladesh",
     address: "Zindabazar, Sylhet",
-    logoUrl: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80",
+    logoUrl:
+      "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80",
     commissionRate: 10,
     totalEarningDiamonds: 180000,
     totalCommissionDiamonds: 18000,
@@ -203,7 +217,8 @@ export const INITIAL_HOSTS: HostEntity[] = [
     hostCode: "HST-8801",
     fullName: "Aria Thorne",
     username: "ariathorne",
-    avatarUrl: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80",
     phone: "+880 1722 001122",
     email: "aria.thorne@hugcall.live",
     country: "Bangladesh",
@@ -225,7 +240,8 @@ export const INITIAL_HOSTS: HostEntity[] = [
     accountStatus: "active",
     verificationStatus: "approved",
     documentType: "NID",
-    documentImageUrl: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80",
+    documentImageUrl:
+      "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80",
     registeredVia: "agency",
     joinedAt: "2025-02-15T10:30:00Z",
     lastActiveAt: "2026-11-16T15:20:00Z",
@@ -235,7 +251,8 @@ export const INITIAL_HOSTS: HostEntity[] = [
     hostCode: "HST-8802",
     fullName: "Liam Vance",
     username: "liamvance",
-    avatarUrl: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80",
     phone: "+880 1823 112233",
     email: "liam.vance@hugcall.live",
     country: "Bangladesh",
@@ -254,7 +271,8 @@ export const INITIAL_HOSTS: HostEntity[] = [
     accountStatus: "active",
     verificationStatus: "approved",
     documentType: "PASSPORT",
-    documentImageUrl: "https://images.unsplash.com/photo-1544717305-2782549b5136?w=800&auto=format&fit=crop&q=80",
+    documentImageUrl:
+      "https://images.unsplash.com/photo-1544717305-2782549b5136?w=800&auto=format&fit=crop&q=80",
     registeredVia: "mobile_app",
     joinedAt: "2025-03-01T12:00:00Z",
     lastActiveAt: "2026-11-16T09:10:00Z",
@@ -264,7 +282,8 @@ export const INITIAL_HOSTS: HostEntity[] = [
     hostCode: "HST-8803",
     fullName: "Chloe Zhang",
     username: "chloez",
-    avatarUrl: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&auto=format&fit=crop&q=80",
     phone: "+880 1924 223344",
     email: "chloe.zhang@hugcall.live",
     country: "Bangladesh",
@@ -286,7 +305,8 @@ export const INITIAL_HOSTS: HostEntity[] = [
     accountStatus: "active",
     verificationStatus: "approved",
     documentType: "NID",
-    documentImageUrl: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&auto=format&fit=crop&q=80",
+    documentImageUrl:
+      "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&auto=format&fit=crop&q=80",
     registeredVia: "agency",
     joinedAt: "2025-02-20T14:15:00Z",
     lastActiveAt: "2026-11-16T16:00:00Z",
@@ -296,7 +316,8 @@ export const INITIAL_HOSTS: HostEntity[] = [
     hostCode: "HST-8804",
     fullName: "Sophia Martinez",
     username: "sophiam",
-    avatarUrl: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80",
     phone: "+880 1625 334455",
     email: "sophia.m@hugcall.live",
     country: "Bangladesh",
@@ -318,7 +339,8 @@ export const INITIAL_HOSTS: HostEntity[] = [
     accountStatus: "active",
     verificationStatus: "pending",
     documentType: "NID",
-    documentImageUrl: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80",
+    documentImageUrl:
+      "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80",
     registeredVia: "agency",
     joinedAt: "2025-05-10T11:20:00Z",
     lastActiveAt: "2026-11-16T14:50:00Z",
@@ -328,7 +350,8 @@ export const INITIAL_HOSTS: HostEntity[] = [
     hostCode: "HST-8805",
     fullName: "Maya Lin",
     username: "mayalin_live",
-    avatarUrl: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=150&auto=format&fit=crop&q=80",
     phone: "+880 1726 445566",
     email: "maya.lin@hugcall.live",
     country: "Bangladesh",
@@ -347,7 +370,8 @@ export const INITIAL_HOSTS: HostEntity[] = [
     accountStatus: "active",
     verificationStatus: "rejected",
     documentType: "NID",
-    documentImageUrl: "https://images.unsplash.com/photo-1557804506-669a67965ba0?w=800&auto=format&fit=crop&q=80",
+    documentImageUrl:
+      "https://images.unsplash.com/photo-1557804506-669a67965ba0?w=800&auto=format&fit=crop&q=80",
     rejectionReason: "Blurry or illegible document image. Please upload a high resolution photo.",
     registeredVia: "mobile_app",
     joinedAt: "2025-06-12T09:40:00Z",
@@ -358,7 +382,8 @@ export const INITIAL_HOSTS: HostEntity[] = [
     hostCode: "HST-8806",
     fullName: "Kevin Rashid",
     username: "kevin_live",
-    avatarUrl: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop&q=80",
     phone: "+880 1827 556677",
     email: "kevin.rashid@hugcall.live",
     country: "Bangladesh",
@@ -380,8 +405,10 @@ export const INITIAL_HOSTS: HostEntity[] = [
     accountStatus: "pending",
     verificationStatus: "resubmission_required",
     documentType: "PASSPORT",
-    documentImageUrl: "https://images.unsplash.com/photo-1544717305-2782549b5136?w=800&auto=format&fit=crop&q=80",
-    rejectionReason: "Passport photo page was cut off. Please re-upload with all 4 corners visible.",
+    documentImageUrl:
+      "https://images.unsplash.com/photo-1544717305-2782549b5136?w=800&auto=format&fit=crop&q=80",
+    rejectionReason:
+      "Passport photo page was cut off. Please re-upload with all 4 corners visible.",
     registeredVia: "agency",
     joinedAt: "2025-07-05T13:10:00Z",
     lastActiveAt: "2026-11-12T16:40:00Z",
@@ -391,7 +418,8 @@ export const INITIAL_HOSTS: HostEntity[] = [
     hostCode: "HST-8807",
     fullName: "Samira Begum",
     username: "samira_b",
-    avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
     phone: "+880 1528 667788",
     email: "samira.b@hugcall.live",
     country: "Bangladesh",
@@ -413,7 +441,8 @@ export const INITIAL_HOSTS: HostEntity[] = [
     accountStatus: "suspended",
     verificationStatus: "approved",
     documentType: "NID",
-    documentImageUrl: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80",
+    documentImageUrl:
+      "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80",
     suspensionReason: "Suspended for 7 days due to community guidelines report violation",
     suspensionDurationDays: 7,
     registeredVia: "admin",
@@ -425,7 +454,8 @@ export const INITIAL_HOSTS: HostEntity[] = [
     hostCode: "HST-8808",
     fullName: "Daniel Cruz",
     username: "dcruz_music",
-    avatarUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
     phone: "+880 1729 778899",
     email: "daniel.cruz@hugcall.live",
     country: "Bangladesh",
@@ -444,8 +474,10 @@ export const INITIAL_HOSTS: HostEntity[] = [
     accountStatus: "pending",
     verificationStatus: "pending",
     documentType: "NID",
-    documentImageUrl: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&auto=format&fit=crop&q=80",
-    documentBackImageUrl: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80",
+    documentImageUrl:
+      "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&auto=format&fit=crop&q=80",
+    documentBackImageUrl:
+      "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80",
     registeredVia: "mobile_app",
     joinedAt: "2025-09-14T08:00:00Z",
     lastActiveAt: "2026-11-16T11:00:00Z",
@@ -455,7 +487,8 @@ export const INITIAL_HOSTS: HostEntity[] = [
     hostCode: "HST-2041",
     fullName: "Farhana Akter",
     username: "farhana",
-    avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
     phone: "+880 1711 204101",
     email: "farhana@hugcall.live",
     country: "Bangladesh",
@@ -477,8 +510,10 @@ export const INITIAL_HOSTS: HostEntity[] = [
     accountStatus: "active",
     verificationStatus: "approved",
     documentType: "NID",
-    documentImageUrl: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80",
-    documentBackImageUrl: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&auto=format&fit=crop&q=80",
+    documentImageUrl:
+      "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80",
+    documentBackImageUrl:
+      "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&auto=format&fit=crop&q=80",
     registeredVia: "agency",
     joinedAt: "2025-06-02T10:00:00Z",
     lastActiveAt: "2026-11-18T08:10:00Z",
@@ -488,7 +523,8 @@ export const INITIAL_HOSTS: HostEntity[] = [
     hostCode: "HST-2042",
     fullName: "Nabila Rahman",
     username: "nabila",
-    avatarUrl: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=150&auto=format&fit=crop&q=80",
     phone: "+880 1812 204202",
     email: "nabila@hugcall.live",
     country: "Bangladesh",
@@ -510,7 +546,8 @@ export const INITIAL_HOSTS: HostEntity[] = [
     accountStatus: "active",
     verificationStatus: "approved",
     documentType: "PASSPORT",
-    documentImageUrl: "https://images.unsplash.com/photo-1544717305-2782549b5136?w=800&auto=format&fit=crop&q=80",
+    documentImageUrl:
+      "https://images.unsplash.com/photo-1544717305-2782549b5136?w=800&auto=format&fit=crop&q=80",
     registeredVia: "agency",
     joinedAt: "2025-08-14T10:00:00Z",
     lastActiveAt: "2026-11-17T19:00:00Z",
@@ -520,7 +557,8 @@ export const INITIAL_HOSTS: HostEntity[] = [
     hostCode: "HST-2043",
     fullName: "Rafi Chowdhury",
     username: "rafi",
-    avatarUrl: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80",
     phone: "+880 1913 204303",
     email: "rafi@hugcall.live",
     country: "Bangladesh",
@@ -542,8 +580,10 @@ export const INITIAL_HOSTS: HostEntity[] = [
     accountStatus: "inactive",
     verificationStatus: "approved",
     documentType: "NID",
-    documentImageUrl: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&auto=format&fit=crop&q=80",
-    documentBackImageUrl: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80",
+    documentImageUrl:
+      "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&auto=format&fit=crop&q=80",
+    documentBackImageUrl:
+      "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80",
     registeredVia: "agency",
     joinedAt: "2025-09-01T10:00:00Z",
     lastActiveAt: "2026-11-10T12:00:00Z",
@@ -553,7 +593,8 @@ export const INITIAL_HOSTS: HostEntity[] = [
     hostCode: "HST-2044",
     fullName: "Mitu Sultana",
     username: "mitu",
-    avatarUrl: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80",
     phone: "+880 1614 204404",
     email: "mitu@hugcall.live",
     country: "Bangladesh",
@@ -575,8 +616,10 @@ export const INITIAL_HOSTS: HostEntity[] = [
     accountStatus: "pending",
     verificationStatus: "pending",
     documentType: "NID",
-    documentImageUrl: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80",
-    documentBackImageUrl: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&auto=format&fit=crop&q=80",
+    documentImageUrl:
+      "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80",
+    documentBackImageUrl:
+      "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&auto=format&fit=crop&q=80",
     registeredVia: "agency",
     joinedAt: "2026-11-16T09:00:00Z",
   },
@@ -585,7 +628,8 @@ export const INITIAL_HOSTS: HostEntity[] = [
     hostCode: "HST-2045",
     fullName: "Sadia Islam",
     username: "sadia",
-    avatarUrl: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80",
     phone: "+880 1515 204505",
     email: "sadia@hugcall.live",
     country: "Bangladesh",
@@ -607,7 +651,8 @@ export const INITIAL_HOSTS: HostEntity[] = [
     accountStatus: "pending",
     verificationStatus: "resubmission_required",
     documentType: "NID",
-    documentImageUrl: "https://images.unsplash.com/photo-1557804506-669a67965ba0?w=800&auto=format&fit=crop&q=80",
+    documentImageUrl:
+      "https://images.unsplash.com/photo-1557804506-669a67965ba0?w=800&auto=format&fit=crop&q=80",
     rejectionReason: "The NID photo is blurry. Send a clear front and back.",
     registeredVia: "agency",
     joinedAt: "2026-11-12T09:00:00Z",
@@ -617,7 +662,8 @@ export const INITIAL_HOSTS: HostEntity[] = [
     hostCode: "HST-2046",
     fullName: "Imran Hossain",
     username: "imran",
-    avatarUrl: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop&q=80",
     phone: "+880 1716 204606",
     email: "imran@hugcall.live",
     country: "Bangladesh",
@@ -639,7 +685,8 @@ export const INITIAL_HOSTS: HostEntity[] = [
     accountStatus: "suspended",
     verificationStatus: "approved",
     documentType: "PASSPORT",
-    documentImageUrl: "https://images.unsplash.com/photo-1544717305-2782549b5136?w=800&auto=format&fit=crop&q=80",
+    documentImageUrl:
+      "https://images.unsplash.com/photo-1544717305-2782549b5136?w=800&auto=format&fit=crop&q=80",
     suspensionReason: "Platform safety review. Only an admin can lift this.",
     suspensionDurationDays: 7,
     registeredVia: "agency",
@@ -666,7 +713,9 @@ export const createAgencyRecord = (data: Partial<AgencyEntity>): AgencyEntity =>
     phone: data.phone?.trim() || "+880 1700 000000",
     country: data.country || "Bangladesh",
     address: data.address || "",
-    logoUrl: data.logoUrl || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+    logoUrl:
+      data.logoUrl ||
+      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
     commissionRate: data.commissionRate ?? 10,
     totalEarningDiamonds: 0,
     totalCommissionDiamonds: 0,
@@ -697,11 +746,7 @@ export const updateAgencyRecord = (id: string, data: Partial<AgencyEntity>): Age
     ...data,
   };
 
-  agenciesStore = [
-    ...agenciesStore.slice(0, index),
-    updated,
-    ...agenciesStore.slice(index + 1),
-  ];
+  agenciesStore = [...agenciesStore.slice(0, index), updated, ...agenciesStore.slice(index + 1)];
   return updated;
 };
 
@@ -758,7 +803,9 @@ export const createHostRecord = (data: Partial<HostEntity>): HostEntity => {
     hostCode: `HST-${String(8800 + hostsStore.length + 1)}`,
     fullName: data.fullName?.trim() || "New Host",
     username: data.username?.trim().toLowerCase() || `host_${Date.now()}`,
-    avatarUrl: data.avatarUrl || "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80",
+    profile:
+      data.profile ||
+      "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80",
     phone: data.phone?.trim() || "+880 1700 000000",
     email: data.email?.trim().toLowerCase() || "host@hugcall.live",
     country: data.country || "Bangladesh",
@@ -797,11 +844,7 @@ export const updateHostRecord = (id: string, data: Partial<HostEntity>): HostEnt
     ...data,
   };
 
-  hostsStore = [
-    ...hostsStore.slice(0, index),
-    updated,
-    ...hostsStore.slice(index + 1),
-  ];
+  hostsStore = [...hostsStore.slice(0, index), updated, ...hostsStore.slice(index + 1)];
   return updated;
 };
 
@@ -848,10 +891,7 @@ export const reassignHostAgencyRecord = (
 };
 
 // Verification Review Helpers
-export const approveEntityVerification = (
-  entityType: "AGENCY" | "HOST",
-  id: string
-) => {
+export const approveEntityVerification = (entityType: "AGENCY" | "HOST", id: string) => {
   if (entityType === "AGENCY") {
     return updateAgencyRecord(id, { verificationStatus: "approved", rejectionReason: undefined });
   } else {
@@ -1009,7 +1049,8 @@ export const MOCK_ACTIVITY_LOGS: Record<string, SharedActivityLog[]> = {
       action: "Agency Suspended",
       actorName: "Super Admin (Alex Rivera)",
       actorRole: "SUPER_ADMIN",
-      description: "Suspended agency for 14 days due to investigation into host recruiting complaints.",
+      description:
+        "Suspended agency for 14 days due to investigation into host recruiting complaints.",
       ipAddress: "103.114.98.12",
       timestamp: "2026-11-05T14:10:00Z",
       reason: "Suspicious host recruiting activities under internal investigation",
@@ -1060,7 +1101,8 @@ export const getHostCalls = (hostId: string): HostCallRecord[] => {
     {
       id: `call-1-${hostId}`,
       callerUsername: "john_doe99",
-      callerAvatarUrl: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80",
+      callerprofile:
+        "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80",
       durationSeconds: 420,
       earnedDiamonds: 1250,
       status: "COMPLETED",
@@ -1069,7 +1111,8 @@ export const getHostCalls = (hostId: string): HostCallRecord[] => {
     {
       id: `call-2-${hostId}`,
       callerUsername: "vip_gamer_bd",
-      callerAvatarUrl: "https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=100&auto=format&fit=crop&q=80",
+      callerprofile:
+        "https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=100&auto=format&fit=crop&q=80",
       durationSeconds: 980,
       earnedDiamonds: 3200,
       status: "COMPLETED",
@@ -1078,7 +1121,8 @@ export const getHostCalls = (hostId: string): HostCallRecord[] => {
     {
       id: `call-3-${hostId}`,
       callerUsername: "stream_fanatic",
-      callerAvatarUrl: "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=100&auto=format&fit=crop&q=80",
+      callerprofile:
+        "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=100&auto=format&fit=crop&q=80",
       durationSeconds: 180,
       earnedDiamonds: 500,
       status: "COMPLETED",
@@ -1087,7 +1131,8 @@ export const getHostCalls = (hostId: string): HostCallRecord[] => {
     {
       id: `call-4-${hostId}`,
       callerUsername: "user_78119",
-      callerAvatarUrl: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=100&auto=format&fit=crop&q=80",
+      callerprofile:
+        "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=100&auto=format&fit=crop&q=80",
       durationSeconds: 45,
       earnedDiamonds: 0,
       status: "DROPPED",
@@ -1110,4 +1155,3 @@ export const getHostReports = (hostId: string): HostReportRecord[] => {
     },
   ];
 };
-

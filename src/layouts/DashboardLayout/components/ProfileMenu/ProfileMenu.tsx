@@ -28,7 +28,7 @@ export const ProfileMenu: React.FC = () => {
     : "HC";
 
   const formattedRole = role?.replace(/_/g, " ") || "USER";
-
+  console.log(user);
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
@@ -41,7 +41,7 @@ export const ProfileMenu: React.FC = () => {
           <div className="relative shrink-0">
             {user?.profile ? (
               <img
-                src={getImageUrl(user?.profile)}
+                src={user?.profile}
                 alt={user.fullName}
                 className="w-8 h-8 rounded-full object-cover border border-[#362168] group-hover:border-[#6DF8FB]/50 transition-colors"
               />

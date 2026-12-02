@@ -14,12 +14,7 @@ import {
   Sparkles,
   Send,
 } from "lucide-react";
-import {
-  HostEntity,
-  HostType,
-  DocumentType,
-  HostAccountStatus,
-} from "@/features/shared/types";
+import { HostEntity, HostType, DocumentType, HostAccountStatus } from "@/features/shared/types";
 import { DocumentUpload } from "@/components/common/DocumentUpload";
 import {
   Select,
@@ -74,10 +69,8 @@ const HostCreateEditModalContent: React.FC<Omit<HostCreateEditModalProps, "isOpe
   const [phone, setPhone] = useState(hostToEdit?.phone || "");
   const [email, setEmail] = useState(hostToEdit?.email || "");
   const [country, setCountry] = useState(hostToEdit?.country || "Bangladesh");
-  const [avatarUrl, setAvatarUrl] = useState(hostToEdit?.avatarUrl || "");
-  const [dateOfBirth, setDateOfBirth] = useState<string>(
-    hostToEdit?.dateOfBirth || "2000-01-01"
-  );
+  const [profile, setprofile] = useState(hostToEdit?.profile || "");
+  const [dateOfBirth, setDateOfBirth] = useState<string>(hostToEdit?.dateOfBirth || "2000-01-01");
 
   // Affiliation
   const [hostType, setHostType] = useState<HostType>(
@@ -96,9 +89,7 @@ const HostCreateEditModalContent: React.FC<Omit<HostCreateEditModalProps, "isOpe
   const [sendInvite, setSendInvite] = useState(true);
 
   // Identity Verification
-  const [documentType, setDocumentType] = useState<DocumentType>(
-    hostToEdit?.documentType || "NID"
-  );
+  const [documentType, setDocumentType] = useState<DocumentType>(hostToEdit?.documentType || "NID");
   const [documentImageUrl, setDocumentImageUrl] = useState<string>(
     hostToEdit?.documentImageUrl || ""
   );
@@ -160,7 +151,7 @@ const HostCreateEditModalContent: React.FC<Omit<HostCreateEditModalProps, "isOpe
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === "string") {
-        setAvatarUrl(reader.result);
+        setprofile(reader.result);
         setErrors((prev) => {
           const copy = { ...prev };
           delete copy.avatar;
@@ -206,8 +197,8 @@ const HostCreateEditModalContent: React.FC<Omit<HostCreateEditModalProps, "isOpe
       phone: phone.trim(),
       email: email.trim().toLowerCase() || `${username.trim().toLowerCase()}@hugcall.live`,
       country: country.trim(),
-      avatarUrl:
-        avatarUrl.trim() ||
+      profile:
+        profile.trim() ||
         "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80",
       hostType,
       agencyId: hostType === "UNDER_AGENCY" ? agencyId : undefined,
@@ -216,9 +207,7 @@ const HostCreateEditModalContent: React.FC<Omit<HostCreateEditModalProps, "isOpe
       documentImageUrl: documentImageUrl || undefined,
       documentBackImageUrl: documentBackImageUrl || undefined,
       dateOfBirth,
-      ...(verifyNowDirectly
-        ? { verificationStatus: "approved" as const }
-        : {}),
+      ...(verifyNowDirectly ? { verificationStatus: "approved" as const } : {}),
     };
 
     onSubmit(payload);
@@ -282,7 +271,9 @@ const HostCreateEditModalContent: React.FC<Omit<HostCreateEditModalProps, "isOpe
                   <User className="w-5 h-5 text-purple-400 shrink-0" />
                   <div>
                     <div className="font-bold text-xs text-white">Individual Host</div>
-                    <div className="text-[10px] text-slate-400">Self-operating independent creator</div>
+                    <div className="text-[10px] text-slate-400">
+                      Self-operating independent creator
+                    </div>
                   </div>
                 </button>
 
@@ -298,7 +289,9 @@ const HostCreateEditModalContent: React.FC<Omit<HostCreateEditModalProps, "isOpe
                   <Building2 className="w-5 h-5 text-pink-400 shrink-0" />
                   <div>
                     <div className="font-bold text-xs text-white">Under Agency</div>
-                    <div className="text-[10px] text-slate-400">Managed & recruited by an agency</div>
+                    <div className="text-[10px] text-slate-400">
+                      Managed & recruited by an agency
+                    </div>
                   </div>
                 </button>
               </div>
@@ -335,12 +328,8 @@ const HostCreateEditModalContent: React.FC<Omit<HostCreateEditModalProps, "isOpe
               <div className="flex items-center gap-4 p-4 rounded-2xl bg-[#130538] border border-[#362168]">
                 <div className="relative group shrink-0">
                   <div className="w-16 h-16 rounded-2xl overflow-hidden border border-[#362168] bg-[#1F1142] flex items-center justify-center">
-                    {avatarUrl ? (
-                      <img
-                        src={avatarUrl}
-                        alt="Host Avatar"
-                        className="w-full h-full object-cover"
-                      />
+                    {profile ? (
+                      <img src={profile} alt="Host Avatar" className="w-full h-full object-cover" />
                     ) : (
                       <User className="w-8 h-8 text-slate-500" />
                     )}
@@ -375,10 +364,10 @@ const HostCreateEditModalContent: React.FC<Omit<HostCreateEditModalProps, "isOpe
                       <Upload className="w-3.5 h-3.5 text-[#6DF8FB]" />
                       Upload Photo
                     </button>
-                    {avatarUrl && (
+                    {profile && (
                       <button
                         type="button"
-                        onClick={() => setAvatarUrl("")}
+                        onClick={() => setprofile("")}
                         className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs text-rose-400 hover:text-rose-300 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -437,9 +426,7 @@ const HostCreateEditModalContent: React.FC<Omit<HostCreateEditModalProps, "isOpe
                     onChange={(e) => setPhone(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#130538] border border-[#362168] text-white placeholder-slate-500 focus:outline-none focus:border-[#6DF8FB]"
                   />
-                  {errors.phone && (
-                    <p className="text-rose-400 text-[11px]">{errors.phone}</p>
-                  )}
+                  {errors.phone && <p className="text-rose-400 text-[11px]">{errors.phone}</p>}
                 </div>
 
                 <div className="space-y-1.5">
@@ -451,9 +438,7 @@ const HostCreateEditModalContent: React.FC<Omit<HostCreateEditModalProps, "isOpe
                     onChange={(e) => setEmail(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#130538] border border-[#362168] text-white placeholder-slate-500 focus:outline-none focus:border-[#6DF8FB]"
                   />
-                  {errors.email && (
-                    <p className="text-rose-400 text-[11px]">{errors.email}</p>
-                  )}
+                  {errors.email && <p className="text-rose-400 text-[11px]">{errors.email}</p>}
                 </div>
 
                 <div className="space-y-1.5">
@@ -494,7 +479,8 @@ const HostCreateEditModalContent: React.FC<Omit<HostCreateEditModalProps, "isOpe
                 <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
                   <span>
-                    Warning: Host date of birth indicates age is under 18 years. Live streaming policies mandate 18+.
+                    Warning: Host date of birth indicates age is under 18 years. Live streaming
+                    policies mandate 18+.
                   </span>
                 </div>
               )}
@@ -511,7 +497,9 @@ const HostCreateEditModalContent: React.FC<Omit<HostCreateEditModalProps, "isOpe
                 <div className="space-y-1 sm:col-span-2">
                   <div className="flex items-center justify-between">
                     <label className="text-slate-300 font-medium">
-                      {isEditing ? "New Password (Leave blank to keep unchanged)" : "Temporary Password"}
+                      {isEditing
+                        ? "New Password (Leave blank to keep unchanged)"
+                        : "Temporary Password"}
                       {!isEditing && <span className="text-rose-400"> *</span>}
                     </label>
                     <button
@@ -570,9 +558,12 @@ const HostCreateEditModalContent: React.FC<Omit<HostCreateEditModalProps, "isOpe
                     <div className="flex items-center gap-2.5">
                       <Send className="w-4 h-4 text-[#6DF8FB]" />
                       <div>
-                        <div className="font-bold text-white text-xs">Dispatch Login Credentials</div>
+                        <div className="font-bold text-white text-xs">
+                          Dispatch Login Credentials
+                        </div>
                         <div className="text-[10px] text-slate-400">
-                          Send automated welcome notification with temporary password to host email & SMS.
+                          Send automated welcome notification with temporary password to host email
+                          & SMS.
                         </div>
                       </div>
                     </div>

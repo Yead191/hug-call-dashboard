@@ -27,7 +27,7 @@ export interface CreateHostFormData {
   phone: string;
   email: string;
   country: string;
-  avatarUrl?: string;
+  profile?: string;
   hostType: HostType;
   agencyId?: string;
   dateOfBirth?: string;

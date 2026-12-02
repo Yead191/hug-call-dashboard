@@ -50,9 +50,7 @@ export const HostCallsTab: React.FC<HostCallsTabProps> = ({ calls }) => {
             Received 1-on-1 Call Records
           </h3>
         </div>
-        <span className="text-xs text-slate-400 font-mono">
-          {calls.length} Total Connections
-        </span>
+        <span className="text-xs text-slate-400 font-mono">{calls.length} Total Connections</span>
       </div>
 
       {calls.length === 0 ? (
@@ -77,13 +75,11 @@ export const HostCallsTab: React.FC<HostCallsTabProps> = ({ calls }) => {
                   <td className="py-3.5 px-4">
                     <div className="flex items-center gap-3">
                       <img
-                        src={call.callerAvatarUrl}
+                        src={call.callerprofile}
                         alt={call.callerUsername}
                         className="w-8 h-8 rounded-full object-cover border border-[#362168]"
                       />
-                      <span className="font-bold text-white font-mono">
-                        @{call.callerUsername}
-                      </span>
+                      <span className="font-bold text-white font-mono">@{call.callerUsername}</span>
                     </div>
                   </td>
 
@@ -98,9 +94,7 @@ export const HostCallsTab: React.FC<HostCallsTabProps> = ({ calls }) => {
                     <DiamondAmount amount={call.earnedDiamonds} />
                   </td>
 
-                  <td className="py-3.5 px-4">
-                    {getStatusBadge(call.status)}
-                  </td>
+                  <td className="py-3.5 px-4">{getStatusBadge(call.status)}</td>
 
                   <td className="py-3.5 px-4 text-right text-slate-400 font-mono text-[11px]">
                     {formatDate(call.createdAt)}

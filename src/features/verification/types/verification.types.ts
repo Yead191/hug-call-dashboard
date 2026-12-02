@@ -9,7 +9,7 @@ export interface VerificationQueueItem {
   code: string;
   email: string;
   phone: string;
-  avatarUrl: string;
+  profile: string;
   documentType?: DocumentType;
   documentImageUrl: string;
   documentBackImageUrl?: string;

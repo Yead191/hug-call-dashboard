@@ -3,16 +3,9 @@ import { configureStore } from "@reduxjs/toolkit";
 import { baseApi } from "./baseApi";
 import { authApi } from "./authApi";
 import { normalizeApiError } from "./apiError";
-import authReducer, {
-  logout,
-  setTokens,
-} from "@/features/auth/slice/authSlice";
+import authReducer, { logout, setTokens } from "@/features/auth/slice/authSlice";
 import { APP_CONFIG } from "@/config/app.config";
-import {
-  UserProfileDto,
-  isDashboardAllowedRole,
-  mapProfileDtoToUser,
-} from "@/types/auth.types";
+import { UserProfileDto, isDashboardAllowedRole, mapProfileDtoToUser } from "@/types/auth.types";
 import { authStorage } from "@/services/auth/auth-storage";
 
 function createTestStore() {
@@ -22,9 +15,7 @@ function createTestStore() {
       auth: authReducer,
     },
     middleware: (getDefaultMiddleware) =>
-      getDefaultMiddleware({ serializableCheck: false }).concat(
-        baseApi.middleware
-      ),
+      getDefaultMiddleware({ serializableCheck: false }).concat(baseApi.middleware),
   });
 }
 
@@ -71,7 +62,7 @@ describe("Enterprise Auth API Integration", () => {
     expect(user.emailVerified).toBe(true);
     expect(user.status).toBe("ACTIVE");
     expect(user.profilePath).toBe("/image.png");
-    expect(user.avatarUrl).toBeUndefined();
+    expect(user.profile).toBeUndefined();
 
     expect(isDashboardAllowedRole("SUPER_ADMIN")).toBe(true);
     expect(isDashboardAllowedRole("SUB_ADMIN")).toBe(true);
@@ -98,7 +89,12 @@ describe("Enterprise Auth API Integration", () => {
   });
 
   it("calls /auth/admin-login without Bearer header and /user/profile with Bearer accessToken", async () => {
-    const calls: Array<{ url: string; method: string; authHeader: string | null; body: string | null }> = [];
+    const calls: Array<{
+      url: string;
+      method: string;
+      authHeader: string | null;
+      body: string | null;
+    }> = [];
 
     globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const req = input instanceof Request ? input : new Request(input, init);
@@ -163,9 +159,7 @@ describe("Enterprise Auth API Integration", () => {
       })
     );
 
-    const profileRes = await store
-      .dispatch(authApi.endpoints.getProfile.initiate())
-      .unwrap();
+    const profileRes = await store.dispatch(authApi.endpoints.getProfile.initiate()).unwrap();
 
     expect(profileRes.data.email).toBe("admin@example.com");
 
@@ -190,10 +184,7 @@ describe("Enterprise Auth API Integration", () => {
         profileAttempts += 1;
         const authHeader = req.headers.get("Authorization");
         if (authHeader === "Bearer expired-access") {
-          return jsonResponse(
-            { success: false, message: "jwt expired" },
-            401
-          );
+          return jsonResponse({ success: false, message: "jwt expired" }, 401);
         }
         expect(authHeader).toBe("Bearer fresh-access");
         return jsonResponse({
@@ -306,14 +297,10 @@ describe("Enterprise Auth API Integration", () => {
 
     const [p1, p2] = await Promise.all([
       store
-        .dispatch(
-          authApi.endpoints.getProfile.initiate(undefined, { forceRefetch: true })
-        )
+        .dispatch(authApi.endpoints.getProfile.initiate(undefined, { forceRefetch: true }))
         .unwrap(),
       store
-        .dispatch(
-          authApi.endpoints.getProfile.initiate(undefined, { forceRefetch: true })
-        )
+        .dispatch(authApi.endpoints.getProfile.initiate(undefined, { forceRefetch: true }))
         .unwrap(),
     ]);
 
@@ -363,9 +350,7 @@ describe("Enterprise Auth API Integration", () => {
 
     expect(refreshAttempts).toBe(1);
     expect(action.isError).toBe(true);
-    expect(normalizeApiError(action.error).message).toBe(
-      "Refresh token is required!"
-    );
+    expect(normalizeApiError(action.error).message).toBe("Refresh token is required!");
     expect(store.getState().auth.accessToken).toBeNull();
     expect(store.getState().auth.refreshToken).toBeNull();
     expect(store.getState().auth.isAuthenticated).toBe(false);

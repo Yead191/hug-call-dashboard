@@ -15,7 +15,7 @@ export interface UserEntity {
   userCode: string;
   fullName: string;
   username: string;
-  avatarUrl: string;
+  profile: string;
   avatarFlagged?: boolean;
   email: string;
   isEmailVerified: boolean;
@@ -107,7 +107,7 @@ export interface UserCallRecord {
   hostId: string;
   hostName: string;
   hostUsername: string;
-  hostAvatarUrl: string;
+  hostprofile: string;
   hostCode: string;
   durationSeconds: number;
   diamondsSpent: number;

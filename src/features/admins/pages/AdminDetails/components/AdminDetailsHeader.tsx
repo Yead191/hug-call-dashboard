@@ -65,7 +65,7 @@ export const AdminDetailsHeader: React.FC<AdminDetailsHeaderProps> = ({
         <div className="flex items-start sm:items-center gap-4">
           <div className="relative shrink-0">
             <img
-              src={admin.avatarUrl}
+              src={admin.profile}
               alt={admin.fullName}
               className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-[#362168] shadow-lg"
             />
@@ -74,8 +74,8 @@ export const AdminDetailsHeader: React.FC<AdminDetailsHeaderProps> = ({
                 admin.status === "ACTIVE"
                   ? "bg-emerald-400"
                   : admin.status === "SUSPENDED"
-                  ? "bg-red-500"
-                  : "bg-slate-500"
+                    ? "bg-red-500"
+                    : "bg-slate-500"
               }`}
             />
           </div>

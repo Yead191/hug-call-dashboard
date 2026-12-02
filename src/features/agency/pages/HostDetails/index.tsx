@@ -75,7 +75,10 @@ export const AgencyHostDetailsPage: React.FC = () => {
       <div className="rounded-2xl border border-[#362168] bg-[#1F1142] px-6 py-16 text-center">
         <ShieldAlert className="mx-auto h-8 w-8 text-rose-300" />
         <h1 className="mt-4 text-lg font-bold text-white">This host is not on your roster</h1>
-        <Link to={ROUTES.HOST_MANAGEMENT} className="mt-4 inline-flex text-sm font-bold text-[#6DF8FB]">
+        <Link
+          to={ROUTES.HOST_MANAGEMENT}
+          className="mt-4 inline-flex text-sm font-bold text-[#6DF8FB]"
+        >
           Back to hosts
         </Link>
       </div>
@@ -139,7 +142,7 @@ export const AgencyHostDetailsPage: React.FC = () => {
           <div className="flex items-start gap-4">
             <div className="relative">
               <img
-                src={host.avatarUrl}
+                src={host.profile}
                 alt=""
                 className="h-20 w-20 rounded-2xl border border-[#362168] object-cover"
               />
@@ -166,21 +169,38 @@ export const AgencyHostDetailsPage: React.FC = () => {
                 <StatusBadge status={host.accountStatus} />
               </div>
               <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-300">
-                <span className="inline-flex items-center gap-1.5"><Phone className="h-3.5 w-3.5 text-slate-500" />{host.phone}</span>
-                <span className="inline-flex items-center gap-1.5"><Mail className="h-3.5 w-3.5 text-slate-500" />{host.email}</span>
-                <span className="inline-flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5 text-slate-500" />{host.country}</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Phone className="h-3.5 w-3.5 text-slate-500" />
+                  {host.phone}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Mail className="h-3.5 w-3.5 text-slate-500" />
+                  {host.email}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="h-3.5 w-3.5 text-slate-500" />
+                  {host.country}
+                </span>
               </div>
             </div>
           </div>
 
           <div className="flex flex-wrap gap-2">
             {action === "pause" && (
-              <button type="button" onClick={pauseHost} className="rounded-full border border-[#362168] px-4 py-2 text-xs font-bold text-white">
+              <button
+                type="button"
+                onClick={pauseHost}
+                className="rounded-full border border-[#362168] px-4 py-2 text-xs font-bold text-white"
+              >
                 Pause host
               </button>
             )}
             {action === "activate" && (
-              <button type="button" onClick={activateHost} className="rounded-full bg-[#6DF8FB] px-4 py-2 text-xs font-bold text-[#130538]">
+              <button
+                type="button"
+                onClick={activateHost}
+                className="rounded-full bg-[#6DF8FB] px-4 py-2 text-xs font-bold text-[#130538]"
+              >
                 Activate host
               </button>
             )}
@@ -199,10 +219,27 @@ export const AgencyHostDetailsPage: React.FC = () => {
       </section>
 
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-        <Metric label="Diamonds earned" value={<DiamondAmount amount={host.totalEarningDiamonds} size="sm" showExact />} note="Lifetime gifts and calls" />
-        <Metric label="Your commission" value={formatBdt(commission)} note={`${rate}% of ${formatBdt(earning)}`} accent />
-        <Metric label="Received calls" value={host.receivedCallsCount.toLocaleString("en-US")} note="1-on-1 connections" />
-        <Metric label="Live hours" value={`${host.liveHours}h`} note={`${host.totalStreams} streams`} />
+        <Metric
+          label="Diamonds earned"
+          value={<DiamondAmount amount={host.totalEarningDiamonds} size="sm" showExact />}
+          note="Lifetime gifts and calls"
+        />
+        <Metric
+          label="Your commission"
+          value={formatBdt(commission)}
+          note={`${rate}% of ${formatBdt(earning)}`}
+          accent
+        />
+        <Metric
+          label="Received calls"
+          value={host.receivedCallsCount.toLocaleString("en-US")}
+          note="1-on-1 connections"
+        />
+        <Metric
+          label="Live hours"
+          value={`${host.liveHours}h`}
+          note={`${host.totalStreams} streams`}
+        />
       </div>
 
       {(host.rejectionReason || host.suspensionReason) && (
@@ -219,7 +256,9 @@ export const AgencyHostDetailsPage: React.FC = () => {
             type="button"
             onClick={() => setTab(item.id)}
             className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold ${
-              tab === item.id ? "bg-[#6DF8FB] text-[#130538]" : "border border-[#362168] bg-[#1F1142] text-slate-300"
+              tab === item.id
+                ? "bg-[#6DF8FB] text-[#130538]"
+                : "border border-[#362168] bg-[#1F1142] text-slate-300"
             }`}
           >
             {item.label}
@@ -232,11 +271,27 @@ export const AgencyHostDetailsPage: React.FC = () => {
           <div className="rounded-2xl border border-[#362168] bg-[#1F1142] p-6 lg:col-span-2">
             <h2 className="text-sm font-bold text-white">Host record</h2>
             <div className="mt-4 grid grid-cols-1 gap-4 text-xs sm:grid-cols-2">
-              <Fact label="Date of birth" value={host.dateOfBirth ? formatDate(host.dateOfBirth) : "Not provided"} icon={Calendar} />
+              <Fact
+                label="Date of birth"
+                value={host.dateOfBirth ? formatDate(host.dateOfBirth) : "Not provided"}
+                icon={Calendar}
+              />
               <Fact label="Joined" value={formatDate(host.joinedAt)} icon={Clock} />
-              <Fact label="Followers" value={host.followersCount.toLocaleString("en-US")} icon={Users} />
-              <Fact label="Available balance" value={`${host.availableBalanceDiamonds.toLocaleString("en-US")} diamonds`} icon={BadgeDollarSign} />
-              <Fact label="Withdrawn" value={`${host.totalWithdrawalDiamonds.toLocaleString("en-US")} diamonds`} icon={BadgeDollarSign} />
+              <Fact
+                label="Followers"
+                value={host.followersCount.toLocaleString("en-US")}
+                icon={Users}
+              />
+              <Fact
+                label="Available balance"
+                value={`${host.availableBalanceDiamonds.toLocaleString("en-US")} diamonds`}
+                icon={BadgeDollarSign}
+              />
+              <Fact
+                label="Withdrawn"
+                value={`${host.totalWithdrawalDiamonds.toLocaleString("en-US")} diamonds`}
+                icon={BadgeDollarSign}
+              />
               <Fact label="Registered via" value="Agency" icon={Users} />
             </div>
           </div>
@@ -247,9 +302,14 @@ export const AgencyHostDetailsPage: React.FC = () => {
             </div>
             <p className="mt-4 text-3xl font-bold text-white">{formatBdt(commission)}</p>
             <p className="mt-2 text-xs leading-5 text-slate-400">
-              {host.totalEarningDiamonds.toLocaleString("en-US")} diamonds convert to {formatBdt(earning)}. Your rate is {rate}%.
+              {host.totalEarningDiamonds.toLocaleString("en-US")} diamonds convert to{" "}
+              {formatBdt(earning)}. Your rate is {rate}%.
             </p>
-            <button type="button" onClick={() => setTab("commission")} className="mt-4 text-xs font-bold text-[#6DF8FB]">
+            <button
+              type="button"
+              onClick={() => setTab("commission")}
+              className="mt-4 text-xs font-bold text-[#6DF8FB]"
+            >
               Open the breakdown
             </button>
           </div>
@@ -261,9 +321,18 @@ export const AgencyHostDetailsPage: React.FC = () => {
       {tab === "commission" && (
         <section className="space-y-4">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <Metric label="Diamond earnings" value={host.totalEarningDiamonds.toLocaleString("en-US")} note="What this host earned" />
+            <Metric
+              label="Diamond earnings"
+              value={host.totalEarningDiamonds.toLocaleString("en-US")}
+              note="What this host earned"
+            />
             <Metric label="Value in BDT" value={formatBdt(earning)} note="100 diamonds = ৳50" />
-            <Metric label="Agency commission" value={formatBdt(commission)} note={`${rate}% stays with you`} accent />
+            <Metric
+              label="Agency commission"
+              value={formatBdt(commission)}
+              note={`${rate}% stays with you`}
+              accent
+            />
           </div>
           <div className="overflow-hidden rounded-2xl border border-[#362168] bg-[#1F1142]">
             <div className="flex items-center gap-2 border-b border-[#362168] px-5 py-4">
@@ -283,11 +352,15 @@ export const AgencyHostDetailsPage: React.FC = () => {
                 {calls.map((call) => (
                   <tr key={call.id} className="border-t border-[#362168]/60">
                     <td className="px-5 py-3 font-semibold text-white">@{call.callerUsername}</td>
-                    <td className="px-5 py-3 text-slate-200">{call.earnedDiamonds.toLocaleString("en-US")}</td>
+                    <td className="px-5 py-3 text-slate-200">
+                      {call.earnedDiamonds.toLocaleString("en-US")}
+                    </td>
                     <td className="px-5 py-3 font-bold text-[#6DF8FB]">
                       {formatBdt(agencyCommissionBdt(call.earnedDiamonds, rate))}
                     </td>
-                    <td className="px-5 py-3 text-right text-slate-400">{formatDate(call.createdAt)}</td>
+                    <td className="px-5 py-3 text-right text-slate-400">
+                      {formatDate(call.createdAt)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -309,10 +382,18 @@ export const AgencyHostDetailsPage: React.FC = () => {
           </div>
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
             {host.documentImageUrl && (
-              <img src={host.documentImageUrl} alt="Document front" className="h-48 w-full rounded-2xl border border-[#362168] object-cover" />
+              <img
+                src={host.documentImageUrl}
+                alt="Document front"
+                className="h-48 w-full rounded-2xl border border-[#362168] object-cover"
+              />
             )}
             {host.documentBackImageUrl && (
-              <img src={host.documentBackImageUrl} alt="Document back" className="h-48 w-full rounded-2xl border border-[#362168] object-cover" />
+              <img
+                src={host.documentBackImageUrl}
+                alt="Document back"
+                className="h-48 w-full rounded-2xl border border-[#362168] object-cover"
+              />
             )}
           </div>
           {action === "resubmit" && (
@@ -328,7 +409,11 @@ export const AgencyHostDetailsPage: React.FC = () => {
                 onBackRemove={() => setBack("")}
               />
               {docError && <p className="text-xs text-rose-300">{docError}</p>}
-              <button type="button" onClick={resubmit} className="rounded-full bg-[#6DF8FB] px-4 py-2 text-xs font-bold text-[#130538]">
+              <button
+                type="button"
+                onClick={resubmit}
+                className="rounded-full bg-[#6DF8FB] px-4 py-2 text-xs font-bold text-[#130538]"
+              >
                 Send documents again
               </button>
             </div>
@@ -342,13 +427,15 @@ export const AgencyHostDetailsPage: React.FC = () => {
   );
 };
 
-const Metric: React.FC<{ label: string; value: React.ReactNode; note: string; accent?: boolean }> = ({
-  label,
-  value,
-  note,
-  accent,
-}) => (
-  <div className={`rounded-2xl border bg-[#1F1142] p-5 ${accent ? "border-[#6DF8FB]/40" : "border-[#362168]"}`}>
+const Metric: React.FC<{
+  label: string;
+  value: React.ReactNode;
+  note: string;
+  accent?: boolean;
+}> = ({ label, value, note, accent }) => (
+  <div
+    className={`rounded-2xl border bg-[#1F1142] p-5 ${accent ? "border-[#6DF8FB]/40" : "border-[#362168]"}`}
+  >
     <p className="text-xs text-slate-400">{label}</p>
     <div className="mt-2 text-xl font-bold text-white">{value}</div>
     <p className="mt-1 text-[11px] text-slate-500">{note}</p>

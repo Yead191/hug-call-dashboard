@@ -287,7 +287,7 @@ export const SellTransferModal: React.FC<SellTransferModalProps> = ({
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
                             <img
-                              src={host.avatarUrl}
+                              src={host.profile}
                               alt=""
                               className="w-9 h-9 rounded-xl object-cover border border-[#362168]"
                             />
@@ -360,7 +360,7 @@ export const SellTransferModal: React.FC<SellTransferModalProps> = ({
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <img
-                        src={matchedUser.avatarUrl}
+                        src={matchedUser.profile}
                         alt=""
                         className="w-10 h-10 rounded-xl object-cover border border-[#362168]"
                       />
@@ -440,7 +440,7 @@ export const SellTransferModal: React.FC<SellTransferModalProps> = ({
             <div className="p-3 rounded-xl bg-[#1F1142] border border-[#362168] flex items-center justify-between">
               <div className="flex items-center gap-2.5 min-w-0">
                 <img
-                  src={activeRecipient.avatarUrl}
+                  src={activeRecipient.profile}
                   alt=""
                   className="w-9 h-9 rounded-xl object-cover border border-[#362168]"
                 />
@@ -460,7 +460,8 @@ export const SellTransferModal: React.FC<SellTransferModalProps> = ({
                     </span>
                   </div>
                   <div className="text-[10px] text-slate-400 truncate">
-                    @{activeRecipient.username} · {(activeRecipient as any).hostCode || (activeRecipient as any).userCode}
+                    @{activeRecipient.username} ·{" "}
+                    {(activeRecipient as any).hostCode || (activeRecipient as any).userCode}
                   </div>
                 </div>
               </div>
@@ -477,11 +478,10 @@ export const SellTransferModal: React.FC<SellTransferModalProps> = ({
             {/* Diamond Amount Input */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs">
-                <label className="font-semibold text-slate-300">
-                  Transfer Amount:
-                </label>
+                <label className="font-semibold text-slate-300">Transfer Amount:</label>
                 <span className="text-[11px] text-slate-400">
-                  Stock: <strong className="text-white">{availableStock.toLocaleString()} 💎</strong>
+                  Stock:{" "}
+                  <strong className="text-white">{availableStock.toLocaleString()} 💎</strong>
                 </span>
               </div>
 
@@ -579,9 +579,7 @@ export const SellTransferModal: React.FC<SellTransferModalProps> = ({
             <div className="p-3.5 rounded-xl bg-[#1F1142]/90 border border-[#362168] space-y-1.5 text-xs">
               <div className="flex items-center justify-between text-slate-400">
                 <span>Customer Pays:</span>
-                <span className="font-bold text-white text-sm">
-                  {formatBdt(retailRevenue)}
-                </span>
+                <span className="font-bold text-white text-sm">{formatBdt(retailRevenue)}</span>
               </div>
               <div className="flex items-center justify-between text-slate-400 text-[11px]">
                 <span>Wholesale Stock Cost (৳48.5/100):</span>
@@ -592,9 +590,7 @@ export const SellTransferModal: React.FC<SellTransferModalProps> = ({
                   <TrendingUp className="w-3.5 h-3.5" />
                   <span>Net Reseller Margin:</span>
                 </span>
-                <span className="text-emerald-400 text-sm">
-                  +{formatBdt(estimatedProfit)}
-                </span>
+                <span className="text-emerald-400 text-sm">+{formatBdt(estimatedProfit)}</span>
               </div>
             </div>
 

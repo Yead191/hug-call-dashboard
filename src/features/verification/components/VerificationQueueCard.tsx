@@ -69,7 +69,7 @@ export const VerificationQueueCard: React.FC<VerificationQueueCardProps> = ({
         {/* Applicant Profile */}
         <div className="flex items-start gap-3">
           <img
-            src={item.avatarUrl}
+            src={item.profile}
             alt={item.name}
             className="w-12 h-12 rounded-xl object-cover border border-[#362168] shrink-0"
           />

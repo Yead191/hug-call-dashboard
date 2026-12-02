@@ -39,7 +39,7 @@ const AdminFormContent: React.FC<{
   const [status, setStatus] = useState<AdminStatus>(adminToEdit?.status ?? "ACTIVE");
   const [department, setDepartment] = useState(adminToEdit?.department ?? "Operations");
   const [phone, setPhone] = useState(adminToEdit?.phone ?? "");
-  const [avatarUrl, setAvatarUrl] = useState(adminToEdit?.avatarUrl ?? "");
+  const [profile, setprofile] = useState(adminToEdit?.profile ?? "");
   const [permissions, setPermissions] = useState<AdminPermissionKey[]>(
     adminToEdit?.permissions ?? ["user_management", "host_management", "reports_moderation"]
   );
@@ -80,14 +80,14 @@ const AdminFormContent: React.FC<{
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === "string") {
-        setAvatarUrl(reader.result);
+        setprofile(reader.result);
       }
     };
     reader.readAsDataURL(file);
   };
 
   const handleRemoveAvatar = () => {
-    setAvatarUrl("");
+    setprofile("");
     setAvatarError("");
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
@@ -127,7 +127,7 @@ const AdminFormContent: React.FC<{
           department,
           phone,
           permissions,
-          avatarUrl: avatarUrl || undefined,
+          profile: profile || undefined,
         },
         true
       );
@@ -142,7 +142,7 @@ const AdminFormContent: React.FC<{
           department,
           phone,
           permissions,
-          avatarUrl: avatarUrl || undefined,
+          profile: profile || undefined,
         },
         false
       );
@@ -191,12 +191,8 @@ const AdminFormContent: React.FC<{
           <div className="flex flex-col sm:flex-row items-center sm:items-center gap-4 p-4 rounded-2xl bg-[#130538] border border-[#362168]">
             <div className="relative group shrink-0">
               <div className="w-20 h-20 rounded-2xl overflow-hidden border-2 border-[#362168] bg-[#1F1142] flex items-center justify-center shadow-md">
-                {avatarUrl ? (
-                  <img
-                    src={avatarUrl}
-                    alt="Preview"
-                    className="w-full h-full object-cover"
-                  />
+                {profile ? (
+                  <img src={profile} alt="Preview" className="w-full h-full object-cover" />
                 ) : (
                   <div className="flex flex-col items-center justify-center text-slate-400">
                     <User className="w-9 h-9 text-slate-500" />
@@ -238,7 +234,7 @@ const AdminFormContent: React.FC<{
                   Upload Image
                 </button>
 
-                {avatarUrl && (
+                {profile && (
                   <button
                     type="button"
                     onClick={handleRemoveAvatar}
@@ -267,9 +263,7 @@ const AdminFormContent: React.FC<{
                 placeholder="e.g. John Doe"
                 className="w-full px-4 py-2.5 text-sm bg-[#130538] border border-[#362168] rounded-xl text-white placeholder-slate-400 focus:outline-none focus:border-[#6DF8FB]"
               />
-              {errors.fullName && (
-                <p className="text-xs text-red-400">{errors.fullName}</p>
-              )}
+              {errors.fullName && <p className="text-xs text-red-400">{errors.fullName}</p>}
             </div>
 
             {/* Email Address */}
@@ -284,9 +278,7 @@ const AdminFormContent: React.FC<{
                 placeholder="admin@hugcall.com"
                 className="w-full px-4 py-2.5 text-sm bg-[#130538] border border-[#362168] rounded-xl text-white placeholder-slate-400 focus:outline-none focus:border-[#6DF8FB]"
               />
-              {errors.email && (
-                <p className="text-xs text-red-400">{errors.email}</p>
-              )}
+              {errors.email && <p className="text-xs text-red-400">{errors.email}</p>}
             </div>
 
             {/* Password Field */}
@@ -322,25 +314,16 @@ const AdminFormContent: React.FC<{
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer"
                 >
-                  {showPassword ? (
-                    <EyeOff className="w-4 h-4" />
-                  ) : (
-                    <Eye className="w-4 h-4" />
-                  )}
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
-              {errors.password && (
-                <p className="text-xs text-red-400">{errors.password}</p>
-              )}
+              {errors.password && <p className="text-xs text-red-400">{errors.password}</p>}
             </div>
 
             {/* Role Selector */}
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-slate-300">Role</label>
-              <Select
-                value={role}
-                onValueChange={(val) => setRole(val as AdminRole)}
-              >
+              <Select value={role} onValueChange={(val) => setRole(val as AdminRole)}>
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder="Select role" />
                 </SelectTrigger>
@@ -354,10 +337,7 @@ const AdminFormContent: React.FC<{
             {/* Status Selector */}
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-slate-300">Status</label>
-              <Select
-                value={status}
-                onValueChange={(val) => setStatus(val as AdminStatus)}
-              >
+              <Select value={status} onValueChange={(val) => setStatus(val as AdminStatus)}>
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder="Select status" />
                 </SelectTrigger>

@@ -81,7 +81,7 @@ export const HostDetailsHeader: React.FC<HostDetailsHeaderProps> = ({
         <div className="flex items-start sm:items-center gap-4">
           <div className="relative shrink-0">
             <img
-              src={host.avatarUrl}
+              src={host.profile}
               alt={host.fullName}
               className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-[#362168] shadow-lg"
             />
@@ -96,10 +96,10 @@ export const HostDetailsHeader: React.FC<HostDetailsHeaderProps> = ({
                 host.accountStatus === "active"
                   ? "bg-emerald-400"
                   : host.accountStatus === "suspended"
-                  ? "bg-orange-500"
-                  : host.accountStatus === "banned"
-                  ? "bg-rose-500"
-                  : "bg-amber-400"
+                    ? "bg-orange-500"
+                    : host.accountStatus === "banned"
+                      ? "bg-rose-500"
+                      : "bg-amber-400"
               }`}
             />
           </div>

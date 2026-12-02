@@ -7,7 +7,8 @@ export const DEMO_USERS: Record<string, User & { passwordHash: string }> = {
     email: "superadmin@hugcall.com",
     role: "SUPER_ADMIN",
     status: "ACTIVE",
-    avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
     createdAt: "2025-01-10T08:00:00Z",
     passwordHash: "Password123!",
   },
@@ -17,7 +18,8 @@ export const DEMO_USERS: Record<string, User & { passwordHash: string }> = {
     email: "admin@hugcall.com",
     role: "ADMIN",
     status: "ACTIVE",
-    avatarUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
     createdAt: "2025-02-15T10:30:00Z",
     passwordHash: "Password123!",
   },
@@ -27,7 +29,8 @@ export const DEMO_USERS: Record<string, User & { passwordHash: string }> = {
     email: "fatima.safety@hugcall.com",
     role: "ADMIN",
     status: "ACTIVE",
-    avatarUrl: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80",
     createdAt: "2025-04-12T09:00:00Z",
     passwordHash: "Password123!",
   },
@@ -39,7 +42,8 @@ export const DEMO_USERS: Record<string, User & { passwordHash: string }> = {
     agencyId: "agn-001",
     agencyName: "Dream Agency",
     status: "ACTIVE",
-    avatarUrl: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80",
+    profile:
+      "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80",
     createdAt: "2025-03-01T12:00:00Z",
     passwordHash: "Password123!",
   },
@@ -47,17 +51,21 @@ export const DEMO_USERS: Record<string, User & { passwordHash: string }> = {
 
 export function updateDemoProfile(
   email: string,
-  patch: { fullName: string; avatarUrl?: string }
+  patch: { fullName: string; profile?: string }
 ): User {
   const current = DEMO_USERS[email.toLowerCase()];
   if (!current) throw new Error("Account not found.");
   current.fullName = patch.fullName.trim();
-  current.avatarUrl = patch.avatarUrl;
+  current.profile = patch.profile;
   const { passwordHash: _, ...safeUser } = current;
   return safeUser;
 }
 
-export function changeDemoPassword(email: string, currentPassword: string, nextPassword: string): void {
+export function changeDemoPassword(
+  email: string,
+  currentPassword: string,
+  nextPassword: string
+): void {
   const current = DEMO_USERS[email.toLowerCase()];
   if (!current || current.passwordHash !== currentPassword) {
     throw new Error("Current password is incorrect.");

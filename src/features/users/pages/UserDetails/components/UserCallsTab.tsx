@@ -41,7 +41,9 @@ export const UserCallsTab: React.FC<UserCallsTabProps> = ({ calls }) => {
             <div className="text-[11px] text-slate-400 font-semibold uppercase tracking-wider">
               Total Airtime
             </div>
-            <div className="text-xl font-bold text-white mt-0.5">{formatDuration(totalSeconds)}</div>
+            <div className="text-xl font-bold text-white mt-0.5">
+              {formatDuration(totalSeconds)}
+            </div>
           </div>
           <div className="w-8 h-8 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center">
             <Clock className="w-4 h-4 text-purple-400" />
@@ -91,7 +93,7 @@ export const UserCallsTab: React.FC<UserCallsTabProps> = ({ calls }) => {
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-2.5">
                         <img
-                          src={call.hostAvatarUrl}
+                          src={call.hostprofile}
                           alt={call.hostName}
                           className="w-8 h-8 rounded-full object-cover border border-[#362168]"
                         />

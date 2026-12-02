@@ -168,7 +168,7 @@ export const UserDetailsHeader: React.FC<UserDetailsHeaderProps> = ({
         <div className="flex items-center gap-4">
           <div className="relative">
             <img
-              src={user.avatarUrl}
+              src={user.profile}
               alt={user.fullName}
               className="w-16 h-16 rounded-2xl object-cover border-2 border-[#362168] shadow-lg"
             />

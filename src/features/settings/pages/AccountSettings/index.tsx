@@ -16,7 +16,10 @@ export const AccountSettingsPage: React.FC = () => {
       <div className="rounded-2xl bg-[#1F1142] border border-[#362168] p-6 shadow-xl space-y-6">
         <div className="flex items-center gap-4">
           <img
-            src={user?.avatarUrl || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80"}
+            src={
+              user?.profile ||
+              "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80"
+            }
             alt={user?.fullName}
             className="w-16 h-16 rounded-full object-cover border-2 border-[#6DF8FB]"
           />
@@ -40,12 +43,8 @@ export const AccountSettingsPage: React.FC = () => {
             </span>
           </div>
           <div className="p-4 rounded-xl bg-[#130538] border border-[#362168] space-y-1">
-            <span className="text-xs font-semibold text-slate-300 block">
-              Session Timeout
-            </span>
-            <span className="text-xs text-slate-300 block">
-              30 minutes of idle inactivity
-            </span>
+            <span className="text-xs font-semibold text-slate-300 block">Session Timeout</span>
+            <span className="text-xs text-slate-300 block">30 minutes of idle inactivity</span>
           </div>
         </div>
       </div>
