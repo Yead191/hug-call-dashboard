@@ -86,7 +86,7 @@ export const GameReportsPage: React.FC = () => {
               tone={stats.houseProfit < 0 ? "red" : "green"}
               detail="Settled total bet − payout"
             />
-            <StatTile label="Actual RTP" value={`${Number(stats.actualRtpPercent).toFixed(2)}%`} tone="amber" detail="Settled payout ÷ bet" />
+            <StatTile label="Actual RTP" value={stats.actualRtpPercent === null ? "—" : `${stats.actualRtpPercent.toFixed(2)}%`} tone="amber" detail="Settled payout ÷ bet" />
             <StatTile label="Rounds" value={coin(stats.rounds)} tone="violet" />
             <StatTile label="Bets" value={coin(stats.betCount)} />
             <StatTile label="Unique players" value={coin(stats.uniquePlayers)} tone="green" />

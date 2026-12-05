@@ -35,6 +35,9 @@ export const GameRoundDetailsPage: React.FC = () => {
   const profit = round?.houseProfit ?? (totals ? totals.totalBet - totals.totalPayout : null);
   const options = round?.options ?? [];
   const pools = detail?.pool ?? {};
+  const poolRows = gameType === "LUCKY_WHEEL"
+    ? [{ key: "STAKE", name: "All stakes", color: "#6DF8FB" }]
+    : options;
 
   if (!gameType || !roundId) return <EmptyState title="Round not found" description="The game type or round ID is missing." />;
   return (
@@ -65,9 +68,9 @@ export const GameRoundDetailsPage: React.FC = () => {
           </div>
 
           <div className="grid gap-5 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-            <Card title="Pool by option">
+            <Card title={gameType === "LUCKY_WHEEL" ? "Wheel stakes" : "Pool by option"}>
               <div className="divide-y divide-[#362168]/50">
-                {options.map((option) => {
+                {poolRows.map((option) => {
                   const pool = pools[option.key];
                   return (
                     <div key={option.key} className="flex items-center justify-between gap-3 px-4 py-3">
@@ -109,7 +112,7 @@ export const GameRoundDetailsPage: React.FC = () => {
                   {bets.map((bet, index) => {
                     const option = options.find((item) => item.key === bet.option);
                     return (
-                      <tr key={bet._id ?? `${bet.user?._id}-${bet.option}-${index}`} className="hover:bg-[#2A1A50]/35">
+                      <tr key={bet._id ?? bet.betId ?? `${bet.user?._id}-${bet.option}-${index}`} className="hover:bg-[#2A1A50]/35">
                         <td className="px-4 py-3">
                           {bet.user?._id ? (
                             <Link to={gamePath(gameType, `players/${encodeURIComponent(bet.user._id)}`)} className="inline-flex items-center gap-2 font-semibold text-white hover:text-[#6DF8FB]">
@@ -121,14 +124,14 @@ export const GameRoundDetailsPage: React.FC = () => {
                         <td className="px-4 py-3">
                           <span className="inline-flex items-center gap-2 text-slate-200">
                             <span className="h-2 w-2 rounded-full" style={{ backgroundColor: option?.color ?? "#6DF8FB" }} />
-                            {option?.name ?? bet.option}
+                            {option?.name ?? (bet.option === "STAKE" ? "Stake" : bet.option)}
                           </span>
                         </td>
                         <td className="px-4 py-3 font-bold tabular-nums text-white">{coin(bet.amount)}</td>
-                        <td className="px-4 py-3 tabular-nums text-slate-300">{bet.multiplier ? `${bet.multiplier}×` : "—"}</td>
+                        <td className="px-4 py-3 tabular-nums text-slate-300">{bet.multiplier !== undefined ? `${bet.multiplier}×` : "—"}</td>
                         <td className="px-4 py-3"><span className={`rounded-full border px-2 py-1 text-[10px] font-bold ${bet.status === "WON" ? "border-emerald-500/25 bg-emerald-500/5 text-emerald-300" : bet.status === "LOST" ? "border-rose-500/20 bg-rose-500/5 text-rose-300" : "border-amber-500/25 bg-amber-500/5 text-amber-300"}`}>{bet.status}</span></td>
                         <td className="px-4 py-3 tabular-nums text-slate-200">{coin(bet.payout)}</td>
-                        <td className="px-4 py-3 text-slate-400">{bet.source?.type ?? "OTHER"}{bet.source?.id ? ` · ${bet.source.id}` : ""}</td>
+                        <td className="px-4 py-3 text-slate-400">{bet.source?.type ?? bet.sourceType ?? "OTHER"}{(bet.source?.id ?? bet.sourceId) ? ` · ${bet.source?.id ?? bet.sourceId}` : ""}</td>
                       </tr>
                     );
                   })}

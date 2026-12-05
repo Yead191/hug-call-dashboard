@@ -107,7 +107,7 @@ export const GamePlayerHistoryPage: React.FC = () => {
               </thead>
               <tbody className="divide-y divide-[#362168]/50">
                 {bets.map((bet, index) => (
-                  <tr key={bet._id ?? `${bet.round?.roundId}-${index}`} className="hover:bg-[#2A1A50]/35">
+                  <tr key={bet._id ?? bet.betId ?? `${bet.round?.roundId}-${index}`} className="hover:bg-[#2A1A50]/35">
                     <td className="px-4 py-3">
                       {bet.round?.roundId ? <Link to={gamePath(gameType, `rounds/${encodeURIComponent(bet.round.roundId)}`)} className="font-mono font-bold text-[#6DF8FB]">#{bet.round.roundNo}</Link> : <span className="text-slate-500">—</span>}
                     </td>
@@ -117,9 +117,9 @@ export const GamePlayerHistoryPage: React.FC = () => {
                         <span className="font-semibold text-white">{bet.user?.name ?? player?.name ?? userId}</span>
                       </div>
                     </td>
-                    <td className="px-4 py-3 font-semibold text-slate-200">{bet.option}</td>
+                    <td className="px-4 py-3 font-semibold text-slate-200">{bet.option === "STAKE" ? "Stake" : bet.option}</td>
                     <td className="px-4 py-3 tabular-nums text-slate-200">{coin(bet.amount)}</td>
-                    <td className="px-4 py-3 tabular-nums text-slate-400">{bet.multiplier ? `${bet.multiplier}×` : "—"}</td>
+                    <td className="px-4 py-3 tabular-nums text-slate-400">{bet.multiplier !== undefined ? `${bet.multiplier}×` : "—"}</td>
                     <td className="px-4 py-3"><span className={`rounded-full border px-2 py-1 text-[10px] font-bold ${bet.status === "WON" ? "border-emerald-500/25 bg-emerald-500/5 text-emerald-300" : bet.status === "LOST" ? "border-rose-500/20 bg-rose-500/5 text-rose-300" : "border-amber-500/25 bg-amber-500/5 text-amber-300"}`}>{bet.status}</span></td>
                     <td className="px-4 py-3 font-bold tabular-nums text-white">{coin(bet.payout)}</td>
                     <td className="px-4 py-3 text-slate-400">{dateTime(bet.createdAt)}</td>
@@ -132,7 +132,7 @@ export const GamePlayerHistoryPage: React.FC = () => {
           <GamePagination pagination={response?.pagination} onPageChange={setPage} onLimitChange={(value) => { setPage(1); setLimit(value); }} disabled={isFetching} />
         </div>
       )}
-      <GameBlockDialog isOpen={blockOpen} userId={userId} onClose={() => setBlockOpen(false)} />
+      <GameBlockDialog key={userId} isOpen={blockOpen} userId={userId} onClose={() => setBlockOpen(false)} />
     </div>
   );
 };

@@ -1,14 +1,20 @@
 import type {
-  CarRacingViewState,
+  GameMode,
+  GameRound,
   GameRules,
-  Round,
-} from "./car-racing/types";
+  MyBet,
+  Pool,
+  RecentResult,
+  SettledResult,
+  TopWinner,
+} from "./shared/types";
 
 export interface GamePagination {
   page: number;
   limit: number;
   total: number;
-  totalPages: number;
+  totalPages?: number;
+  totalPage?: number;
 }
 
 export interface GameApiResponse<T> {
@@ -32,11 +38,13 @@ export interface GameAdminOption {
 }
 
 export interface GameAdminConfig extends Omit<GameRules, "options"> {
+  mode: GameMode;
   name?: string;
   version?: number;
-  updatedBy?: string | { name?: string };
+  updatedBy?: string | { name?: string } | null;
   updatedAt?: string;
   rtp?: Array<{ key: string; rtpPercent: number }>;
+  rtpPercent?: number;
   options: GameAdminOption[];
 }
 
@@ -48,7 +56,7 @@ export interface GameStats {
   totalBet: number;
   totalPayout: number;
   houseProfit: number;
-  actualRtpPercent: number;
+  actualRtpPercent: number | null;
   winsByOption: Array<{ option: string; rounds: number }>;
   topWinners: GamePlayerSummary[];
   topLosers: GamePlayerSummary[];
@@ -69,13 +77,14 @@ export interface GameRoundTotals {
   winnerCount: number;
 }
 
-export interface GameAdminRound extends Round {
+export interface GameAdminRound extends GameRound<unknown> {
   totals: GameRoundTotals | null;
-  houseProfit?: number;
+  houseProfit?: number | null;
 }
 
 export interface GameAdminBet {
   _id?: string;
+  betId?: string;
   user?: { _id: string; name: string; image?: string };
   option: string;
   amount: number;
@@ -83,6 +92,8 @@ export interface GameAdminBet {
   status: string;
   payout: number;
   source?: { type: string; id?: string } | null;
+  sourceType?: string | null;
+  sourceId?: string | null;
   createdAt?: string;
   round?: { roundId: string; roundNo: number; winner?: string | null };
 }
@@ -95,31 +106,31 @@ export interface GameRoundDetail extends GameAdminRound {
 }
 
 export interface GameBlockedPlayer {
-  user: { _id: string; name: string; image?: string };
+  user: { _id: string; name: string; image?: string } | null;
   userId?: string;
   reason?: string;
   blockedBy?: { _id?: string; name?: string } | string;
   createdAt: string;
 }
 
-export interface GameStateSnapshot {
+export interface GameStateSnapshot<TPlan = unknown> {
   game: GameRules;
-  round: Round | null;
+  round: GameRound<TPlan> | null;
   serverTime: string;
-  pool: CarRacingViewState["pool"];
-  myBets: CarRacingViewState["myBets"];
+  pool: Pool;
+  myBets: MyBet[];
   balance: number;
-  recentResults: CarRacingViewState["recentResults"];
+  recentResults: RecentResult[];
   playing: number;
-  settled?: CarRacingViewState["settled"];
-  topWinners?: CarRacingViewState["topWinners"];
+  settled?: SettledResult | null;
+  topWinners?: TopWinner[];
   lastWin?: number;
 }
 
 export interface GameStateEvent {
-  round?: Round;
-  pool?: CarRacingViewState["pool"];
+  round?: GameRound<unknown>;
+  pool?: Pool;
   playing?: number;
-  topWinners?: CarRacingViewState["topWinners"];
-  settled?: CarRacingViewState["settled"];
+  topWinners?: TopWinner[];
+  settled?: SettledResult;
 }

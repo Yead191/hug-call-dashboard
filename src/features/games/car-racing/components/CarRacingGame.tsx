@@ -25,6 +25,7 @@ export interface CarRacingGameProps {
   title?: string;
   /** Override error texts by backend errorType. */
   errorMessages?: Partial<Record<string, string>>;
+  canBet?: boolean;
 }
 
 const DEFAULT_ERRORS: Record<string, string> = {
@@ -43,7 +44,7 @@ const DEFAULT_ERRORS: Record<string, string> = {
  * HugCall Car Racing game screen (mobile / WebView). Pure UI: renders `state` and reports
  * bets through `onPlaceBet`. Phases follow `state.round.phase`; countdowns use server time.
  */
-export function CarRacingGame({ state, onPlaceBet, onClose, onTopUp, title, errorMessages }: CarRacingGameProps) {
+export function CarRacingGame({ state, onPlaceBet, onClose, onTopUp, title, errorMessages, canBet = true }: CarRacingGameProps) {
   const { rules, round, pool, myBets, balance, recentResults, playing, serverOffsetMs, settled, topWinners } = state;
   const now = useServerNow(serverOffsetMs);
   const toast = useToast();
@@ -65,10 +66,7 @@ export function CarRacingGame({ state, onPlaceBet, onClose, onTopUp, title, erro
   const seconds = round ? Math.max(0, Math.ceil((betEnd - now) / 1000)) : 0;
 
   const raceT = useRaceClock(phase === "RUNNING", round?.betEndAt, round?.runEndAt, serverOffsetMs);
-  const winnerOption = useMemo(
-    () => (round?.winner ? options.find((o) => o.key === round.winner) ?? null : null),
-    [round?.winner, options],
-  );
+  const winnerOption = round?.winner ? options.find((option) => option.key === round.winner) ?? null : null;
   const myOptions = useMemo(() => [...new Set(myBets.map((b) => b.option))], [myBets]);
   const showTrack = phase === "RUNNING" || phase === "RESULT" || phase === "ENDED";
   const showResult = (phase === "RESULT" || phase === "ENDED") && !!winnerOption;
@@ -134,7 +132,7 @@ export function CarRacingGame({ state, onPlaceBet, onClose, onTopUp, title, erro
                 myBets={myBets}
                 disabled={!bettingOpen || submitting}
               />
-              <BetControls
+              {canBet ? <BetControls
                 amount={clamp(amount, minBet, Math.max(minBet, maxAllowed))}
                 step={rules.betStep}
                 min={minBet}
@@ -144,7 +142,11 @@ export function CarRacingGame({ state, onPlaceBet, onClose, onTopUp, title, erro
                 canBet={bettingOpen && !!selected && maxAllowed >= minBet}
                 submitting={submitting}
                 hint={hint}
-              />
+              /> : (
+                <p className="mx-4 rounded-xl bg-white/[0.07] px-3 py-2 text-center text-xs text-white/60">
+                  Watching only — admins can’t place bets.
+                </p>
+              )}
             </>
           )}
         </div>

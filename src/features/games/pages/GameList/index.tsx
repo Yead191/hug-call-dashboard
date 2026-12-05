@@ -46,7 +46,11 @@ export const GameListPage: React.FC = () => {
         />
       ) : (
         <div className="grid gap-5 xl:grid-cols-2">
-          {games.map((game) => (
+          {games.map((game) => {
+            const enabledWeight = game.options
+              .filter((item) => item.enabled)
+              .reduce((sum, item) => sum + item.weight, 0);
+            return (
             <article
               key={game.gameType}
               className="group relative overflow-hidden rounded-3xl border border-[#362168] bg-gradient-to-br from-[#24134b] via-[#1F1142] to-[#170b36] p-5 shadow-xl transition hover:border-[#6DF8FB]/35"
@@ -58,8 +62,11 @@ export const GameListPage: React.FC = () => {
                     <Gamepad2 className="h-6 w-6" />
                   </div>
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">{game.gameType}</p>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">{game.gameType} · {game.mode ?? "PICK"}</p>
                     <h2 className="mt-1 text-lg font-extrabold text-white">{gameTitle(game.gameType, game.name)}</h2>
+                    <p className="mt-1 text-[11px] text-slate-400">
+                      Game RTP <span className="font-bold text-slate-200">{typeof game.rtpPercent === "number" ? `${game.rtpPercent.toFixed(2)}%` : "—"}</span>
+                    </p>
                   </div>
                 </div>
                 <span
@@ -92,21 +99,18 @@ export const GameListPage: React.FC = () => {
                       game.rtp?.find((item) => item.key === option.key)?.rtpPercent ??
                       option.rtpPercent ??
                       option.rtp ??
-                      (option.weight
-                        ? option.multiplier *
-                          (option.weight /
-                            game.options
-                              .filter((item) => item.enabled)
-                              .reduce((sum, item) => sum + item.weight, 0)) *
-                          100
+                      (option.weight && enabledWeight > 0
+                        ? option.multiplier * (option.weight / enabledWeight) * 100
                         : 0);
                     return (
                       <span
                         key={option.key}
                         className={`inline-flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-[11px] ${
-                          rtp <= 97
-                            ? "border-emerald-500/20 bg-emerald-500/5 text-emerald-200"
-                            : "border-amber-500/25 bg-amber-500/5 text-amber-200"
+                          rtp > 100
+                            ? "border-rose-500/25 bg-rose-500/5 text-rose-200"
+                            : rtp <= 97
+                              ? "border-emerald-500/20 bg-emerald-500/5 text-emerald-200"
+                              : "border-amber-500/25 bg-amber-500/5 text-amber-200"
                         }`}
                       >
                         <span className="h-2 w-2 rounded-full" style={{ backgroundColor: option.color ?? "#6DF8FB" }} />
@@ -125,6 +129,9 @@ export const GameListPage: React.FC = () => {
                   {typeof game.updatedBy === "object" && game.updatedBy?.name ? ` · ${game.updatedBy.name}` : ""}
                 </p>
                 <div className="flex flex-wrap gap-2">
+                  <CardLink to={`/games/${game.gameType.toLowerCase().replace(/_/g, "-")}`}>
+                    Watch
+                  </CardLink>
                   <CardLink to={gamePath(game.gameType, "settings")} icon={<SlidersHorizontal className="h-3.5 w-3.5" />}>
                     Settings
                   </CardLink>
@@ -135,7 +142,8 @@ export const GameListPage: React.FC = () => {
                 </div>
               </div>
             </article>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

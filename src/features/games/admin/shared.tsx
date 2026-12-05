@@ -139,7 +139,12 @@ export function GamePagination({
 }) {
   return (
     <DataTablePagination
-      meta={pagination}
+      meta={pagination ? {
+        page: pagination.page,
+        limit: pagination.limit,
+        total: pagination.total,
+        totalPages: pagination.totalPages ?? pagination.totalPage ?? 1,
+      } : undefined}
       onPageChange={onPageChange}
       onLimitChange={onLimitChange}
       disabled={disabled}

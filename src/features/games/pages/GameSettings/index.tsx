@@ -12,6 +12,7 @@ import { EmptyState } from "@/components/common/EmptyState";
 import { PageLoader } from "@/components/common/PageLoader";
 import type { GameAdminConfig, GameAdminOption } from "@/features/games/game.types";
 import { GameError, GamePageTitle, dateTime, responseError, rtpErrorKeys } from "@/features/games/admin/shared";
+import { previewGameRtp } from "@/features/games/admin/gameConfigMath";
 
 type SettingsDraft = GameAdminConfig;
 type ValidationErrors = Record<string, string>;
@@ -21,6 +22,9 @@ const fieldClass =
 
 function validate(draft: SettingsDraft): ValidationErrors {
   const errors: ValidationErrors = {};
+  const wheel = draft.mode === "WHEEL";
+  const optionLimit = draft.gameType === "CAR_RACING" ? 8 : draft.gameType === "LUCKY_WHEEL" ? 16 : 40;
+  const minimumMultiplier = wheel ? 0 : 1.01;
   const positiveIntegers = ["minBet", "maxBet", "defaultBet", "betStep", "maxBetPerRound"] as const;
   for (const field of positiveIntegers) {
     if (!Number.isInteger(draft[field]) || draft[field] < 1) {
@@ -33,15 +37,15 @@ function validate(draft: SettingsDraft): ValidationErrors {
   if (draft.bettingSeconds < 5 || draft.bettingSeconds > 60) errors.bettingSeconds = "Use 5–60 seconds.";
   if (draft.runningSeconds < 3 || draft.runningSeconds > 30) errors.runningSeconds = "Use 3–30 seconds.";
   if (draft.resultSeconds < 2 || draft.resultSeconds > 15) errors.resultSeconds = "Use 2–15 seconds.";
-  if (draft.options.length < 2 || draft.options.length > 8) errors.options = "Configure between 2 and 8 options.";
+  if (draft.options.length < 2 || draft.options.length > optionLimit) {
+    errors.options = `Configure between 2 and ${optionLimit} options.`;
+  }
   if (draft.options.filter((option) => option.enabled).length < 2) {
     errors.options = "At least two options must be enabled.";
   }
 
   const seen = new Set<string>();
-  const totalWeight = draft.options
-    .filter((option) => option.enabled)
-    .reduce((sum, option) => sum + option.weight, 0);
+  const rtpPreview = previewGameRtp(draft.options, draft.mode);
   draft.options.forEach((option, index) => {
     const prefix = `options.${index}`;
     if (!/^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$/.test(option.key) || option.key.length < 2 || option.key.length > 32) {
@@ -50,8 +54,8 @@ function validate(draft: SettingsDraft): ValidationErrors {
     if (seen.has(option.key)) errors[`${prefix}.key`] = "Option keys must be unique.";
     seen.add(option.key);
     if (!option.name.trim() || option.name.length > 40) errors[`${prefix}.name`] = "Name is required (max 40 characters).";
-    if (!Number.isFinite(option.multiplier) || option.multiplier < 1.01 || option.multiplier > 1000) {
-      errors[`${prefix}.multiplier`] = "Multiplier must be from 1.01 to 1000.";
+    if (!Number.isFinite(option.multiplier) || option.multiplier < minimumMultiplier || option.multiplier > 1000) {
+      errors[`${prefix}.multiplier`] = `Multiplier must be from ${minimumMultiplier} to 1000.`;
     } else if (Math.abs(option.multiplier * 100 - Math.round(option.multiplier * 100)) > 1e-8) {
       errors[`${prefix}.multiplier`] = "Use at most 2 decimal places.";
     }
@@ -72,7 +76,8 @@ function validate(draft: SettingsDraft): ValidationErrors {
       }
     }
   });
-  if (totalWeight <= 0) errors.options = "Enabled options need a positive total weight.";
+  if (rtpPreview.enabledWeight <= 0) errors.options = "Enabled options need a positive total weight.";
+  if (wheel && rtpPreview.gameRtp > 100) errors.wheelRtp = "The wheel's total RTP must be 100% or lower.";
   return errors;
 }
 
@@ -243,12 +248,10 @@ function SettingsEditor({
   }));
   const rtpKeys = serverError ? getRtpErrorKeys(serverError) : [];
   const validation = useMemo(() => validate(draft), [draft]);
-  const enabledWeight = draft.options
-    .filter((option) => option.enabled)
-    .reduce((sum, option) => sum + option.weight, 0);
-  const hasHighRtp = draft.options.some(
-    (option) => option.enabled && enabledWeight > 0 && option.multiplier * (option.weight / enabledWeight) * 100 > 100
-  );
+  const wheel = config.mode === "WHEEL";
+  const rtpPreview = previewGameRtp(draft.options, config.mode);
+  const gameRtp = rtpPreview.gameRtp;
+  const hasHighRtp = rtpPreview.tooHigh.size > 0;
   const dirty = JSON.stringify(changedFields(config, draft)) !== "{}";
   const canSave = canEdit && dirty && !Object.keys(validation).length && !hasHighRtp && !isSaving;
   const normalizedError = serverError ? responseError(serverError) : null;
@@ -271,9 +274,10 @@ function SettingsEditor({
         description="Manage the limits, schedule and option payouts. Configuration changes apply from the next round."
         gameType={config.gameType}
         actions={
-          <div className="flex items-center gap-2 rounded-xl border border-[#362168] bg-[#1F1142] px-3 py-2 text-xs">
-            <span className="text-slate-400">Config version</span>
-            <strong className="text-[#6DF8FB]">{config.version ? `v${config.version}` : "—"}</strong>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-xl border border-[#362168] bg-[#1F1142] px-3 py-2 text-xs text-slate-300">Mode <strong className="text-[#6DF8FB]">{config.mode}</strong></span>
+            <span className="rounded-xl border border-[#362168] bg-[#1F1142] px-3 py-2 text-xs text-slate-300">Config RTP <strong className="text-[#6DF8FB]">{typeof config.rtpPercent === "number" ? `${config.rtpPercent.toFixed(2)}%` : "—"}</strong></span>
+            <span className="rounded-xl border border-[#362168] bg-[#1F1142] px-3 py-2 text-xs text-slate-300">Version <strong className="text-[#6DF8FB]">{config.version ? `v${config.version}` : "—"}</strong></span>
           </div>
         }
       />
@@ -334,7 +338,7 @@ function SettingsEditor({
             <p className="mt-1 text-xs text-slate-400">Current rounds finish with the schedule they started with.</p>
             <div className="mt-4 grid gap-4 sm:grid-cols-3">
               <NumberField label="Betting (5–60s)" value={draft.bettingSeconds} disabled={!canEdit} error={validation.bettingSeconds ?? normalizedError?.fieldErrors.bettingSeconds?.[0]} onChange={(value) => setField("bettingSeconds", value)} />
-              <NumberField label="Race (3–30s)" value={draft.runningSeconds} disabled={!canEdit} error={validation.runningSeconds ?? normalizedError?.fieldErrors.runningSeconds?.[0]} onChange={(value) => setField("runningSeconds", value)} />
+              <NumberField label="Animation (3–30s)" value={draft.runningSeconds} disabled={!canEdit} error={validation.runningSeconds ?? normalizedError?.fieldErrors.runningSeconds?.[0]} onChange={(value) => setField("runningSeconds", value)} />
               <NumberField label="Result (2–15s)" value={draft.resultSeconds} disabled={!canEdit} error={validation.resultSeconds ?? normalizedError?.fieldErrors.resultSeconds?.[0]} onChange={(value) => setField("resultSeconds", value)} />
             </div>
           </section>
@@ -342,19 +346,22 @@ function SettingsEditor({
           <section className="overflow-hidden rounded-2xl border border-[#362168] bg-[#1F1142] shadow-xl">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#362168] p-5">
               <div>
-                <h2 className="font-bold text-white">Game options & payout math</h2>
-                <p className="mt-1 text-xs text-slate-400">RTP = multiplier × chance. Any enabled option above 100% blocks saving.</p>
+                <h2 className="font-bold text-white">{wheel ? "Wheel segments" : config.gameType === "LUCKY_28" ? "Number options" : "Game options"} & payout math</h2>
+                <p className="mt-1 text-xs text-slate-400">
+                  {wheel ? "Wheel RTP is the sum of each enabled segment’s multiplier × chance." : "RTP = multiplier × chance; the highest enabled option sets game RTP."}
+                  {` Game RTP ${gameRtp.toFixed(2)}%; house edge ${(100 - gameRtp).toFixed(2)}%.`}
+                </p>
               </div>
               <button
                 type="button"
-                disabled={!canEdit || draft.options.length >= 8}
+                disabled={!canEdit || draft.options.length >= (config.gameType === "CAR_RACING" ? 8 : wheel ? 16 : 40)}
                 onClick={() => setDraft((current) => ({
                   ...current,
                   options: [...current.options, {
                     key: "",
                     name: "",
                     color: "#6DF8FB",
-                    multiplier: 2,
+                    multiplier: wheel ? 0 : 2,
                     weight: 1,
                     enabled: true,
                     sortOrder: current.options.length + 1,
@@ -366,17 +373,18 @@ function SettingsEditor({
               </button>
             </div>
             {validation.options && <p className="mx-5 mt-3 rounded-lg bg-rose-500/5 px-3 py-2 text-xs text-rose-300">{validation.options}</p>}
+            {validation.wheelRtp && <p className="mx-5 mt-3 rounded-lg bg-rose-500/5 px-3 py-2 text-xs text-rose-300">{validation.wheelRtp}</p>}
             <div className="overflow-x-auto">
               <table className="w-full min-w-[1240px] text-left text-xs">
                 <thead className="bg-[#2A1A50]/60 text-[10px] uppercase tracking-wider text-slate-400">
-                  <tr>{["Vehicle", "Name", "Color", "Image URL", "Multiplier", "Weight", "Chance", "RTP", "House edge", "Enabled", "Order", ""].map((label, index) => <th key={`${label}-${index}`} className="px-3 py-3">{label}</th>)}</tr>
+                  <tr>{[wheel ? "Segment" : config.gameType === "LUCKY_28" ? "Number" : "Option", "Name", "Color", "Image URL", "Multiplier", "Weight", "Chance", wheel ? "RTP share" : "RTP", ...(wheel ? [] : ["House edge"]), "Enabled", "Order", ""].map((label, index) => <th key={`${label}-${index}`} className="px-3 py-3">{label}</th>)}</tr>
                 </thead>
                 <tbody className="divide-y divide-[#362168]/60">
                   {draft.options.map((option, index) => {
-                    const chance = option.enabled && enabledWeight > 0 ? (option.weight / enabledWeight) * 100 : 0;
-                    const rtp = chance * option.multiplier;
+                    const row = rtpPreview.rows.get(option.key) ?? { chance: 0, rtp: 0 };
+                    const { chance, rtp } = row;
                     const original = config.options.some((item) => item.key === option.key);
-                    const highlighted = rtpKeys.includes(option.key) || (option.enabled && rtp > 100);
+                    const highlighted = rtpKeys.includes(option.key) || rtpPreview.tooHigh.has(option.key);
                     return (
                       <tr key={`${option.key}-${index}`} className={highlighted ? "bg-rose-500/5" : ""}>
                         <td className="px-3 py-3 align-top">
@@ -396,7 +404,7 @@ function SettingsEditor({
                           <FieldError message={validation[`options.${index}.image`] ?? normalizedError?.fieldErrors[`options.${index}.image`]?.[0]} />
                         </td>
                         <td className="px-3 py-3 align-top">
-                          <NumberInput value={option.multiplier} min={1.01} max={1000} step={0.01} disabled={!canEdit} onChange={(value) => updateOption(index, { multiplier: value })} className="w-24" />
+                          <NumberInput value={option.multiplier} min={wheel ? 0 : 1.01} max={1000} step={0.01} disabled={!canEdit} onChange={(value) => updateOption(index, { multiplier: value })} className="w-24" />
                           <FieldError message={validation[`options.${index}.multiplier`] ?? normalizedError?.fieldErrors[`options.${index}.multiplier`]?.[0]} />
                         </td>
                         <td className="px-3 py-3 align-top">
@@ -405,7 +413,7 @@ function SettingsEditor({
                         </td>
                         <td className="px-3 py-3 font-mono text-slate-300">{chance.toFixed(2)}%</td>
                         <td className={`px-3 py-3 font-mono font-bold ${highlighted ? "text-rose-300" : rtp <= 97 ? "text-emerald-300" : "text-amber-300"}`}>{rtp.toFixed(2)}%</td>
-                        <td className="px-3 py-3 font-mono text-slate-400">{(100 - rtp).toFixed(2)}%</td>
+                        {!wheel && <td className="px-3 py-3 font-mono text-slate-400">{(100 - rtp).toFixed(2)}%</td>}
                         <td className="px-3 py-3">
                           <input type="checkbox" checked={option.enabled} disabled={!canEdit} onChange={(event) => updateOption(index, { enabled: event.target.checked })} className="h-4 w-4 accent-[#6DF8FB]" aria-label={`Enable ${option.name}`} />
                         </td>
@@ -433,7 +441,7 @@ function SettingsEditor({
                 </tbody>
               </table>
             </div>
-            {hasHighRtp && <p className="border-t border-rose-500/20 bg-rose-500/5 px-5 py-3 text-xs font-semibold text-rose-300">RTP above 100% is not permitted. Correct the highlighted option before saving.</p>}
+            {hasHighRtp && <p className="border-t border-rose-500/20 bg-rose-500/5 px-5 py-3 text-xs font-semibold text-rose-300">{wheel ? "Total wheel RTP above 100% is not permitted." : "An option RTP above 100% is not permitted."} Correct the highlighted option(s) before saving.</p>}
           </section>
         </div>
 

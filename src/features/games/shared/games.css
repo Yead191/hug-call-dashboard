@@ -1,0 +1,56 @@
+/* Keyframes used by every game component (Tailwind classes reference them by name). */
+
+@keyframes hg-road {
+  from { background-position-y: 0; }
+  to { background-position-y: 48px; }
+}
+
+@keyframes hg-pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  70% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+@keyframes hg-glow {
+  0%, 100% { filter: drop-shadow(0 0 6px rgba(103, 243, 255, 0.9)); }
+  50% { filter: drop-shadow(0 0 16px rgba(103, 243, 255, 1)); }
+}
+
+@keyframes hg-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-1px); }
+  75% { transform: translateX(1px); }
+}
+
+@keyframes hg-tick {
+  0% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+.hg-no-select {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Lucky Wheel: light bulbs around the rim. */
+@keyframes hg-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+/* Lucky 28: balls tumbling in the machine. */
+@keyframes hg-tumble {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(6px, -10px) rotate(90deg); }
+  50% { transform: translate(-4px, -16px) rotate(180deg); }
+  75% { transform: translate(-8px, -6px) rotate(270deg); }
+  100% { transform: translate(0, 0) rotate(360deg); }
+}
+
+/* Lucky 28: a drawn ball dropping into the tray. */
+@keyframes hg-drop {
+  0% { transform: translateY(-40px) scale(0.5); opacity: 0; }
+  60% { transform: translateY(4px) scale(1.08); opacity: 1; }
+  100% { transform: translateY(0) scale(1); }
+}

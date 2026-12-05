@@ -8,24 +8,41 @@ import { APP_CONFIG } from "@/config/app.config";
 import { useAuth } from "@/hooks/useAuth";
 import { authStorage } from "@/services/auth/auth-storage";
 import { setPublicGameAccessToken } from "@/services/auth/public-game-token";
-import { CarRacingGame, newIdempotencyKey } from "@/features/games/car-racing";
+import { CarRacingGame } from "@/features/games/car-racing";
+import { LuckyWheelGame } from "@/features/games/lucky-wheel/components/LuckyWheelGame";
+import { Lucky28Game } from "@/features/games/lucky-28/components/Lucky28Game";
+import { newIdempotencyKey } from "@/features/games/shared/utils";
+import type { CarRacingViewState, RacePlan } from "@/features/games/car-racing/types";
+import type { LuckyWheelViewState, WheelPlan } from "@/features/games/lucky-wheel/types";
+import type { DrawPlan, Lucky28ViewState } from "@/features/games/lucky-28/types";
 import type {
-  CarRacingViewState,
+  GameRound,
+  GameViewState,
+  GameOption,
+  MyBet,
   PlaceBetInput,
   PlaceBetOutcome,
-  Round,
-} from "@/features/games/car-racing/types";
+  Pool,
+  RecentResult,
+  TopWinner,
+} from "@/features/games/shared/types";
 import type { GameStateSnapshot } from "@/features/games/game.types";
 
-type LiveAction =
-  | { type: "snapshot"; snapshot: GameStateSnapshot }
-  | { type: "round.started"; round: Round }
-  | { type: "round.running"; round: Round }
-  | { type: "round.result"; round: Round; topWinners?: CarRacingViewState["topWinners"] }
-  | { type: "pool"; pool?: CarRacingViewState["pool"]; playing?: number }
-  | { type: "settled"; settled: NonNullable<CarRacingViewState["settled"]> };
+type GameType = "CAR_RACING" | "LUCKY_WHEEL" | "LUCKY_28";
+type GamePlan = RacePlan | WheelPlan | DrawPlan;
+type LiveRound = GameRound<GamePlan>;
+type LiveState = GameViewState<GamePlan>;
+type LiveSnapshot = GameStateSnapshot<GamePlan>;
 
-function stateFromSnapshot(snapshot: GameStateSnapshot): CarRacingViewState {
+type LiveAction =
+  | { type: "snapshot"; snapshot: LiveSnapshot }
+  | { type: "round.started"; round: LiveRound }
+  | { type: "round.running"; round: LiveRound }
+  | { type: "round.result"; round: LiveRound; topWinners?: TopWinner[] }
+  | { type: "pool"; pool?: Pool; playing?: number }
+  | { type: "settled"; settled: NonNullable<LiveState["settled"]> };
+
+function stateFromSnapshot(snapshot: LiveSnapshot): LiveState {
   return {
     rules: snapshot.game,
     round: snapshot.round,
@@ -34,26 +51,29 @@ function stateFromSnapshot(snapshot: GameStateSnapshot): CarRacingViewState {
     balance: snapshot.balance,
     recentResults: snapshot.recentResults,
     playing: snapshot.playing,
-    serverOffsetMs: new Date(snapshot.serverTime).getTime() - Date.now(),
+    serverOffsetMs: Date.parse(snapshot.serverTime) - Date.now(),
     settled: snapshot.settled,
     topWinners: snapshot.topWinners,
     lastWin: snapshot.lastWin,
   };
 }
 
-function liveReducer(state: CarRacingViewState, action: LiveAction): CarRacingViewState {
+function isSettled(value: unknown) {
+  return value === null ||
+    (isRecord(value) &&
+      typeof value.roundId === "string" &&
+      typeof value.won === "boolean" &&
+      Number.isFinite(value.totalBet) &&
+      Number.isFinite(value.payout) &&
+      (value.balance === null || Number.isFinite(value.balance)));
+}
+
+function liveReducer(state: LiveState, action: LiveAction): LiveState {
   switch (action.type) {
     case "snapshot":
       return stateFromSnapshot(action.snapshot);
     case "round.started":
-      return {
-        ...state,
-        round: action.round,
-        pool: {},
-        myBets: [],
-        settled: null,
-        topWinners: [],
-      };
+      return { ...state, round: action.round, pool: {}, myBets: [], settled: null, topWinners: [] };
     case "round.running":
       return { ...state, round: action.round };
     case "round.result":
@@ -73,11 +93,7 @@ function liveReducer(state: CarRacingViewState, action: LiveAction): CarRacingVi
         ...(action.playing !== undefined ? { playing: action.playing } : {}),
       };
     case "settled":
-      return {
-        ...state,
-        settled: action.settled,
-        balance: action.settled.balance ?? state.balance,
-      };
+      return { ...state, settled: action.settled, balance: action.settled.balance ?? state.balance };
   }
 }
 
@@ -85,39 +101,122 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value && typeof value === "object" && !Array.isArray(value));
 }
 
-function isRound(value: unknown): value is Round {
+function isPool(value: unknown): value is Pool {
+  return isRecord(value) && Object.values(value).every(
+    (item) => isRecord(item) && Number.isFinite(item.amount) && Number.isFinite(item.players),
+  );
+}
+
+function isGameOption(value: unknown): value is GameOption {
+  return isRecord(value) &&
+    typeof value.key === "string" &&
+    typeof value.name === "string" &&
+    Number.isFinite(value.multiplier) &&
+    Number.isFinite(value.probability) &&
+    (value.color === undefined || typeof value.color === "string") &&
+    (value.image === undefined || typeof value.image === "string");
+}
+
+function isMyBet(value: unknown): value is MyBet {
+  return isRecord(value) &&
+    typeof value.option === "string" &&
+    Number.isFinite(value.amount) &&
+    Number.isFinite(value.payout) &&
+    ["PENDING", "WON", "LOST"].includes(String(value.status));
+}
+
+function isRecentResult(value: unknown): value is RecentResult {
+  return isRecord(value) &&
+    typeof value.roundId === "string" &&
+    typeof value.roundNo === "number" &&
+    (value.winner === null || typeof value.winner === "string");
+}
+
+function isGamePlan(value: unknown, gameType: GameType): value is GamePlan {
   if (!isRecord(value)) return false;
+  if (gameType === "CAR_RACING") {
+    return Array.isArray(value.ranking) &&
+      value.ranking.every((key) => typeof key === "string") &&
+      Array.isArray(value.checkpoints) &&
+      value.checkpoints.every((point) => typeof point === "number") &&
+      isRecord(value.progress) &&
+      Object.values(value.progress).every((positions) =>
+        Array.isArray(positions) && positions.every((position) => Number.isFinite(position)),
+      );
+  }
+  if (gameType === "LUCKY_WHEEL") {
+    return Number.isInteger(value.segmentIndex) &&
+      Number.isFinite(value.spins) &&
+      Number.isFinite(value.offset) &&
+      Number(value.offset) >= 0 &&
+      Number(value.offset) <= 1;
+  }
+  return Array.isArray(value.decoys) && value.decoys.every((key) => typeof key === "string");
+}
+
+function isRound(value: unknown, gameType: GameType): value is LiveRound {
+  if (!isRecord(value)) return false;
+  const validPhase = ["BETTING", "RUNNING", "RESULT", "ENDED"].includes(String(value.phase));
+  const validDates = ["startedAt", "betEndAt", "runEndAt", "resultEndAt"].every(
+    (key) => typeof value[key] === "string" && Number.isFinite(Date.parse(value[key] as string)),
+  );
   return (
     typeof value.roundId === "string" &&
     typeof value.roundNo === "number" &&
-    ["BETTING", "RUNNING", "RESULT", "ENDED"].includes(String(value.phase)) &&
-    typeof value.startedAt === "string" &&
-    typeof value.betEndAt === "string" &&
-    typeof value.runEndAt === "string" &&
-    Array.isArray(value.options)
+    validPhase &&
+    validDates &&
+    Array.isArray(value.options) &&
+    value.options.every(isGameOption) &&
+    typeof value.minBet === "number" &&
+    typeof value.maxBet === "number" &&
+    typeof value.maxBetPerRound === "number" &&
+    typeof value.seedHash === "string" &&
+    (value.winner === null || typeof value.winner === "string") &&
+    (value.plan === null || isGamePlan(value.plan, gameType))
   );
 }
 
-function isSnapshot(value: unknown): value is GameStateSnapshot {
+function isSnapshot(value: unknown, gameType: GameType): value is LiveSnapshot {
   if (!isRecord(value) || !isRecord(value.game)) return false;
+  const expectedMode = gameType === "LUCKY_WHEEL" ? "WHEEL" : "PICK";
+  const game = value.game;
+  const numericRules = [
+    "minBet",
+    "maxBet",
+    "defaultBet",
+    "betStep",
+    "maxBetPerRound",
+    "bettingSeconds",
+    "runningSeconds",
+    "resultSeconds",
+  ];
   return (
-    typeof value.game.gameType === "string" &&
-    typeof value.game.enabled === "boolean" &&
-    Array.isArray(value.game.options) &&
-    (value.round === null || isRound(value.round)) &&
+    game.gameType === gameType &&
+    game.mode === expectedMode &&
+    typeof game.enabled === "boolean" &&
+    numericRules.every((key) => Number.isFinite(game[key])) &&
+    Array.isArray(game.options) &&
+    game.options.every(isGameOption) &&
+    (value.round === null || isRound(value.round, gameType)) &&
     typeof value.serverTime === "string" &&
-    isRecord(value.pool) &&
+    Number.isFinite(Date.parse(value.serverTime)) &&
+    isPool(value.pool) &&
     Array.isArray(value.myBets) &&
-    typeof value.balance === "number" &&
+    value.myBets.every(isMyBet) &&
+    Number.isFinite(value.balance) &&
     Array.isArray(value.recentResults) &&
-    typeof value.playing === "number"
+    value.recentResults.every(isRecentResult) &&
+    Number.isFinite(value.playing) &&
+    (value.settled === undefined || isSettled(value.settled)) &&
+    (value.topWinners === undefined || isTopWinners(value.topWinners)) &&
+    (value.lastWin === undefined || Number.isFinite(value.lastWin))
   );
 }
 
-function snapshotFromSocket(payload: unknown): GameStateSnapshot | null {
+function snapshotFromSocket(payload: unknown, gameType: GameType): LiveSnapshot | null {
   if (!isRecord(payload)) return null;
   const data = isRecord(payload.data) ? payload.data : payload;
-  return isSnapshot(data) ? data : null;
+  return isSnapshot(data, gameType) ? data : null;
 }
 
 function eventRecord(payload: unknown): Record<string, unknown> | null {
@@ -125,10 +224,17 @@ function eventRecord(payload: unknown): Record<string, unknown> | null {
   return isRecord(payload.data) ? payload.data : payload;
 }
 
-function roundFromEvent(payload: unknown): Round | null {
+function roundFromEvent(payload: unknown, gameType: GameType): LiveRound | null {
   const event = eventRecord(payload);
   if (!event) return null;
-  return isRound(event.round) ? event.round : isRound(event) ? event : null;
+  return isRound(event.round, gameType) ? event.round : isRound(event, gameType) ? event : null;
+}
+
+function isTopWinners(value: unknown): value is TopWinner[] {
+  return Array.isArray(value) && value.every(
+    (winner) => isRecord(winner) && typeof winner.payout === "number" &&
+      (winner.user === null || (isRecord(winner.user) && typeof winner.user.name === "string")),
+  );
 }
 
 function readFragmentToken() {
@@ -136,38 +242,44 @@ function readFragmentToken() {
   return new URLSearchParams(window.location.hash.replace(/^#/, "")).get("token");
 }
 
+const GAME_SLUGS: Record<string, GameType> = {
+  "car-racing": "CAR_RACING",
+  "lucky-wheel": "LUCKY_WHEEL",
+  "lucky-28": "LUCKY_28",
+};
+
 export const PublicCarRacingPage: React.FC = () => {
   const { gameSlug = "" } = useParams<{ gameSlug: string }>();
-  const { accessToken: sessionToken } = useAuth();
+  const { accessToken: sessionToken, role } = useAuth();
   const [initialAuth] = useState(() => {
-    const fragment = readFragmentToken();
-    const token = fragment || sessionToken || authStorage.getAccessToken() || "";
+    const fragmentToken = readFragmentToken();
+    const token = fragmentToken || sessionToken || authStorage.getAccessToken() || "";
     setPublicGameAccessToken(token || null);
-    return { token, fromFragment: Boolean(fragment) };
+    return { token, fromFragment: Boolean(fragmentToken) };
   });
   const accessToken = initialAuth.token;
-  const fragmentToken = initialAuth.fromFragment;
-  const gameType = gameSlug.replace(/-/g, "_").toUpperCase();
+  const gameType = GAME_SLUGS[gameSlug];
+  const canBet = role !== "SUPER_ADMIN" && role !== "SUB_ADMIN" && role !== "ADMIN";
   const {
     data: response,
     isLoading,
     error,
     refetch,
   } = useGetPlayerGameStateQuery(
-    { gameType },
-    { skip: !accessToken || gameType !== "CAR_RACING", refetchOnReconnect: true, refetchOnFocus: true }
+    { gameType: gameType ?? "" },
+    { skip: !accessToken || !gameType, refetchOnReconnect: true, refetchOnFocus: true },
   );
   const [placeBetMutation] = usePlacePlayerGameBetMutation();
 
   useEffect(() => {
-    if (fragmentToken) {
+    if (initialAuth.fromFragment) {
       window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
     }
     return () => setPublicGameAccessToken(null);
-  }, [fragmentToken]);
+  }, [initialAuth.fromFragment]);
 
-  if (gameType !== "CAR_RACING") {
-    return <PublicError title="Game not available" message="This public page currently supports Car Racing only." />;
+  if (!gameType) {
+    return <PublicError title="Game not available" message="This public page does not support the requested game." />;
   }
   if (!accessToken) {
     return <PublicError title="Sign-in required" message="Open this game from HugCall or provide a valid WebView access token." />;
@@ -175,7 +287,7 @@ export const PublicCarRacingPage: React.FC = () => {
   if (isLoading) {
     return (
       <div className="grid min-h-[100dvh] place-items-center bg-[#0d0624] text-white">
-        <div className="flex items-center gap-3 text-sm text-slate-300"><Loader2 className="h-5 w-5 animate-spin text-[#6DF8FB]" /> Connecting to Car Racing…</div>
+        <div className="flex items-center gap-3 text-sm text-slate-300"><Loader2 className="h-5 w-5 animate-spin text-[#6DF8FB]" /> Connecting to game…</div>
       </div>
     );
   }
@@ -184,57 +296,58 @@ export const PublicCarRacingPage: React.FC = () => {
     return <PublicError title="Unable to load game" message={info.message} />;
   }
   const snapshot = response?.data;
-  if (!snapshot) return <PublicError title="Game unavailable" message="The server returned no current game state." />;
+  if (!snapshot || !isSnapshot(snapshot, gameType)) {
+    return <PublicError title="Game unavailable" message="The server returned an invalid game state." />;
+  }
+
+  const refreshSnapshot = async () => {
+    const result = await refetch();
+    const latest = result.data?.data;
+    return latest && isSnapshot(latest, gameType) ? latest : undefined;
+  };
+  const placeBet = async (input: PlaceBetInput): Promise<PlaceBetOutcome> => {
+    const result = await placeBetMutation({
+      gameType,
+      ...input,
+      idempotencyKey: newIdempotencyKey(),
+      source: { type: "OTHER", id: "WEBVIEW" },
+    }).unwrap();
+    return { ok: true, ...result.data };
+  };
 
   return (
-    <LiveCarRacing
+    <LiveGame
+      key={gameType}
       gameType={gameType}
       accessToken={accessToken}
+      canBet={canBet}
       initialSnapshot={snapshot}
-      refreshSnapshot={async () => {
-        const result = await refetch();
-        return result.data?.data;
-      }}
-      placeBet={async (input) => {
-        const result = await placeBetMutation({
-          gameType,
-          ...input,
-          idempotencyKey: newIdempotencyKey(),
-          source: { type: "OTHER", id: "WEBVIEW" },
-        }).unwrap();
-        return {
-          ok: true,
-          ...(typeof result.data.balance === "number" ? { balance: result.data.balance } : {}),
-          ...(typeof result.data.optionTotal === "number" ? { optionTotal: result.data.optionTotal } : {}),
-        };
-      }}
+      refreshSnapshot={refreshSnapshot}
+      placeBet={placeBet}
     />
   );
 };
 
-function LiveCarRacing({
+function LiveGame({
   gameType,
   accessToken,
+  canBet,
   initialSnapshot,
   refreshSnapshot,
   placeBet,
 }: {
-  gameType: string;
+  gameType: GameType;
   accessToken: string;
-  initialSnapshot: GameStateSnapshot;
-  refreshSnapshot: () => Promise<GameStateSnapshot | undefined>;
+  canBet: boolean;
+  initialSnapshot: LiveSnapshot;
+  refreshSnapshot: () => Promise<LiveSnapshot | undefined>;
   placeBet: (input: PlaceBetInput) => Promise<PlaceBetOutcome>;
 }) {
-  const [state, dispatch] = useReducer(
-    liveReducer,
-    initialSnapshot,
-    stateFromSnapshot
-  );
+  const [state, dispatch] = useReducer(liveReducer, initialSnapshot, stateFromSnapshot);
   const [connection, setConnection] = useState<"connecting" | "connected" | "disconnected">("connecting");
 
   useEffect(() => {
-    const socketOrigin = new URL(APP_CONFIG.apiUrl).origin;
-    const socket = io(socketOrigin, {
+    const socket = io(new URL(APP_CONFIG.apiUrl).origin, {
       auth: { token: accessToken },
       reconnection: true,
       reconnectionAttempts: Infinity,
@@ -244,35 +357,34 @@ function LiveCarRacing({
     const join = () => {
       setConnection("connected");
       socket.emit("game:join", { gameType }, (ack: unknown) => {
-        const snapshot = snapshotFromSocket(ack);
-        if (snapshot) dispatch({ type: "snapshot", snapshot });
+        const joined = snapshotFromSocket(ack, gameType);
+        if (joined) dispatch({ type: "snapshot", snapshot: joined });
       });
     };
     const onDisconnect = () => setConnection("disconnected");
     const onConnectError = () => setConnection("disconnected");
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible" && socket.connected) join();
+    };
     const onRoundStarted = (payload: unknown) => {
-      const round = roundFromEvent(payload);
+      const round = roundFromEvent(payload, gameType);
       if (round) dispatch({ type: "round.started", round });
     };
     const onRoundRunning = (payload: unknown) => {
-      const round = roundFromEvent(payload);
+      const round = roundFromEvent(payload, gameType);
       if (round) dispatch({ type: "round.running", round });
     };
     const onRoundResult = (payload: unknown) => {
-      const round = roundFromEvent(payload);
+      const round = roundFromEvent(payload, gameType);
       if (!round) return;
       const event = eventRecord(payload);
-      const topWinners = event && Array.isArray(event.topWinners)
-        ? event.topWinners as CarRacingViewState["topWinners"]
-        : undefined;
+      const topWinners = event && isTopWinners(event.topWinners) ? event.topWinners : undefined;
       dispatch({ type: "round.result", round, topWinners });
     };
     const onPool = (payload: unknown) => {
       const event = eventRecord(payload);
       if (!event) return;
-      const pool = isRecord(event.pool)
-        ? event.pool as CarRacingViewState["pool"]
-        : undefined;
+      const pool = isPool(event.pool) ? event.pool : undefined;
       const playing = typeof event.playing === "number" ? event.playing : undefined;
       dispatch({ type: "pool", pool, playing });
     };
@@ -280,6 +392,7 @@ function LiveCarRacing({
       const event = eventRecord(payload);
       if (!event || typeof event.roundId !== "string" || typeof event.won !== "boolean") return;
       if (typeof event.totalBet !== "number" || typeof event.payout !== "number") return;
+      if (event.balance !== undefined && event.balance !== null && typeof event.balance !== "number") return;
       dispatch({
         type: "settled",
         settled: {
@@ -292,6 +405,9 @@ function LiveCarRacing({
       });
     };
 
+    const heartbeat = window.setInterval(() => {
+      if (socket.connected) socket.emit("game:heartbeat", { gameType });
+    }, 20000);
     socket.on("connect", join);
     socket.on("disconnect", onDisconnect);
     socket.on("connect_error", onConnectError);
@@ -300,7 +416,11 @@ function LiveCarRacing({
     socket.on("game.round.running", onRoundRunning);
     socket.on("game.round.result", onRoundResult);
     socket.on("game.bet.settled", onBetSettled);
+    document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
+      window.clearInterval(heartbeat);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      if (socket.connected) socket.emit("game:leave", { gameType });
       socket.disconnect();
     };
   }, [accessToken, gameType]);
@@ -321,6 +441,15 @@ function LiveCarRacing({
     }
   };
 
+  let gameScreen: React.ReactNode;
+  if (gameType === "CAR_RACING") {
+    gameScreen = <CarRacingGame key={state.round?.roundId ?? "waiting"} state={state as CarRacingViewState} onPlaceBet={onPlaceBet} canBet={canBet} title="Car Racing" />;
+  } else if (gameType === "LUCKY_WHEEL") {
+    gameScreen = <LuckyWheelGame key={state.round?.roundId ?? "waiting"} state={state as LuckyWheelViewState} onPlaceBet={onPlaceBet} canBet={canBet} title="Lucky Wheel" />;
+  } else {
+    gameScreen = <Lucky28Game key={state.round?.roundId ?? "waiting"} state={state as Lucky28ViewState} onPlaceBet={onPlaceBet} canBet={canBet} title="Lucky 28" />;
+  }
+
   return (
     <div className="min-h-[100dvh] bg-[#0d0624] sm:flex sm:items-center sm:justify-center sm:px-4 sm:py-6">
       <div className="relative mx-auto h-[100dvh] w-full max-w-md sm:h-[min(900px,calc(100dvh-3rem))]">
@@ -328,7 +457,7 @@ function LiveCarRacing({
           {connection === "connected" ? <Wifi className="h-3 w-3 text-emerald-400" /> : <WifiOff className="h-3 w-3 text-amber-300" />}
           {connection === "connected" ? "Live" : connection === "connecting" ? "Connecting" : "Reconnecting"}
         </div>
-        <CarRacingGame key={state.round?.roundId ?? "waiting"} state={state} onPlaceBet={onPlaceBet} title="Car Racing" />
+        {gameScreen}
       </div>
     </div>
   );
