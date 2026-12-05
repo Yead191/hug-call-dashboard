@@ -12,12 +12,14 @@ import { ApiResponse } from "./api.types";
 import { AuthMode, AuthTokensPayload } from "@/types/auth.types";
 import { ALL_API_TAGS } from "./apiTags";
 import { handleMockRequest } from "./mockDataStore";
+import { getPublicGameAccessToken } from "@/services/auth/public-game-token";
 
 export interface CustomQueryArgs {
   url: string;
   method?: string;
   body?: unknown;
   params?: unknown;
+  headers?: HeadersInit;
 }
 
 interface AuthSliceSnapshot {
@@ -33,6 +35,7 @@ const REAL_API_PATHS = [
   "/auth/admin-login",
   "/auth/refresh-token",
   "/user/profile",
+  "/games/",
 ] as const;
 
 function normalizePath(url: string): string {
@@ -58,9 +61,15 @@ const rawFetchBaseQuery = fetchBaseQuery({
       return headers;
     }
 
+    if (endpoint === "getPlayerGameState" || endpoint === "placePlayerGameBet") {
+      const publicGameToken = getPublicGameAccessToken();
+      if (publicGameToken) headers.set("Authorization", `Bearer ${publicGameToken}`);
+      return headers;
+    }
+
     const state = getState() as AuthSliceSnapshot;
     const token = state.auth?.accessToken ?? authStorage.getAccessToken();
-    if (token) {
+    if (token && !headers.has("Authorization")) {
       headers.set("Authorization", `Bearer ${token}`);
     }
     return headers;
@@ -193,6 +202,7 @@ export const baseQueryWithReauth: BaseQueryFn<
           method: args.method,
           body: args.body,
           params: args.params as FetchArgs["params"],
+        headers: args.headers,
         };
 
   let result = normalizeFailurePayload(
@@ -200,7 +210,13 @@ export const baseQueryWithReauth: BaseQueryFn<
   );
 
   // Refresh only on 401 from protected endpoints (never on login or refresh itself)
-  if (result.error?.status === 401 && !isPublicAuthPath(path)) {
+  const isPublicPlayerGameRequest =
+    api.endpoint === "getPlayerGameState" || api.endpoint === "placePlayerGameBet";
+  if (
+    result.error?.status === 401 &&
+    !isPublicAuthPath(path) &&
+    !isPublicPlayerGameRequest
+  ) {
     const state = api.getState() as AuthSliceSnapshot;
     if (state.auth?.authMode === "demo") {
       return result;

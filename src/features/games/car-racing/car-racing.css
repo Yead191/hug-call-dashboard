@@ -1,0 +1,34 @@
+/* Keyframes used by the Car Racing components (Tailwind classes reference them by name). */
+
+@keyframes cr-road {
+  from { background-position-y: 0; }
+  to { background-position-y: 48px; }
+}
+
+@keyframes cr-pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  70% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+@keyframes cr-glow {
+  0%, 100% { filter: drop-shadow(0 0 6px rgba(103, 243, 255, 0.9)); }
+  50% { filter: drop-shadow(0 0 16px rgba(103, 243, 255, 1)); }
+}
+
+@keyframes cr-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-1px); }
+  75% { transform: translateX(1px); }
+}
+
+@keyframes cr-tick {
+  0% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+.cr-no-select {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}

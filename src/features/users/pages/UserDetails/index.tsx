@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { ArrowLeft, UserX } from "lucide-react";
+import { ArrowLeft, ExternalLink, UserX } from "lucide-react";
 import {
   getUserById,
   adjustUserDiamonds,
@@ -32,7 +32,7 @@ import {
   UserActivityTab,
 } from "./components";
 
-type UserTab = "overview" | "calls" | "wallet" | "reports" | "activity";
+type UserTab = "overview" | "calls" | "wallet" | "reports" | "activity" | "game-history";
 
 export const UserDetailsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -180,13 +180,22 @@ export const UserDetailsPage: React.FC = () => {
 
       {/* Navigation Tabs */}
       <div className="flex items-center gap-2 border-b border-[#362168] overflow-x-auto pb-1">
-        {tabs.map((tab) => {
+        {[
+          ...tabs,
+          { id: "game-history" as const, label: "Game history" },
+        ].map((tab) => {
           const isActive = activeTab === tab.id;
           return (
             <button
               key={tab.id}
               type="button"
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => {
+                if (tab.id === "game-history") {
+                  navigate(`/games/CAR_RACING/players/${encodeURIComponent(user.id)}`);
+                } else {
+                  setActiveTab(tab.id);
+                }
+              }}
               className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold transition-all border-b-2 -mb-[2px] cursor-pointer shrink-0 ${
                 isActive
                   ? "border-[#6DF8FB] text-[#6DF8FB]"
@@ -194,6 +203,7 @@ export const UserDetailsPage: React.FC = () => {
               }`}
             >
               <span>{tab.label}</span>
+              {tab.id === "game-history" && <ExternalLink className="h-3 w-3" />}
               {tab.count !== undefined && (
                 <span
                   className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${

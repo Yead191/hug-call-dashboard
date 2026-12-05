@@ -105,7 +105,7 @@ export const NAVIGATION_ITEMS: NavItemConfig[] = [
     path: ROUTES.GAMES,
     icon: Gamepad2,
     group: "BROADCASTING",
-    allowedRoles: ["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"],
+    allowedRoles: ["SUPER_ADMIN", "SUB_ADMIN"],
     requiredPermissions: ["games:view"],
   },
 

@@ -17,3 +17,4 @@ export * from "./diamondPackagesApi";
 export * from "./notificationsApi";
 export * from "./auditLogsApi";
 export * from "./settingsApi";
+export * from "./gamesApi";

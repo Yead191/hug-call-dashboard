@@ -23,6 +23,7 @@ const ForgotPasswordPage = lazy(() => import("@/features/auth/pages/ForgotPasswo
 const VerifyOtpPage = lazy(() => import("@/features/auth/pages/VerifyOtp"));
 const ResetPasswordPage = lazy(() => import("@/features/auth/pages/ResetPassword"));
 const DashboardRouter = lazy(() => import("@/features/dashboard/pages/DashboardRouter"));
+const PublicCarRacingPage = lazy(() => import("@/features/games/pages/PublicCarRacing"));
 
 const UserListPage = lazy(() => import("@/features/users"));
 const UserDetailsPage = lazy(() =>
@@ -49,6 +50,12 @@ const VerificationQueuePage = lazy(() => import("@/features/verification"));
 const PartyRoomListPage = lazy(() => import("@/features/party-rooms/pages/PartyRoomList"));
 const PartyRoomDetailsPage = lazy(() => import("@/features/party-rooms/pages/PartyRoomDetails"));
 const GameListPage = lazy(() => import("@/features/games/pages/GameList"));
+const GameSettingsPage = lazy(() => import("@/features/games/pages/GameSettings"));
+const GameReportsPage = lazy(() => import("@/features/games/pages/GameReports"));
+const GameRoundsPage = lazy(() => import("@/features/games/pages/GameRounds"));
+const GameRoundDetailsPage = lazy(() => import("@/features/games/pages/GameRoundDetails"));
+const GamePlayerHistoryPage = lazy(() => import("@/features/games/pages/GamePlayerHistory"));
+const GameBlockedPlayersPage = lazy(() => import("@/features/games/pages/GameBlockedPlayers"));
 const BanListPage = lazy(() => import("@/features/bans/pages/BanList"));
 const SuspensionListPage = lazy(() => import("@/features/suspensions/pages/SuspensionList"));
 const AgencyHostListPage = lazy(() => import("@/features/agency/pages/HostManagement"));
@@ -70,6 +77,9 @@ const guard = (allowedRoles: Role | Role[], permission?: Permission) => (
 );
 
 export const router = createBrowserRouter([
+  // Public WebView game route. This is intentionally outside auth and dashboard layouts.
+  { path: "/games/:gameSlug", element: <PublicCarRacingPage /> },
+
   // Public Authentication Routes
   {
     element: <PublicOnlyRoute />,
@@ -144,8 +154,16 @@ export const router = createBrowserRouter([
             ],
           },
           {
-            element: guard(["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"], "games:view"),
-            children: [{ path: ROUTES.GAMES, element: <GameListPage /> }],
+            element: guard(["SUPER_ADMIN", "SUB_ADMIN"], "games:view"),
+            children: [
+              { path: ROUTES.GAMES, element: <GameListPage /> },
+              { path: "/games/blocks", element: <GameBlockedPlayersPage /> },
+              { path: "/games/:gameType/settings", element: <GameSettingsPage /> },
+              { path: "/games/:gameType/reports", element: <GameReportsPage /> },
+              { path: "/games/:gameType/rounds", element: <GameRoundsPage /> },
+              { path: "/games/:gameType/rounds/:roundId", element: <GameRoundDetailsPage /> },
+              { path: "/games/:gameType/players/:userId", element: <GamePlayerHistoryPage /> },
+            ],
           },
           {
             element: guard(["SUPER_ADMIN"], "diamond_packages:view"),
