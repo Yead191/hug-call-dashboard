@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Search, User, Video, Shield, ArrowRight, X } from "lucide-react";
 import { ROUTES } from "@/routes/routePaths";
+import { useAuth } from "@/hooks/useAuth";
 
 export interface GlobalSearchProps {
   isOpen: boolean;
@@ -12,6 +13,7 @@ export interface GlobalSearchProps {
 export const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose }) => {
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -29,7 +31,9 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose }) =
   }, [isOpen, onClose]);
 
   const quickLinks = [
-    { label: "User Management", path: ROUTES.USERS, icon: User, category: "Navigation" },
+    ...(user?.role === "SUPER_ADMIN" || user?.role === "SUB_ADMIN"
+      ? [{ label: "User Management", path: ROUTES.USERS, icon: User, category: "Navigation" }]
+      : []),
     { label: "Live Streaming", path: ROUTES.LIVE_STREAMS, icon: Video, category: "Navigation" },
     { label: "Withdrawal Approvals", path: ROUTES.WITHDRAWALS, icon: Shield, category: "Navigation" },
   ];

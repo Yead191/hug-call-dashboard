@@ -1,12 +1,11 @@
-import React, { useState, useEffect } from "react";
-import { Search, Download, X, Eye, Check, SlidersHorizontal } from "lucide-react";
-import {
-  UserFilterState,
-  UserListTab,
-  UserColumnVisibility,
-  UserAccountStatus,
-  UserGender,
-} from "../types/user.types";
+import { ArrowDown, ArrowUp, RotateCcw, Search, X } from "lucide-react";
+import type {
+  DashboardUserGender,
+  DashboardUserListFilters,
+  DashboardUserRole,
+  DashboardUserStatus,
+  DashboardUserStatusCounts,
+} from "@/api/usersApi";
 import {
   Select,
   SelectContent,
@@ -16,321 +15,197 @@ import {
 } from "@/components/ui/select";
 
 interface UserFilterBarProps {
-  filter: UserFilterState;
-  onFilterChange: (patch: Partial<UserFilterState>) => void;
-  tabCounts: Record<UserListTab, number>;
-  columnVisibility: UserColumnVisibility;
-  onToggleColumn: (col: keyof UserColumnVisibility) => void;
-  onExportCsv: () => void;
+  status: DashboardUserStatus;
+  counts?: DashboardUserStatusCounts;
+  searchDraft: string;
+  role: DashboardUserRole | "";
+  gender: DashboardUserGender | "";
+  sortBy: DashboardUserListFilters["sortBy"];
+  sortOrder: DashboardUserListFilters["sortOrder"];
+  onStatusChange: (status: DashboardUserStatus) => void;
+  onSearchChange: (value: string) => void;
+  onRoleChange: (role: DashboardUserRole | "") => void;
+  onGenderChange: (gender: DashboardUserGender | "") => void;
+  onSortByChange: (sortBy: DashboardUserListFilters["sortBy"]) => void;
+  onSortOrderChange: (sortOrder: DashboardUserListFilters["sortOrder"]) => void;
   onClearFilters: () => void;
-  activeFilterCount: number;
 }
 
-export const UserFilterBar: React.FC<UserFilterBarProps> = ({
-  filter,
-  onFilterChange,
-  tabCounts,
-  columnVisibility,
-  onToggleColumn,
-  onExportCsv,
+const numberFormatter = new Intl.NumberFormat("en-US");
+
+const tabs: { value: DashboardUserStatus; label: string }[] = [
+  { value: "all", label: "All users" },
+  { value: "active", label: "Active" },
+  { value: "banned", label: "Banned" },
+  { value: "unverified", label: "Unverified" },
+];
+const roles: DashboardUserRole[] = ["USER", "HOST", "AGENCY"];
+const genders: DashboardUserGender[] = ["MALE", "FEMALE"];
+const sortOptions: DashboardUserListFilters["sortBy"][] = [
+  "createdAt",
+  "name",
+  "coins",
+  "level",
+];
+
+export function UserFilterBar({
+  status,
+  counts,
+  searchDraft,
+  role,
+  gender,
+  sortBy,
+  sortOrder,
+  onStatusChange,
+  onSearchChange,
+  onRoleChange,
+  onGenderChange,
+  onSortByChange,
+  onSortOrderChange,
   onClearFilters,
-  activeFilterCount,
-}) => {
-  const [localSearch, setLocalSearch] = useState(filter.search);
-  const [showColumnsMenu, setShowColumnsMenu] = useState(false);
-
-  useEffect(() => {
-    const handler = setTimeout(() => {
-      if (localSearch !== filter.search) {
-        onFilterChange({ search: localSearch, page: 1 });
-      }
-    }, 300);
-    return () => clearTimeout(handler);
-  }, [localSearch, filter.search, onFilterChange]);
-
-  const tabs: { id: UserListTab; label: string }[] = [
-    { id: "ALL", label: "All Users" },
-    { id: "ACTIVE", label: "Active" },
-    { id: "SUSPENDED", label: "Suspended" },
-    { id: "BANNED", label: "Banned" },
-    { id: "UNVERIFIED_EMAIL", label: "Unverified Email" },
-  ];
+}: UserFilterBarProps) {
+  const hasFilters =
+    searchDraft.trim().length > 0 ||
+    role !== "" ||
+    gender !== "" ||
+    sortBy !== "createdAt" ||
+    sortOrder !== "desc" ||
+    status !== "all";
 
   return (
-    <div className="space-y-4">
-      {/* Tabs Row */}
-      <div className="flex items-center gap-2 border-b border-[#362168] overflow-x-auto pb-1">
+    <section className="overflow-hidden rounded-2xl border border-[#362168] bg-[#1F1142]">
+      <div className="flex items-center gap-1 overflow-x-auto border-b border-[#362168] px-3 pt-2">
         {tabs.map((tab) => {
-          const isActive = filter.tab === tab.id;
-          const count = tabCounts[tab.id];
+          const selected = status === tab.value;
           return (
             <button
-              key={tab.id}
+              key={tab.value}
               type="button"
-              onClick={() => onFilterChange({ tab: tab.id, page: 1 })}
-              className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold transition-all border-b-2 -mb-[2px] cursor-pointer shrink-0 ${
-                isActive
+              onClick={() => onStatusChange(tab.value)}
+              aria-pressed={selected}
+              className={`flex shrink-0 items-center gap-2 border-b-2 px-3 py-3 text-xs font-semibold transition-colors ${
+                selected
                   ? "border-[#6DF8FB] text-[#6DF8FB]"
                   : "border-transparent text-slate-400 hover:text-white"
               }`}
             >
-              <span>{tab.label}</span>
+              {tab.label}
               <span
-                className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
-                  isActive
-                    ? "bg-[#6DF8FB] text-[#130538]"
-                    : "bg-[#1F1142] text-slate-400 border border-[#362168]"
+                className={`rounded-full px-2 py-0.5 text-[10px] ${
+                  selected
+                    ? "bg-[#6DF8FB]/15 text-[#6DF8FB]"
+                    : "border border-[#362168] bg-[#130538] text-slate-400"
                 }`}
               >
-                {count}
+                {counts ? numberFormatter.format(counts[tab.value]) : "—"}
               </span>
             </button>
           );
         })}
       </div>
 
-      {/* Controls & Selects Row */}
-      <div className="rounded-2xl bg-[#1F1142] border border-[#362168] p-4 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 shadow-md">
-        {/* Search */}
-        <div className="relative flex-1 min-w-[240px]">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+      <div className="flex flex-col gap-3 p-4 xl:flex-row xl:items-center">
+        <div className="relative min-w-0 flex-1">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
           <input
-            type="text"
-            value={localSearch}
-            onChange={(e) => setLocalSearch(e.target.value)}
-            placeholder="Search by name, @username, code, email, phone..."
-            className="w-full pl-10 pr-9 py-2 text-xs bg-[#130538] border border-[#362168] rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-[#6DF8FB] transition-colors"
+            type="search"
+            value={searchDraft}
+            maxLength={100}
+            onChange={(event) => onSearchChange(event.target.value)}
+            placeholder="Search name, email or phone"
+            aria-label="Search users by name, email or phone"
+            className="h-10 w-full rounded-xl border border-[#362168] bg-[#130538] pl-10 pr-10 text-sm text-white outline-none transition-colors placeholder:text-slate-500 focus:border-[#6DF8FB]/60"
           />
-          {localSearch && (
+          {searchDraft && (
             <button
               type="button"
-              onClick={() => {
-                setLocalSearch("");
-                onFilterChange({ search: "", page: 1 });
-              }}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+              aria-label="Clear search"
+              onClick={() => onSearchChange("")}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 transition-colors hover:text-white"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="h-4 w-4" />
             </button>
           )}
         </div>
 
-        {/* Filter Dropdowns with Shadcn UI Select */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          {/* Account Status Filter */}
-          <div className="w-[140px]">
-            <Select
-              value={filter.status}
-              onValueChange={(val) =>
-                onFilterChange({ status: val as UserAccountStatus | "ALL", page: 1 })
-              }
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="All Statuses" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="ALL">All Statuses</SelectItem>
-                <SelectItem value="active">Active</SelectItem>
-                <SelectItem value="suspended">Suspended</SelectItem>
-                <SelectItem value="banned">Banned</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Select
+            value={role || "all"}
+            onValueChange={(value) =>
+              onRoleChange(roles.find((roleValue) => roleValue === value) ?? "")
+            }
+          >
+            <SelectTrigger className="h-10 w-[145px] border-[#362168] bg-[#130538] text-xs text-white">
+              <SelectValue placeholder="All roles" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All roles</SelectItem>
+              <SelectItem value="USER">User</SelectItem>
+              <SelectItem value="HOST">Host</SelectItem>
+              <SelectItem value="AGENCY">Agency</SelectItem>
+            </SelectContent>
+          </Select>
 
-          {/* Email Verification Filter */}
-          <div className="w-[155px]">
-            <Select
-              value={filter.emailVerified}
-              onValueChange={(val) =>
-                onFilterChange({
-                  emailVerified: val as "ALL" | "VERIFIED" | "UNVERIFIED",
-                  page: 1,
-                })
-              }
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Email Verification" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="ALL">All Email Status</SelectItem>
-                <SelectItem value="VERIFIED">Verified Only</SelectItem>
-                <SelectItem value="UNVERIFIED">Unverified Only</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+          <Select
+            value={gender || "all"}
+            onValueChange={(value) =>
+              onGenderChange(genders.find((genderValue) => genderValue === value) ?? "")
+            }
+          >
+            <SelectTrigger className="h-10 w-[145px] border-[#362168] bg-[#130538] text-xs text-white">
+              <SelectValue placeholder="All genders" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All genders</SelectItem>
+              <SelectItem value="MALE">Male</SelectItem>
+              <SelectItem value="FEMALE">Female</SelectItem>
+            </SelectContent>
+          </Select>
 
-          {/* Gender Filter */}
-          <div className="w-[130px]">
-            <Select
-              value={filter.gender}
-              onValueChange={(val) =>
-                onFilterChange({ gender: val as UserGender | "ALL", page: 1 })
-              }
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="All Genders" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="ALL">All Genders</SelectItem>
-                <SelectItem value="male">Male</SelectItem>
-                <SelectItem value="female">Female</SelectItem>
-                <SelectItem value="other">Other</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+          <Select
+            value={sortBy}
+            onValueChange={(value) => {
+              const nextSortBy = sortOptions.find((option) => option === value);
+              if (nextSortBy) onSortByChange(nextSortBy);
+            }}
+          >
+            <SelectTrigger className="h-10 w-[155px] border-[#362168] bg-[#130538] text-xs text-white">
+              <SelectValue placeholder="Sort users" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="createdAt">Date joined</SelectItem>
+              <SelectItem value="name">Name</SelectItem>
+              <SelectItem value="coins">Coin balance</SelectItem>
+              <SelectItem value="level">Level</SelectItem>
+            </SelectContent>
+          </Select>
 
-          {/* Sort By Filter */}
-          <div className="w-[165px]">
-            <Select
-              value={filter.sortBy}
-              onValueChange={(val) =>
-                onFilterChange({
-                  sortBy: val as UserFilterState["sortBy"],
-                  page: 1,
-                })
-              }
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Sort By" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="registeredAt">Newest Joined</SelectItem>
-                <SelectItem value="availableDiamonds">Highest Diamonds</SelectItem>
-                <SelectItem value="spentDiamonds">Highest Spent</SelectItem>
-                <SelectItem value="gaveCallCount">Most Calls</SelectItem>
-                <SelectItem value="reportCount">Most Reports</SelectItem>
-                <SelectItem value="fullName">Name (A-Z)</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Column Visibility Popover */}
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setShowColumnsMenu((prev) => !prev)}
-              className="p-2 text-xs font-semibold text-slate-300 hover:text-white bg-[#130538] hover:bg-[#2A1A50] border border-[#362168] rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
-              title="Toggle column visibility"
-            >
-              <Eye className="w-3.5 h-3.5 text-slate-400" />
-              <span className="hidden sm:inline">Columns</span>
-            </button>
-
-            {showColumnsMenu && (
-              <div className="absolute right-0 top-full mt-2 w-48 rounded-2xl bg-[#1F1142] border border-[#362168] shadow-2xl p-2 z-30 space-y-1 animate-in fade-in zoom-in-95 duration-150">
-                <div className="px-2 py-1 text-[11px] font-bold text-slate-400 border-b border-[#362168]">
-                  Visible Columns
-                </div>
-                {(
-                  [
-                    { key: "user", label: "User Identity" },
-                    { key: "contact", label: "Contact & Location" },
-                    { key: "demographics", label: "Age & Gender" },
-                    { key: "diamonds", label: "Diamond Balances" },
-                    { key: "riskTier", label: "Risk Tier" },
-                    { key: "activity", label: "Calls & Reports" },
-                    { key: "emailVerified", label: "Email Verification" },
-                    { key: "status", label: "Account Status" },
-                    { key: "registered", label: "Registration Date" },
-                  ] as const
-                ).map((col) => (
-                  <button
-                    key={col.key}
-                    type="button"
-                    onClick={() => onToggleColumn(col.key)}
-                    className="w-full flex items-center justify-between px-2.5 py-1.5 text-xs text-slate-300 hover:text-white hover:bg-[#2A1A50] rounded-lg transition-colors cursor-pointer"
-                  >
-                    <span>{col.label}</span>
-                    {columnVisibility[col.key] && (
-                      <Check className="w-3.5 h-3.5 text-[#6DF8FB]" />
-                    )}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Export CSV Button */}
           <button
             type="button"
-            onClick={onExportCsv}
-            className="p-2 text-xs font-semibold text-slate-300 hover:text-white bg-[#130538] hover:bg-[#2A1A50] border border-[#362168] rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
-            title="Export filtered users to CSV"
+            onClick={() => onSortOrderChange(sortOrder === "desc" ? "asc" : "desc")}
+            aria-label={`Sort ${sortOrder === "desc" ? "ascending" : "descending"}`}
+            title={sortOrder === "desc" ? "Descending order" : "Ascending order"}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#362168] bg-[#130538] text-slate-300 transition-colors hover:border-[#6DF8FB]/40 hover:text-white"
           >
-            <Download className="w-3.5 h-3.5 text-slate-400" />
-            <span className="hidden sm:inline">Export</span>
+            {sortOrder === "desc" ? (
+              <ArrowDown className="h-4 w-4" />
+            ) : (
+              <ArrowUp className="h-4 w-4" />
+            )}
           </button>
+
+          {hasFilters && (
+            <button
+              type="button"
+              onClick={onClearFilters}
+              className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#362168] px-3 text-xs font-medium text-slate-300 transition-colors hover:border-rose-400/40 hover:text-rose-200"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Reset
+            </button>
+          )}
         </div>
       </div>
-
-      {/* Active Filter Chips */}
-      {activeFilterCount > 0 && (
-        <div className="flex flex-wrap items-center gap-2 pt-1">
-          <span className="text-xs text-slate-400 flex items-center gap-1">
-            <SlidersHorizontal className="w-3 h-3 text-[#6DF8FB]" />
-            Active filters:
-          </span>
-
-          {filter.search && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs bg-[#2A1A50] text-slate-200 border border-[#362168]">
-              Search: &quot;{filter.search}&quot;
-              <button
-                type="button"
-                onClick={() => {
-                  setLocalSearch("");
-                  onFilterChange({ search: "", page: 1 });
-                }}
-              >
-                <X className="w-3 h-3 text-slate-400 hover:text-white" />
-              </button>
-            </span>
-          )}
-
-          {filter.status !== "ALL" && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs bg-[#2A1A50] text-slate-200 border border-[#362168]">
-              Status: {filter.status}
-              <button
-                type="button"
-                onClick={() => onFilterChange({ status: "ALL", page: 1 })}
-              >
-                <X className="w-3 h-3 text-slate-400 hover:text-white" />
-              </button>
-            </span>
-          )}
-
-          {filter.emailVerified !== "ALL" && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs bg-[#2A1A50] text-slate-200 border border-[#362168]">
-              Email: {filter.emailVerified}
-              <button
-                type="button"
-                onClick={() => onFilterChange({ emailVerified: "ALL", page: 1 })}
-              >
-                <X className="w-3 h-3 text-slate-400 hover:text-white" />
-              </button>
-            </span>
-          )}
-
-          {filter.gender !== "ALL" && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs bg-[#2A1A50] text-slate-200 border border-[#362168]">
-              Gender: {filter.gender}
-              <button
-                type="button"
-                onClick={() => onFilterChange({ gender: "ALL", page: 1 })}
-              >
-                <X className="w-3 h-3 text-slate-400 hover:text-white" />
-              </button>
-            </span>
-          )}
-
-          <button
-            type="button"
-            onClick={onClearFilters}
-            className="text-xs text-[#6DF8FB] hover:underline font-bold ml-1 cursor-pointer"
-          >
-            Clear all
-          </button>
-        </div>
-      )}
-    </div>
+    </section>
   );
-};
+}

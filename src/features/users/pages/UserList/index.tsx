@@ -1,412 +1,221 @@
-import React, { useState, useMemo, useCallback } from "react";
-import { useSearchParams } from "react-router-dom";
-import { Download, RefreshCw } from "lucide-react";
-import { toast } from "sonner";
+import { useMemo, useState } from "react";
+import { LoaderCircle, RefreshCw, UsersRound } from "lucide-react";
 import {
-  getUsers,
-  adjustUserDiamonds,
-  moderateUserProfile,
-  resetUserAvatar,
-  updateUserStatus,
-  deleteUserRecord,
-} from "../../mock/mockUsers";
-import {
-  UserEntity,
-  UserFilterState,
-  UserListTab,
-  UserColumnVisibility,
-  UserAccountStatus,
-  AdjustDiamondsPayload,
-  UserModerationPayload,
-} from "../../types/user.types";
-import {
-  UserStatsCards,
-  UserFilterBar,
-  UserTable,
-  AdjustDiamondsModal,
-  UserModerationModal,
-} from "../../components";
-import { ConfirmReasonDialog, ConfirmActionType } from "@/components/common/ConfirmReasonDialog";
-import { DataTablePagination } from "@/components/common/DataTablePagination";
+  useGetDashboardUserStatusCountsQuery,
+  useGetDashboardUsersInfiniteQuery,
+} from "@/api/usersApi";
+import type {
+  DashboardUserGender,
+  DashboardUserListFilters,
+  DashboardUserRole,
+  DashboardUserSortBy,
+  DashboardUserStatus,
+} from "@/api/usersApi";
+import { useDebounce } from "@/hooks/useDebounce";
+import { getApiErrorMessage } from "../../utils";
+import { UserFilterBar, UserStatsCards, UserTable } from "../../components";
 
-export const UserListPage: React.FC = () => {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [users, setUsers] = useState<UserEntity[]>(() => getUsers());
+const PAGE_SIZE = 20;
 
-  // Filter State synced from URL params
-  const filter: UserFilterState = useMemo(() => {
-    return {
-      search: searchParams.get("search") || "",
-      tab: (searchParams.get("tab") as UserListTab) || "ALL",
-      status: (searchParams.get("status") as UserFilterState["status"]) || "ALL",
-      emailVerified: (searchParams.get("emailVerified") as UserFilterState["emailVerified"]) || "ALL",
-      riskTier: (searchParams.get("riskTier") as UserFilterState["riskTier"]) || "ALL",
-      country: searchParams.get("country") || "ALL",
-      gender: (searchParams.get("gender") as UserFilterState["gender"]) || "ALL",
-      sortBy: (searchParams.get("sortBy") as UserFilterState["sortBy"]) || "registeredAt",
-      sortOrder: (searchParams.get("sortOrder") as "asc" | "desc") || "desc",
-      page: Number(searchParams.get("page")) || 1,
-      pageSize: 10,
-    };
-  }, [searchParams]);
+export const UserListPage = () => {
+  const [status, setStatus] = useState<DashboardUserStatus>("all");
+  const [searchDraft, setSearchDraft] = useState("");
+  const [role, setRole] = useState<DashboardUserRole | "">("");
+  const [gender, setGender] = useState<DashboardUserGender | "">("");
+  const [sortBy, setSortBy] = useState<DashboardUserSortBy>("createdAt");
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const [listGeneration, setListGeneration] = useState(0);
 
-  const updateFilters = useCallback(
-    (patch: Partial<UserFilterState>) => {
-      setSearchParams((prev) => {
-        Object.entries(patch).forEach(([key, val]) => {
-          if (val === undefined || val === "" || val === "ALL") {
-            prev.delete(key);
-          } else {
-            prev.set(key, String(val));
-          }
-        });
-        return prev;
-      });
-    },
-    [setSearchParams]
+  const searchTerm = useDebounce(searchDraft, 400).trim().slice(0, 100);
+  const filters = useMemo<DashboardUserListFilters>(
+    () => ({
+      status,
+      searchTerm: searchTerm || undefined,
+      role: role || undefined,
+      gender: gender || undefined,
+      sortBy,
+      sortOrder,
+      limit: PAGE_SIZE,
+    }),
+    [gender, role, searchTerm, sortBy, sortOrder, status]
   );
 
-  // Column Visibility State - Streamlined to core columns for clean, roomy laptop display
-  const [columnVisibility, setColumnVisibility] = useState<UserColumnVisibility>({
-    user: true,
-    contact: true,
-    diamonds: true,
-    activity: true,
-    status: true,
-    actions: true,
-    demographics: false,
-    riskTier: false,
-    emailVerified: false,
-    registered: false,
+  const usersQuery = useGetDashboardUsersInfiniteQuery({
+    filters,
+    generation: listGeneration,
+  });
+  const countsQuery = useGetDashboardUserStatusCountsQuery({
+    searchTerm: searchTerm || undefined,
+    role: role || undefined,
+    gender: gender || undefined,
   });
 
-  const toggleColumn = (col: keyof UserColumnVisibility) => {
-    setColumnVisibility((prev) => ({ ...prev, [col]: !prev[col] }));
+  const users = usersQuery.currentData?.pages.flatMap((page) => page.data) ?? [];
+  const counts = countsQuery.currentData?.data;
+  const isListLoading = usersQuery.isFetching && !usersQuery.currentData;
+  const listError = usersQuery.isError ? getApiErrorMessage(usersQuery.error) : undefined;
+  const countsError = countsQuery.isError ? getApiErrorMessage(countsQuery.error) : undefined;
+  const searchPending = searchDraft.trim().slice(0, 100) !== searchTerm;
+
+  const clearFilters = () => {
+    setStatus("all");
+    setSearchDraft("");
+    setRole("");
+    setGender("");
+    setSortBy("createdAt");
+    setSortOrder("desc");
   };
 
-  // Modals state
-  const [adjustingUser, setAdjustingUser] = useState<UserEntity | null>(null);
-  const [moderatingUser, setModeratingUser] = useState<UserEntity | null>(null);
-  const [confirmDialog, setConfirmDialog] = useState<{
-    isOpen: boolean;
-    user: UserEntity | null;
-    action: ConfirmActionType;
-    targetStatus?: UserAccountStatus;
-  }>({ isOpen: false, user: null, action: "ACTIVATE" });
-
-  // Filter and Sort users
-  const filteredUsers = useMemo(() => {
-    return users
-      .filter((u) => {
-        if (filter.tab === "ACTIVE" && u.accountStatus !== "active") return false;
-        if (filter.tab === "SUSPENDED" && u.accountStatus !== "suspended") return false;
-        if (filter.tab === "BANNED" && u.accountStatus !== "banned") return false;
-        if (filter.tab === "UNVERIFIED_EMAIL" && u.isEmailVerified) return false;
-
-        if (filter.search.trim()) {
-          const q = filter.search.toLowerCase();
-          const match =
-            u.fullName.toLowerCase().includes(q) ||
-            u.username.toLowerCase().includes(q) ||
-            u.userCode.toLowerCase().includes(q) ||
-            u.email.toLowerCase().includes(q) ||
-            u.phone.toLowerCase().includes(q) ||
-            u.city.toLowerCase().includes(q);
-          if (!match) return false;
-        }
-
-        if (filter.status !== "ALL" && u.accountStatus !== filter.status) return false;
-        if (filter.emailVerified === "VERIFIED" && !u.isEmailVerified) return false;
-        if (filter.emailVerified === "UNVERIFIED" && u.isEmailVerified) return false;
-        if (filter.gender !== "ALL" && u.gender !== filter.gender) return false;
-
-        return true;
-      })
-      .sort((a, b) => {
-        const factor = filter.sortOrder === "asc" ? 1 : -1;
-        if (filter.sortBy === "availableDiamonds") {
-          return (a.availableDiamonds - b.availableDiamonds) * factor;
-        }
-        if (filter.sortBy === "spentDiamonds") {
-          return (a.spentDiamonds - b.spentDiamonds) * factor;
-        }
-        if (filter.sortBy === "gaveCallCount") {
-          return (a.gaveCallCount - b.gaveCallCount) * factor;
-        }
-        if (filter.sortBy === "reportCount") {
-          return (a.reportCount - b.reportCount) * factor;
-        }
-        if (filter.sortBy === "fullName") {
-          return a.fullName.localeCompare(b.fullName) * factor;
-        }
-        return (new Date(a.registeredAt).getTime() - new Date(b.registeredAt).getTime()) * factor;
-      });
-  }, [users, filter]);
-
-  // Tab counts
-  const tabCounts: Record<UserListTab, number> = useMemo(() => {
-    return {
-      ALL: users.length,
-      ACTIVE: users.filter((u) => u.accountStatus === "active").length,
-      SUSPENDED: users.filter((u) => u.accountStatus === "suspended").length,
-      BANNED: users.filter((u) => u.accountStatus === "banned").length,
-      UNVERIFIED_EMAIL: users.filter((u) => !u.isEmailVerified).length,
-    };
-  }, [users]);
-
-  // Pagination slice
-  const paginatedUsers = useMemo(() => {
-    const start = (filter.page - 1) * filter.pageSize;
-    return filteredUsers.slice(start, start + filter.pageSize);
-  }, [filteredUsers, filter.page, filter.pageSize]);
-
-  // CSV Export
-  const exportCsv = () => {
-    const headers = [
-      "User Code",
-      "Full Name",
-      "Username",
-      "Email",
-      "Email Verified",
-      "Phone",
-      "Country",
-      "City",
-      "Gender",
-      "Age",
-      "Risk Tier",
-      "Available Diamonds",
-      "Spent Diamonds",
-      "Gave Calls Count",
-      "Report Count",
-      "Account Status",
-      "Suspension Duration",
-      "Suspension / Ban Reason",
-      "Registered At",
-    ];
-
-    const rows = filteredUsers.map((u) => [
-      u.userCode,
-      `"${u.fullName.replace(/"/g, '""')}"`,
-      `@${u.username}`,
-      u.email,
-      u.isEmailVerified ? "TRUE" : "FALSE",
-      `"${u.phone}"`,
-      `"${u.country}"`,
-      `"${u.city}"`,
-      u.gender,
-      u.age,
-      u.riskTier,
-      u.availableDiamonds,
-      u.spentDiamonds,
-      u.gaveCallCount,
-      u.reportCount,
-      u.accountStatus.toUpperCase(),
-      u.suspensionDurationDays ? `${u.suspensionDurationDays} Days` : "N/A",
-      `"${(u.suspensionReason || u.banReason || "").replace(/"/g, '""')}"`,
-      u.registeredAt,
-    ]);
-
-    const csvContent =
-      "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map((e) => e.join(","))].join("\n");
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `platform_users_${new Date().toISOString().split("T")[0]}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    toast.success(`Exported ${filteredUsers.length} users to CSV!`);
+  const refresh = () => {
+    void usersQuery.refetch();
+    void countsQuery.refetch();
   };
 
-  // Handlers
-  const handleConfirmDiamonds = (payload: AdjustDiamondsPayload) => {
-    if (!adjustingUser) return;
-    adjustUserDiamonds(adjustingUser.id, payload);
-    setUsers(getUsers());
-    toast.success(
-      `${payload.action === "CREDIT" ? "Credited" : "Debited"} ${payload.amount.toLocaleString()} diamonds for ${adjustingUser.fullName}.`
-    );
-    setAdjustingUser(null);
-  };
-
-  const handleConfirmModeration = (payload: UserModerationPayload) => {
-    if (!moderatingUser) return;
-    moderateUserProfile(moderatingUser.id, payload);
-    setUsers(getUsers());
-    toast.success(`Moderation actions updated for ${moderatingUser.fullName}`);
-    setModeratingUser(null);
-  };
-
-  const handleResetAvatar = (user: UserEntity) => {
-    resetUserAvatar(user.id, "Violation of platform profile avatar guidelines.");
-    setUsers(getUsers());
-    toast.success(`Profile avatar reset to standard placeholder for ${user.fullName}`);
-  };
-
-  const handleOpenStatusDialog = (user: UserEntity, targetStatus: UserAccountStatus) => {
-    let actionType: ConfirmActionType = "ACTIVATE";
-    if (targetStatus === "suspended") actionType = "SUSPEND";
-    if (targetStatus === "banned") actionType = "BAN";
-
-    setConfirmDialog({
-      isOpen: true,
-      user,
-      action: actionType,
-      targetStatus,
-    });
-  };
-
-  const handleOpenDeleteDialog = (user: UserEntity) => {
-    setConfirmDialog({
-      isOpen: true,
-      user,
-      action: "DELETE",
-    });
-  };
-
-  const handleConfirmStatusOrDelete = async (payload: { reason?: string; durationDays?: number }) => {
-    if (!confirmDialog.user) return;
-    const target = confirmDialog.user;
-
-    if (confirmDialog.action === "DELETE") {
-      deleteUserRecord(target.id);
-      toast.success(`User ${target.fullName} (${target.userCode}) deleted successfully.`);
-    } else if (confirmDialog.targetStatus) {
-      updateUserStatus(
-        target.id,
-        confirmDialog.targetStatus,
-        payload.reason,
-        payload.durationDays
-      );
-      toast.success(
-        `User ${target.fullName} account status changed to ${confirmDialog.targetStatus.toUpperCase()}`
-      );
-    }
-
-    setUsers(getUsers());
-    setConfirmDialog({ isOpen: false, user: null, action: "ACTIVATE" });
-  };
+  const restartList = () => setListGeneration((generation) => generation + 1);
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div className="space-y-5">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="text-xs font-semibold text-slate-400 mb-1">
-            Dashboard &gt; <span className="text-white">Users</span>
-          </div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">User Management</h1>
-          <p className="text-xs text-slate-400 mt-0.5">
-            Monitor registered mobile app users, diamond economies, Trust & Safety moderation, and administrative sanctions.
+          <p className="mb-1 text-[11px] font-medium text-slate-500">
+            Dashboard <span className="px-1 text-slate-700">/</span>{" "}
+            <span className="text-slate-300">Users</span>
+          </p>
+          <h1 className="text-2xl font-bold tracking-tight text-white">User Management</h1>
+          <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-400">
+            Search user accounts, review account status and explore profile activity.
           </p>
         </div>
+        <button
+          type="button"
+          onClick={refresh}
+          disabled={usersQuery.isFetching || countsQuery.isFetching}
+          className="inline-flex h-10 items-center justify-center gap-2 self-start rounded-xl border border-[#362168] bg-[#1F1142] px-3.5 text-xs font-semibold text-slate-300 transition-colors hover:border-[#6DF8FB]/40 hover:text-white disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto"
+        >
+          <RefreshCw
+            className={`h-3.5 w-3.5 ${usersQuery.isFetching || countsQuery.isFetching ? "animate-spin" : ""}`}
+          />
+          Refresh
+        </button>
+      </header>
 
-        <div className="flex items-center gap-2.5">
+      <UserStatsCards
+        counts={counts}
+        isLoading={countsQuery.isFetching && !counts}
+        selectedStatus={status}
+        onSelectStatus={setStatus}
+      />
+
+      <UserFilterBar
+        status={status}
+        counts={counts}
+        searchDraft={searchDraft}
+        role={role}
+        gender={gender}
+        sortBy={sortBy}
+        sortOrder={sortOrder}
+        onStatusChange={setStatus}
+        onSearchChange={setSearchDraft}
+        onRoleChange={setRole}
+        onGenderChange={setGender}
+        onSortByChange={setSortBy}
+        onSortOrderChange={setSortOrder}
+        onClearFilters={clearFilters}
+      />
+
+      {countsError && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-400/20 bg-rose-400/[0.06] px-4 py-3 text-xs text-rose-200">
+          <span>Status totals could not be loaded: {countsError}</span>
           <button
             type="button"
-            onClick={() => setUsers(getUsers())}
-            className="p-2 text-xs font-bold text-slate-300 hover:text-white bg-[#1F1142] hover:bg-[#2A1A50] border border-[#362168] rounded-xl transition-all cursor-pointer"
-            title="Refresh user store"
+            onClick={() => void countsQuery.refetch()}
+            className="font-semibold underline underline-offset-2"
           >
-            <RefreshCw className="w-4 h-4 text-slate-400" />
-          </button>
-          <button
-            type="button"
-            onClick={exportCsv}
-            className="px-4 py-2 text-xs font-bold text-slate-300 hover:text-white bg-[#1F1142] hover:bg-[#2A1A50] border border-[#362168] rounded-full flex items-center gap-2 transition-all cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5" />
-            Export CSV
+            Retry
           </button>
         </div>
-      </div>
-
-      {/* KPI Cards Strip */}
-      <UserStatsCards
-        users={users}
-        onSelectTab={(tab) => updateFilters({ tab, page: 1 })}
-      />
-
-      {/* Filter and Search Bar */}
-      <UserFilterBar
-        filter={filter}
-        onFilterChange={updateFilters}
-        tabCounts={tabCounts}
-        columnVisibility={columnVisibility}
-        onToggleColumn={toggleColumn}
-        onExportCsv={exportCsv}
-        onClearFilters={() =>
-          updateFilters({
-            search: "",
-            tab: "ALL",
-            status: "ALL",
-            emailVerified: "ALL",
-            gender: "ALL",
-          })
-        }
-        activeFilterCount={
-          (filter.search ? 1 : 0) +
-          (filter.status !== "ALL" ? 1 : 0) +
-          (filter.emailVerified !== "ALL" ? 1 : 0) +
-          (filter.gender !== "ALL" ? 1 : 0)
-        }
-      />
-
-      {/* Users Data Table */}
-      <div className="space-y-0">
-        <UserTable
-          users={paginatedUsers}
-          columnVisibility={columnVisibility}
-          onAdjustDiamonds={(u) => setAdjustingUser(u)}
-          onModerateUser={(u) => setModeratingUser(u)}
-          onResetAvatar={handleResetAvatar}
-          onChangeStatus={handleOpenStatusDialog}
-          onDeleteUser={handleOpenDeleteDialog}
-        />
-
-        <DataTablePagination
-          meta={{
-            page: filter.page,
-            limit: filter.pageSize,
-            total: filteredUsers.length,
-            totalPages: Math.ceil(filteredUsers.length / filter.pageSize) || 1,
-          }}
-          onPageChange={(p) => updateFilters({ page: p })}
-          onLimitChange={(l) => updateFilters({ pageSize: l, page: 1 })}
-        />
-      </div>
-
-      {/* Adjust Diamonds Modal */}
-      {adjustingUser && (
-        <AdjustDiamondsModal
-          isOpen={Boolean(adjustingUser)}
-          user={adjustingUser}
-          onClose={() => setAdjustingUser(null)}
-          onSubmit={handleConfirmDiamonds}
-        />
       )}
 
-      {/* Trust & Safety Moderation Modal */}
-      {moderatingUser && (
-        <UserModerationModal
-          isOpen={Boolean(moderatingUser)}
-          user={moderatingUser}
-          onClose={() => setModeratingUser(null)}
-          onSubmit={handleConfirmModeration}
-        />
+      {usersQuery.isError && usersQuery.currentData && !usersQuery.isFetchNextPageError && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-400/20 bg-rose-400/[0.06] px-4 py-3 text-xs text-rose-200">
+          <span>Could not refresh user results: {listError}</span>
+          <button
+            type="button"
+            onClick={() => void usersQuery.refetch()}
+            className="font-semibold underline underline-offset-2"
+          >
+            Retry
+          </button>
+        </div>
       )}
 
-      {/* Status Change / Delete Dialog */}
-      <ConfirmReasonDialog
-        isOpen={confirmDialog.isOpen}
-        actionType={confirmDialog.action}
-        targetName={
-          confirmDialog.user ? `${confirmDialog.user.fullName} (${confirmDialog.user.userCode})` : "User"
-        }
-        isDestructive={confirmDialog.action === "BAN" || confirmDialog.action === "DELETE"}
-        onClose={() => setConfirmDialog({ isOpen: false, user: null, action: "ACTIVATE" })}
-        onConfirm={handleConfirmStatusOrDelete}
-      />
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <UsersRound className="h-4 w-4 text-[#6DF8FB]" />
+            <h2 className="text-sm font-semibold text-white">Users</h2>
+            {!isListLoading && usersQuery.currentData && (
+              <span className="rounded-full border border-[#362168] bg-[#130538] px-2 py-0.5 text-[10px] text-slate-400">
+                {new Intl.NumberFormat("en-US").format(users.length)} loaded
+              </span>
+            )}
+          </div>
+          {searchPending && (
+            <span className="text-[11px] text-slate-500">Applying search…</span>
+          )}
+        </div>
+
+        {usersQuery.isError && !usersQuery.currentData ? (
+          <div className="rounded-2xl border border-rose-400/20 bg-[#1F1142] px-5 py-10 text-center">
+            <p className="text-sm font-semibold text-rose-200">Unable to load users</p>
+            <p className="mx-auto mt-2 max-w-xl text-xs leading-relaxed text-slate-400">
+              {listError}
+            </p>
+            <button
+              type="button"
+              onClick={restartList}
+              className="mt-4 rounded-lg border border-[#362168] bg-[#130538] px-4 py-2 text-xs font-semibold text-white transition-colors hover:border-[#6DF8FB]/40"
+            >
+              Retry from the beginning
+            </button>
+          </div>
+        ) : (
+          <UserTable users={users} isLoading={isListLoading} />
+        )}
+
+        {usersQuery.isFetchNextPageError && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-400/20 bg-rose-400/[0.06] px-4 py-3 text-xs text-rose-200">
+            <span>
+              Could not load the next page: {listError}. Restarting will request a fresh cursor.
+            </span>
+            <button
+              type="button"
+              onClick={restartList}
+              className="font-semibold underline underline-offset-2"
+            >
+              Restart list
+            </button>
+          </div>
+        )}
+
+        {usersQuery.hasNextPage && !usersQuery.isFetchNextPageError && (
+          <button
+            type="button"
+            onClick={() => void usersQuery.fetchNextPage()}
+            disabled={usersQuery.isFetchingNextPage}
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#362168] bg-[#1F1142] text-xs font-semibold text-slate-300 transition-colors hover:border-[#6DF8FB]/40 hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {usersQuery.isFetchingNextPage ? (
+              <>
+                <LoaderCircle className="h-4 w-4 animate-spin" />
+                Loading more users…
+              </>
+            ) : (
+              "Load more users"
+            )}
+          </button>
+        )}
+      </section>
     </div>
   );
 };

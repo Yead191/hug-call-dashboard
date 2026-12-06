@@ -1,63 +1,234 @@
 import { baseApi } from "./baseApi";
 import { API_TAGS } from "./apiTags";
-import { ApiResponse, PaginationParams } from "./api.types";
-import { PlatformUserEntity } from "@/mocks/data/mockEntities";
+import type { ApiResponse } from "./api.types";
+
+export type DashboardUserStatus = "all" | "active" | "banned" | "unverified";
+export type DashboardUserRole = "USER" | "HOST" | "AGENCY";
+export type DashboardUserGender = "MALE" | "FEMALE";
+export type DashboardUserSortBy = "createdAt" | "name" | "coins" | "level";
+export type UserActivityCategory =
+  | "purchase"
+  | "wallet"
+  | "call"
+  | "live"
+  | "support"
+  | "social"
+  | "account";
+
+export interface DashboardUser {
+  _id: string;
+  name: string;
+  email: string;
+  contact?: string | null;
+  profile?: string | null;
+  role: DashboardUserRole;
+  gender?: DashboardUserGender | null;
+  country?: string | null;
+  city?: string | null;
+  level?: number | null;
+  verified: boolean;
+  isBanned: boolean;
+  host?: boolean;
+  hostStatus?: string | null;
+  coins?: number | null;
+  totalFollowers?: number | null;
+  createdAt: string;
+}
+
+export interface DashboardUserProfile extends DashboardUser {
+  bio?: string | null;
+  dateOfBirth?: string | null;
+  language?: string | null;
+  location?: string | null;
+  callRate?: number | null;
+  hostAppliedAt?: string | null;
+  totalCoinsSpent?: number | null;
+  totalCoinsReceived?: number | null;
+  totalFollowing?: number | null;
+  totalFriends?: number | null;
+}
+
+export interface DashboardUserListFilters {
+  status: DashboardUserStatus;
+  searchTerm?: string;
+  role?: DashboardUserRole;
+  gender?: DashboardUserGender;
+  sortBy: DashboardUserSortBy;
+  sortOrder: "asc" | "desc";
+  limit: number;
+}
+
+export interface DashboardUserListQuery {
+  filters: DashboardUserListFilters;
+  generation: number;
+}
+
+export interface DashboardUserCursorPage {
+  success: boolean;
+  message?: string;
+  data: DashboardUser[];
+  pagination: {
+    limit: number;
+    hasMore: boolean;
+    nextCursor: string | null;
+  };
+}
+
+export interface DashboardUserStatusCounts {
+  all: number;
+  active: number;
+  banned: number;
+  unverified: number;
+}
+
+export interface UserActivityItem {
+  _id: string;
+  type: string;
+  at: string;
+  data: Record<string, unknown>;
+  otherUser: {
+    _id: string;
+    name: string;
+    profile?: string | null;
+    role?: string | null;
+  } | null;
+}
+
+export interface UserDetailsStats {
+  purchases?: {
+    successCount?: number;
+    coins?: number;
+    amount?: number;
+    pendingCount?: number;
+    failedCount?: number;
+  };
+  gifts?: {
+    sentCount?: number;
+    coinsSent?: number;
+    receivedCount?: number;
+    coinsReceived?: number;
+  };
+  partyShares?: {
+    coinsSent?: number;
+    coinsReceived?: number;
+  };
+  adminCredits?: {
+    count?: number;
+    coins?: number;
+  };
+  calls?: {
+    total?: number;
+    outgoing?: number;
+    incoming?: number;
+    connected?: number;
+    totalDurationSeconds?: number;
+  };
+  lives?: {
+    count?: number;
+    totalDurationSeconds?: number;
+    giftCoins?: number;
+  };
+  partyRooms?: {
+    hosted?: number;
+  };
+  games?: {
+    bets?: number;
+    coinsBet?: number;
+    coinsWon?: number;
+  };
+  supportTickets?: number;
+  referrals?: {
+    referredCount?: number;
+    referredBy?: {
+      referrer?: {
+        name?: string;
+        profile?: string | null;
+        role?: string;
+      } | null;
+      status?: string;
+    } | null;
+  };
+  blocks?: {
+    blocked?: number;
+    blockedBy?: number;
+  };
+}
+
+export interface DashboardUserDetails {
+  user: DashboardUserProfile;
+  stats: UserDetailsStats;
+  recentActivity: {
+    total: number;
+    items: UserActivityItem[];
+  };
+}
+
+export interface UserActivityPage {
+  success: boolean;
+  message?: string;
+  data: UserActivityItem[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPage: number;
+  };
+}
 
 export const usersApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getUsers: builder.query<ApiResponse<PlatformUserEntity[]>, PaginationParams>({
-      query: (params) => ({
-        url: "/users",
-        params,
+    getDashboardUsers: builder.infiniteQuery<
+      DashboardUserCursorPage,
+      DashboardUserListQuery,
+      string | undefined
+    >({
+      query: ({ queryArg, pageParam }) => ({
+        url: "/dashboard/users",
+        params: { ...queryArg.filters, cursor: pageParam },
       }),
-      providesTags: (result) =>
-        result?.data
-          ? [
-              ...result.data.map(({ id }) => ({ type: API_TAGS.User, id })),
-              { type: API_TAGS.User, id: "LIST" },
-            ]
-          : [{ type: API_TAGS.User, id: "LIST" }],
+      infiniteQueryOptions: {
+        initialPageParam: undefined,
+        getNextPageParam: (lastPage) =>
+          lastPage.pagination.hasMore ? (lastPage.pagination.nextCursor ?? undefined) : undefined,
+      },
+      providesTags: [{ type: API_TAGS.User, id: "LIST" }],
     }),
 
-    getUserById: builder.query<ApiResponse<PlatformUserEntity>, string>({
-      query: (id) => `/users/${id}`,
+    getDashboardUserStatusCounts: builder.query<
+      ApiResponse<DashboardUserStatusCounts>,
+      Pick<DashboardUserListFilters, "searchTerm" | "role" | "gender">
+    >({
+      query: (params) => ({
+        url: "/dashboard/users/status-counts",
+        params,
+      }),
+    }),
+
+    getDashboardUserDetails: builder.query<ApiResponse<DashboardUserDetails>, string>({
+      query: (id) => `/dashboard/users/${encodeURIComponent(id)}`,
       providesTags: (_result, _error, id) => [{ type: API_TAGS.User, id }],
     }),
 
-    banUser: builder.mutation<ApiResponse<PlatformUserEntity>, { id: string; reason: string }>({
-      query: ({ id, reason }) => ({
-        url: `/users/${id}/ban`,
-        method: "POST",
-        body: { reason },
-      }),
-      invalidatesTags: (_result, _error, { id }) => [
-        { type: API_TAGS.User, id },
-        { type: API_TAGS.User, id: "LIST" },
-        API_TAGS.Ban,
-      ],
-    }),
-
-    suspendUser: builder.mutation<
-      ApiResponse<PlatformUserEntity>,
-      { id: string; durationDays: number; reason: string }
+    getDashboardUserActivity: builder.query<
+      UserActivityPage,
+      {
+        id: string;
+        page: number;
+        limit: number;
+        category?: UserActivityCategory;
+      }
     >({
-      query: ({ id, durationDays, reason }) => ({
-        url: `/users/${id}/suspend`,
-        method: "POST",
-        body: { durationDays, reason },
+      query: ({ id, ...params }) => ({
+        url: `/dashboard/users/${encodeURIComponent(id)}/activity`,
+        params,
       }),
-      invalidatesTags: (_result, _error, { id }) => [
-        { type: API_TAGS.User, id },
-        { type: API_TAGS.User, id: "LIST" },
-        API_TAGS.Suspension,
-      ],
     }),
   }),
 });
 
 export const {
-  useGetUsersQuery,
-  useGetUserByIdQuery,
-  useBanUserMutation,
-  useSuspendUserMutation,
+  useGetDashboardUsersInfiniteQuery,
+  useGetDashboardUserStatusCountsQuery,
+  useGetDashboardUserDetailsQuery,
+  useGetDashboardUserActivityQuery,
 } = usersApi;

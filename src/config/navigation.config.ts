@@ -57,13 +57,13 @@ export const NAVIGATION_ITEMS: NavItemConfig[] = [
     requiredPermissions: ["agencies:view"],
   },
 
-  // User & Host Management (Super Admin & Admin)
+  // User management APIs are available only to super admins and sub admins.
   {
     title: "Users",
     path: ROUTES.USERS,
     icon: Users,
     group: "MANAGEMENT",
-    allowedRoles: ["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"],
+    allowedRoles: ["SUPER_ADMIN", "SUB_ADMIN"],
     requiredPermissions: ["users:view"],
   },
   {

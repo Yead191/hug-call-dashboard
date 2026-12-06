@@ -126,7 +126,7 @@ export const router = createBrowserRouter([
             ],
           },
           {
-            element: guard(["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"], "users:view"),
+            element: guard(["SUPER_ADMIN", "SUB_ADMIN"], "users:view"),
             children: [
               { path: ROUTES.USERS, element: <UserListPage /> },
               { path: "/users/:id", element: <UserDetailsPage /> },

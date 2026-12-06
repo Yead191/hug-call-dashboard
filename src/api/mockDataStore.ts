@@ -1,5 +1,4 @@
 import {
-  INITIAL_USERS,
   INITIAL_AGENCIES,
   INITIAL_WITHDRAWALS,
   INITIAL_BUY_REQUESTS,
@@ -8,7 +7,6 @@ import {
   INITIAL_DIAMOND_PACKAGES,
   INITIAL_AUDIT_LOGS,
   INITIAL_NOTIFICATIONS,
-  PlatformUserEntity,
   WithdrawalEntity,
   BuyRequestEntity,
   ReportEntity,
@@ -20,7 +18,6 @@ import {
 } from "@/mocks/data/mockEntities";
 
 export interface MockStoreState {
-  users: PlatformUserEntity[];
   agencies: AgencyEntity[];
   withdrawals: WithdrawalEntity[];
   buyRequests: BuyRequestEntity[];
@@ -41,7 +38,6 @@ export interface MockStoreState {
 }
 
 export const mockStore: MockStoreState = {
-  users: [...INITIAL_USERS],
   agencies: [...INITIAL_AGENCIES],
   withdrawals: [...INITIAL_WITHDRAWALS],
   buyRequests: [...INITIAL_BUY_REQUESTS],
@@ -109,54 +105,6 @@ export function handleMockRequest(
   // 3c. Auth Reset Password
   if (cleanUrl === "auth/reset-password" && method === "POST") {
     return { success: true, message: "Password updated successfully", data: null };
-  }
-
-  // 4. Users
-  if (cleanUrl === "users" && method === "GET") {
-    const page = Number(getParam("page")) || 1;
-    const limit = Number(getParam("limit")) || 10;
-    const search = getParam("search").toLowerCase();
-    const status = getParam("status");
-    const role = getParam("role");
-
-    let filtered = [...mockStore.users];
-    if (search) {
-      filtered = filtered.filter(
-        (u) =>
-          u.fullName.toLowerCase().includes(search) ||
-          u.username.toLowerCase().includes(search) ||
-          u.hugCallId.toLowerCase().includes(search)
-      );
-    }
-    if (status && status !== "ALL") {
-      filtered = filtered.filter((u) => u.status === status);
-    }
-    if (role && role !== "ALL") {
-      filtered = filtered.filter((u) => u.role === role);
-    }
-
-    const { data, meta } = paginateArray(filtered, page, limit);
-    return { success: true, data, meta };
-  }
-
-  // Users Ban
-  if (cleanUrl.match(/^users\/.*\/ban$/)) {
-    const id = cleanUrl.split("/")[1];
-    const index = mockStore.users.findIndex((u) => u.id === id);
-    if (index !== -1) {
-      mockStore.users[index] = { ...mockStore.users[index], status: "BANNED" };
-      return { success: true, data: mockStore.users[index] };
-    }
-  }
-
-  // Users Suspend
-  if (cleanUrl.match(/^users\/.*\/suspend$/)) {
-    const id = cleanUrl.split("/")[1];
-    const index = mockStore.users.findIndex((u) => u.id === id);
-    if (index !== -1) {
-      mockStore.users[index] = { ...mockStore.users[index], status: "SUSPENDED" };
-      return { success: true, data: mockStore.users[index] };
-    }
   }
 
   // 7. Withdrawals

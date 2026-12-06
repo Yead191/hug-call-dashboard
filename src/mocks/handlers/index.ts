@@ -1,6 +1,5 @@
 import { http, HttpResponse, delay } from "msw";
 import {
-  INITIAL_USERS,
   INITIAL_AGENCIES,
   INITIAL_WITHDRAWALS,
   INITIAL_BUY_REQUESTS,
@@ -12,7 +11,6 @@ import {
 } from "../data/mockEntities";
 
 // In-memory mutable states during session
-const users = [...INITIAL_USERS];
 const withdrawals = [...INITIAL_WITHDRAWALS];
 const buyRequests = [...INITIAL_BUY_REQUESTS];
 const reports = [...INITIAL_REPORTS];
@@ -63,87 +61,6 @@ export const handlers = [
       success: true,
       message: "OTP verified successfully.",
       data: null,
-    });
-  }),
-
-  // ---------------- USERS & HOSTS ----------------
-  http.get("/api/v1/users", async ({ request }) => {
-    await delay(150);
-    const url = new URL(request.url);
-    const page = parseInt(url.searchParams.get("page") || "1", 10);
-    const limit = parseInt(url.searchParams.get("limit") || "10", 10);
-    const search = url.searchParams.get("search")?.toLowerCase() || "";
-    const status = url.searchParams.get("status");
-    const role = url.searchParams.get("role");
-    const agencyId = url.searchParams.get("agencyId");
-
-    let filtered = [...users];
-
-    if (search) {
-      filtered = filtered.filter(
-        (u) =>
-          u.fullName.toLowerCase().includes(search) ||
-          u.username.toLowerCase().includes(search) ||
-          u.email.toLowerCase().includes(search) ||
-          u.hugCallId.toLowerCase().includes(search)
-      );
-    }
-
-    if (status && status !== "ALL") {
-      filtered = filtered.filter((u) => u.status === status);
-    }
-
-    if (role && role !== "ALL") {
-      filtered = filtered.filter((u) => u.role === role);
-    }
-
-    if (agencyId) {
-      filtered = filtered.filter((u) => u.agencyId === agencyId);
-    }
-
-    const { data, meta } = paginate(filtered, page, limit);
-
-    return HttpResponse.json({
-      success: true,
-      data,
-      meta,
-    });
-  }),
-
-  http.get("/api/v1/users/:id", async ({ params }) => {
-    await delay(100);
-    const user = users.find((u) => u.id === params.id);
-    if (!user) {
-      return HttpResponse.json({ success: false, message: "User not found" }, { status: 404 });
-    }
-    return HttpResponse.json({ success: true, data: user });
-  }),
-
-  http.post("/api/v1/users/:id/ban", async ({ params }) => {
-    await delay(150);
-    const index = users.findIndex((u) => u.id === params.id);
-    if (index === -1) {
-      return HttpResponse.json({ success: false, message: "User not found" }, { status: 404 });
-    }
-    users[index] = { ...users[index], status: "BANNED" };
-    return HttpResponse.json({
-      success: true,
-      message: "User account banned successfully.",
-      data: users[index],
-    });
-  }),
-
-  http.post("/api/v1/users/:id/suspend", async ({ params }) => {
-    await delay(150);
-    const index = users.findIndex((u) => u.id === params.id);
-    if (index === -1) {
-      return HttpResponse.json({ success: false, message: "User not found" }, { status: 404 });
-    }
-    users[index] = { ...users[index], status: "SUSPENDED" };
-    return HttpResponse.json({
-      success: true,
-      message: "User account suspended.",
-      data: users[index],
     });
   }),
 

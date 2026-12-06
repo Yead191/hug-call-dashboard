@@ -1,265 +1,669 @@
-import React, { useState } from "react";
-import { useParams, useNavigate, useSearchParams } from "react-router-dom";
-import { toast } from "sonner";
-import { ArrowLeft, ExternalLink, UserX } from "lucide-react";
+import { useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import {
-  getUserById,
-  adjustUserDiamonds,
-  moderateUserProfile,
-  updateUserStatus,
-  deleteUserRecord,
-  toggleEmailVerification,
-  getUserCalls,
-  getUserWalletTransactions,
-  getUserReports,
-  getUserActivityLogs,
-} from "../../mock/mockUsers";
+  ArrowLeft,
+  Ban,
+  CalendarDays,
+  CheckCircle2,
+  Coins,
+  Gamepad2,
+  Gift,
+  Globe2,
+  Headphones,
+  Heart,
+  LoaderCircle,
+  MapPin,
+  Phone,
+  RefreshCw,
+  ShieldCheck,
+  UserRound,
+  Users,
+  Video,
+  Wallet,
+} from "lucide-react";
 import {
-  UserEntity,
-  UserAccountStatus,
-  AdjustDiamondsPayload,
-  UserModerationPayload,
-} from "../../types/user.types";
-import { ConfirmReasonDialog, ConfirmActionType } from "@/components/common/ConfirmReasonDialog";
-import { AdjustDiamondsModal, UserModerationModal } from "../../components";
+  useGetDashboardUserActivityQuery,
+  useGetDashboardUserDetailsQuery,
+} from "@/api/usersApi";
+import type {
+  DashboardUserProfile,
+  UserActivityCategory,
+  UserActivityItem,
+  UserDetailsStats,
+} from "@/api/usersApi";
 import {
-  UserDetailsHeader,
-  UserDetailsBanners,
-  UserOverviewTab,
-  UserCallsTab,
-  UserWalletTab,
-  UserReportsTab,
-  UserActivityTab,
-} from "./components";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  formatUserDate,
+  getApiErrorMessage,
+  getApiErrorStatus,
+  getUserProfileImageUrl,
+} from "../../utils";
 
-type UserTab = "overview" | "calls" | "wallet" | "reports" | "activity" | "game-history";
+const numberFormatter = new Intl.NumberFormat("en-US");
+const ACTIVITY_LIMIT = 20;
 
-export const UserDetailsPage: React.FC = () => {
+const categories: { value: UserActivityCategory | "all"; label: string }[] = [
+  { value: "all", label: "All activity" },
+  { value: "purchase", label: "Purchases" },
+  { value: "wallet", label: "Coins & gifts" },
+  { value: "call", label: "Calls" },
+  { value: "live", label: "Live & party" },
+  { value: "support", label: "Support" },
+  { value: "social", label: "Social" },
+  { value: "account", label: "Account" },
+];
+
+function formatNumber(value?: number | null): string {
+  return numberFormatter.format(value ?? 0);
+}
+
+function formatDuration(seconds?: number | null): string {
+  const safeSeconds = Math.max(0, Math.floor(seconds ?? 0));
+  const hours = Math.floor(safeSeconds / 3600);
+  const minutes = Math.floor((safeSeconds % 3600) / 60);
+  const remainingSeconds = safeSeconds % 60;
+  return hours > 0
+    ? `${hours}h ${minutes}m`
+    : `${minutes}m ${remainingSeconds}s`;
+}
+
+function getActivityValue(data: Record<string, unknown>, key: string): string | undefined {
+  const value = data[key];
+  if (typeof value === "string" && value.trim()) return value;
+  if (typeof value === "number" && Number.isFinite(value)) return String(value);
+  return undefined;
+}
+
+function getActivityNumber(data: Record<string, unknown>, key: string): number {
+  const value = data[key];
+  return typeof value === "number" && Number.isFinite(value) ? value : 0;
+}
+
+function describeActivity(activity: UserActivityItem): string {
+  const data = activity.data;
+  const who = activity.otherUser?.name ?? "Deleted user";
+  const coins = formatNumber(getActivityNumber(data, "coins"));
+  const giftName = getActivityValue(data, "giftName") ?? "gift";
+  const emoji = getActivityValue(data, "giftEmoji");
+  const quantity = getActivityValue(data, "quantity") ?? "1";
+  const status = getActivityValue(data, "status");
+
+  switch (activity.type) {
+    case "PURCHASE": {
+      const amount = formatNumber(getActivityNumber(data, "amount"));
+      const purchasedCoins = formatNumber(getActivityNumber(data, "coins"));
+      return `Bought ${purchasedCoins} coins for ৳${amount}${status ? ` (${status.toLowerCase()})` : ""}`;
+    }
+    case "GIFT_SENT":
+      return `Sent ${emoji ? `${emoji} ` : ""}${giftName} ×${quantity} (${coins} coins) to ${who}`;
+    case "GIFT_RECEIVED":
+      return `Received ${emoji ? `${emoji} ` : ""}${giftName} (${coins} coins) from ${who}`;
+    case "PARTY_SHARE_SENT":
+      return `Shared ${coins} coins with ${who}`;
+    case "PARTY_SHARE_RECEIVED":
+      return `Received ${coins} coins from ${who}`;
+    case "ADMIN_CREDIT":
+      return `Admin added ${coins} coins`;
+    case "GAME_BET":
+      return `Bet ${coins} coins in a game`;
+    case "GAME_WIN":
+      return `Won ${coins} coins in a game`;
+    case "CALL": {
+      const direction = getActivityValue(data, "direction") === "OUTGOING" ? "to" : "from";
+      const callType = getActivityValue(data, "callType") ?? "Call";
+      const duration = getActivityNumber(data, "durationSeconds");
+      return `${callType} call ${direction} ${who}${status ? ` · ${status.toLowerCase()}` : ""}${
+        duration > 0 ? ` · ${formatDuration(duration)}` : ""
+      }`;
+    }
+    case "LIVE":
+      return `Went live: "${getActivityValue(data, "title") ?? "Untitled"}"${
+        status ? ` · ${status.toLowerCase()}` : ""
+      }`;
+    case "PARTY_ROOM":
+      return `Hosted party room "${getActivityValue(data, "title") ?? "Untitled"}"${
+        status ? ` · ${status.toLowerCase()}` : ""
+      }`;
+    case "SUPPORT_TICKET":
+      return `Opened ticket ${getActivityValue(data, "ticketNo") ?? ""}: ${
+        getActivityValue(data, "subject") ?? "Support request"
+      }${status ? ` · ${status.toLowerCase()}` : ""}`;
+    case "FOLLOWED":
+      return `Followed ${who}`;
+    case "BLOCKED":
+      return `Blocked ${who}`;
+    case "REFERRED":
+      return `Referred ${who}${status ? ` · ${status.toLowerCase()}` : ""}`;
+    case "HOST_APPLIED":
+      return `Applied to become a host${
+        getActivityValue(data, "hostStatus")
+          ? ` · ${getActivityValue(data, "hostStatus")?.toLowerCase()}`
+          : ""
+      }`;
+    case "SIGNED_UP":
+      return `Joined with ${getActivityValue(data, "loginType") ?? "email"}`;
+    default:
+      return activity.type.replaceAll("_", " ").toLowerCase();
+  }
+}
+
+function getActivityIcon(type: string) {
+  if (type === "PURCHASE" || type === "ADMIN_CREDIT") return Wallet;
+  if (type.startsWith("GIFT") || type.startsWith("PARTY_SHARE")) return Gift;
+  if (type === "CALL") return Phone;
+  if (type === "LIVE" || type === "PARTY_ROOM") return Video;
+  if (type.startsWith("GAME_")) return Gamepad2;
+  if (type === "SUPPORT_TICKET") return Headphones;
+  if (type === "FOLLOWED" || type === "BLOCKED" || type === "REFERRED") return Heart;
+  return UserRound;
+}
+
+function UserAvatar({ user }: { user: DashboardUserProfile }) {
+  const imageUrl = getUserProfileImageUrl(user.profile);
+  const [imageFailed, setImageFailed] = useState(false);
+  const [firstName = "U"] = user.name.trim().split(/\s+/);
+
+  return (
+    <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#493276] bg-[#2b1d50] text-lg font-bold text-[#aeb1cd]">
+      {imageUrl && !imageFailed ? (
+        <img
+          src={imageUrl}
+          alt=""
+          className="h-full w-full object-cover"
+          onError={() => setImageFailed(true)}
+        />
+      ) : (
+        firstName.slice(0, 1).toUpperCase()
+      )}
+    </span>
+  );
+}
+
+function getStatus(user: DashboardUserProfile) {
+  if (user.isBanned) {
+    return {
+      label: "Banned",
+      icon: Ban,
+      className: "border-rose-400/20 bg-rose-400/10 text-rose-200",
+    };
+  }
+  if (user.verified) {
+    return {
+      label: "Active",
+      icon: CheckCircle2,
+      className: "border-emerald-400/20 bg-emerald-400/10 text-emerald-200",
+    };
+  }
+  return {
+    label: "Unverified",
+    icon: ShieldCheck,
+    className: "border-amber-400/20 bg-amber-400/10 text-amber-200",
+  };
+}
+
+function getUserLocation(user: DashboardUserProfile): string {
+  const location =
+    typeof user.location === "string" && user.location.trim() ? user.location.trim() : undefined;
+  return (
+    location ??
+    ([user.city, user.country].filter((value): value is string => Boolean(value)).join(", ") || "—")
+  );
+}
+
+function StatCard({
+  label,
+  value,
+  detail,
+  icon: Icon,
+}: {
+  label: string;
+  value: string;
+  detail?: string;
+  icon: typeof Coins;
+}) {
+  return (
+    <div className="rounded-xl border border-[#362168] bg-[#130538]/55 p-3.5">
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-[10px] font-medium uppercase tracking-wide text-slate-500">{label}</p>
+        <Icon className="h-3.5 w-3.5 shrink-0 text-[#6DF8FB]/70" />
+      </div>
+      <p className="mt-2 text-base font-semibold tabular-nums text-white">{value}</p>
+      {detail && <p className="mt-1 text-[10px] text-slate-500">{detail}</p>}
+    </div>
+  );
+}
+
+function buildStats(stats: UserDetailsStats, user: DashboardUserProfile) {
+  return [
+    { label: "Coin balance", value: formatNumber(user.coins), icon: Coins },
+    {
+      label: "Coins spent",
+      value: formatNumber(user.totalCoinsSpent),
+      icon: Wallet,
+    },
+    {
+      label: "Coins received",
+      value: formatNumber(user.totalCoinsReceived),
+      icon: Gift,
+    },
+    {
+      label: "Successful purchases",
+      value: formatNumber(stats.purchases?.successCount),
+      detail: `${formatNumber(stats.purchases?.coins)} coins · ৳${formatNumber(stats.purchases?.amount)}`,
+      icon: Wallet,
+    },
+    {
+      label: "Gifts sent",
+      value: formatNumber(stats.gifts?.sentCount),
+      detail: `${formatNumber(stats.gifts?.coinsSent)} coins`,
+      icon: Gift,
+    },
+    {
+      label: "Gifts received",
+      value: formatNumber(stats.gifts?.receivedCount),
+      detail: `${formatNumber(stats.gifts?.coinsReceived)} coins`,
+      icon: Gift,
+    },
+    {
+      label: "Party shares",
+      value: `${formatNumber(stats.partyShares?.coinsSent)} sent`,
+      detail: `${formatNumber(stats.partyShares?.coinsReceived)} coins received`,
+      icon: Users,
+    },
+    {
+      label: "Admin credits",
+      value: formatNumber(stats.adminCredits?.count),
+      detail: `${formatNumber(stats.adminCredits?.coins)} coins`,
+      icon: Coins,
+    },
+    {
+      label: "Calls",
+      value: `${formatNumber(stats.calls?.total)} total`,
+      detail: `${formatNumber(stats.calls?.connected)} connected · ${formatDuration(stats.calls?.totalDurationSeconds)}`,
+      icon: Phone,
+    },
+    {
+      label: "Lives hosted",
+      value: formatNumber(stats.lives?.count),
+      detail: `${formatDuration(stats.lives?.totalDurationSeconds)} · ${formatNumber(stats.lives?.giftCoins)} gift coins`,
+      icon: Video,
+    },
+    {
+      label: "Party rooms",
+      value: formatNumber(stats.partyRooms?.hosted),
+      detail: "hosted",
+      icon: Users,
+    },
+    {
+      label: "Game activity",
+      value: `${formatNumber(stats.games?.bets)} bets`,
+      detail: `${formatNumber(stats.games?.coinsBet)} bet · ${formatNumber(stats.games?.coinsWon)} won`,
+      icon: Gamepad2,
+    },
+    {
+      label: "Support tickets",
+      value: formatNumber(stats.supportTickets),
+      icon: Headphones,
+    },
+    {
+      label: "Referrals",
+      value: formatNumber(stats.referrals?.referredCount),
+      detail: stats.referrals?.referredBy?.referrer?.name
+        ? `Invited by ${stats.referrals.referredBy.referrer.name}`
+        : "No referrer",
+      icon: Heart,
+    },
+    {
+      label: "Blocks",
+      value: formatNumber(stats.blocks?.blocked),
+      detail: `${formatNumber(stats.blocks?.blockedBy)} blocked this user`,
+      icon: Ban,
+    },
+  ];
+}
+
+export const UserDetailsPage = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [category, setCategory] = useState<UserActivityCategory | "all">("all");
+  const [page, setPage] = useState(1);
 
-  const activeTab = (searchParams.get("tab") as UserTab) || "overview";
-  const setActiveTab = (tab: UserTab) => {
-    setSearchParams((prev) => {
-      prev.set("tab", tab);
-      return prev;
-    });
-  };
-
-  const [user, setUser] = useState<UserEntity | undefined>(() =>
-    id ? getUserById(id) : undefined
+  const detailsQuery = useGetDashboardUserDetailsQuery(id ?? "", { skip: !id });
+  const activityQuery = useGetDashboardUserActivityQuery(
+    {
+      id: id ?? "",
+      page,
+      limit: ACTIVITY_LIMIT,
+      category: category === "all" ? undefined : category,
+    },
+    { skip: !id || !detailsQuery.currentData }
   );
 
-  // Modals state
-  const [isAdjustOpen, setIsAdjustOpen] = useState(false);
-  const [isModerateOpen, setIsModerateOpen] = useState(false);
-  const [confirmDialog, setConfirmDialog] = useState<{
-    isOpen: boolean;
-    action: ConfirmActionType;
-    targetStatus?: UserAccountStatus;
-  }>({ isOpen: false, action: "ACTIVATE" });
+  const details = detailsQuery.currentData?.data;
+  const user = details?.user;
+  const stats = details?.stats;
+  const activity = activityQuery.currentData;
+  const activityPageCount = Math.max(1, activity?.pagination.totalPage ?? 1);
+  const detailStatus = getApiErrorStatus(detailsQuery.error);
+  const status = user ? getStatus(user) : undefined;
+  const StatusIcon = status?.icon;
+  const userStats = user && stats ? buildStats(stats, user) : [];
 
-  if (!user) {
+  if (!id) {
     return (
-      <div className="rounded-3xl bg-[#1F1142] border border-[#362168] p-12 text-center space-y-4">
-        <div className="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center justify-center mx-auto">
-          <UserX className="w-6 h-6" />
+      <UserDetailsError
+        title="User not found"
+        message="The user ID is missing from this page URL."
+        onBack={() => navigate("/users")}
+      />
+    );
+  }
+
+  if (detailsQuery.isError && !details) {
+    return (
+      <UserDetailsError
+        title={detailStatus === 404 ? "User not found" : "Unable to load user"}
+        message={
+          detailStatus === 404
+            ? "This account does not exist or is not available in user management."
+            : getApiErrorMessage(detailsQuery.error)
+        }
+        onBack={() => navigate("/users")}
+        onRetry={() => void detailsQuery.refetch()}
+        showRetry={detailStatus !== 404}
+      />
+    );
+  }
+
+  if (!user || !stats) {
+    return (
+      <div className="flex min-h-64 items-center justify-center rounded-2xl border border-[#362168] bg-[#1F1142]">
+        <div className="flex items-center gap-2 text-xs text-slate-400">
+          <LoaderCircle className="h-4 w-4 animate-spin text-[#6DF8FB]" />
+          Loading user profile…
         </div>
-        <h2 className="text-xl font-bold text-white">User Not Found</h2>
-        <p className="text-xs text-slate-400 max-w-sm mx-auto">
-          The requested platform user ID ({id}) could not be located in the current database store.
-        </p>
-        <button
-          type="button"
-          onClick={() => navigate("/users")}
-          className="px-5 py-2 text-xs font-bold text-[#130538] bg-[#6DF8FB] hover:bg-[#6DF8FB]/90 rounded-full transition-all cursor-pointer inline-flex items-center gap-2"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back to User List
-        </button>
       </div>
     );
   }
 
-  const calls = getUserCalls(user.id);
-  const transactions = getUserWalletTransactions(user.id);
-  const reports = getUserReports(user.id);
-  const activities = getUserActivityLogs(user.id);
-
-  // Handlers
-  const handleConfirmDiamonds = (payload: AdjustDiamondsPayload) => {
-    const { user: updated } = adjustUserDiamonds(user.id, payload);
-    setUser(updated);
-    toast.success(
-      `${payload.action === "CREDIT" ? "Credited" : "Debited"} ${payload.amount.toLocaleString()} diamonds for ${user.fullName}.`
-    );
-    setIsAdjustOpen(false);
-  };
-
-  const handleConfirmModeration = (payload: UserModerationPayload) => {
-    const updated = moderateUserProfile(user.id, payload);
-    setUser(updated);
-    toast.success(`Trust & Safety settings updated for ${user.fullName}`);
-    setIsModerateOpen(false);
-  };
-
-  const handleOpenStatusDialog = (targetStatus: UserAccountStatus) => {
-    let actionType: ConfirmActionType = "ACTIVATE";
-    if (targetStatus === "suspended") actionType = "SUSPEND";
-    if (targetStatus === "banned") actionType = "BAN";
-
-    setConfirmDialog({
-      isOpen: true,
-      action: actionType,
-      targetStatus,
-    });
-  };
-
-  const handleOpenDeleteDialog = () => {
-    setConfirmDialog({
-      isOpen: true,
-      action: "DELETE",
-    });
-  };
-
-  const handleConfirmAction = async (payload: { reason?: string; durationDays?: number }) => {
-    if (confirmDialog.action === "DELETE") {
-      deleteUserRecord(user.id);
-      toast.success(`User ${user.fullName} account deleted permanently.`);
-      navigate("/users");
-    } else if (confirmDialog.targetStatus) {
-      const updated = updateUserStatus(
-        user.id,
-        confirmDialog.targetStatus,
-        payload.reason,
-        payload.durationDays
-      );
-      setUser(updated);
-      toast.success(`User status changed to ${confirmDialog.targetStatus.toUpperCase()}`);
-    }
-    setConfirmDialog({ isOpen: false, action: "ACTIVATE" });
-  };
-
-  const handleToggleVerification = (verified: boolean) => {
-    const updated = toggleEmailVerification(user.id, verified);
-    setUser(updated);
-    toast.success(
-      verified
-        ? `Email for ${user.fullName} marked as verified.`
-        : `Email verification revoked for ${user.fullName}.`
-    );
-  };
-
-  const tabs: { id: UserTab; label: string; count?: number }[] = [
-    { id: "overview", label: "Overview" },
-    { id: "calls", label: "Calls History", count: calls.length },
-    { id: "wallet", label: "Diamond Wallet", count: transactions.length },
-    { id: "reports", label: "Moderation Reports", count: reports.length },
-    { id: "activity", label: "Activity Audit", count: activities.length },
-  ];
-
   return (
-    <div className="space-y-6">
-      {/* Header Profile Section */}
-      <UserDetailsHeader
-        user={user}
-        onAdjustDiamonds={() => setIsAdjustOpen(true)}
-        onModerateUser={() => setIsModerateOpen(true)}
-        onChangeStatus={handleOpenStatusDialog}
-        onDelete={handleOpenDeleteDialog}
-        onToggleVerification={handleToggleVerification}
-      />
+    <div className="space-y-5">
+      <button
+        type="button"
+        onClick={() => navigate("/users")}
+        className="inline-flex items-center gap-2 text-xs font-medium text-slate-400 transition-colors hover:text-white"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" />
+        Back to users
+      </button>
 
-      {/* Alert Banners */}
-      <UserDetailsBanners
-        user={user}
-        onReactivate={() => handleOpenStatusDialog("active")}
-        onVerifyEmail={() => handleToggleVerification(true)}
-      />
+      {detailsQuery.isError && details && (
+        <p className="rounded-xl border border-amber-400/20 bg-amber-400/[0.06] px-4 py-3 text-xs text-amber-200">
+          The latest profile refresh failed: {getApiErrorMessage(detailsQuery.error)}
+        </p>
+      )}
 
-      {/* Navigation Tabs */}
-      <div className="flex items-center gap-2 border-b border-[#362168] overflow-x-auto pb-1">
-        {[
-          ...tabs,
-          { id: "game-history" as const, label: "Game history" },
-        ].map((tab) => {
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => {
-                if (tab.id === "game-history") {
-                  navigate(`/games/CAR_RACING/players/${encodeURIComponent(user.id)}`);
-                } else {
-                  setActiveTab(tab.id);
-                }
-              }}
-              className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold transition-all border-b-2 -mb-[2px] cursor-pointer shrink-0 ${
-                isActive
-                  ? "border-[#6DF8FB] text-[#6DF8FB]"
-                  : "border-transparent text-slate-400 hover:text-white"
-              }`}
-            >
-              <span>{tab.label}</span>
-              {tab.id === "game-history" && <ExternalLink className="h-3 w-3" />}
-              {tab.count !== undefined && (
-                <span
-                  className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
-                    isActive
-                      ? "bg-[#6DF8FB] text-[#130538]"
-                      : "bg-[#1F1142] text-slate-400 border border-[#362168]"
-                  }`}
-                >
-                  {tab.count}
+      <section className="rounded-2xl border border-[#362168] bg-gradient-to-br from-[#21164a] to-[#1F1142] p-5 md:p-6">
+        <div className="flex flex-col gap-5 md:flex-row md:items-start">
+          <UserAvatar user={user} />
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-xl font-bold tracking-tight text-white">{user.name}</h1>
+              <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold ${status?.className}`}>
+                {StatusIcon && <StatusIcon className="h-3 w-3" />}
+                {status?.label}
+              </span>
+              <span className="rounded-full border border-[#6DF8FB]/20 bg-[#6DF8FB]/10 px-2.5 py-1 text-[10px] font-semibold text-[#9dfbfc]">
+                {user.role}
+              </span>
+            </div>
+            <p className="mt-1 truncate text-sm text-slate-400">{user.email}</p>
+            {user.bio && <p className="mt-3 max-w-3xl text-xs leading-relaxed text-slate-300">{user.bio}</p>}
+
+            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[11px] text-slate-400">
+              {user.contact && (
+                <span className="inline-flex items-center gap-1.5">
+                  <Phone className="h-3.5 w-3.5 text-slate-500" />
+                  {user.contact}
                 </span>
               )}
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin className="h-3.5 w-3.5 text-slate-500" />
+                {getUserLocation(user)}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <CalendarDays className="h-3.5 w-3.5 text-slate-500" />
+                Joined {formatUserDate(user.createdAt)}
+              </span>
+              {user.language && (
+                <span className="inline-flex items-center gap-1.5">
+                  <Globe2 className="h-3.5 w-3.5 text-slate-500" />
+                  {user.language}
+                </span>
+              )}
+            </div>
+
+            <div className="mt-4 flex flex-wrap gap-2">
+              {user.level != null && (
+                <span className="rounded-lg border border-[#362168] bg-[#130538]/60 px-2.5 py-1.5 text-[10px] text-slate-300">
+                  Level <strong className="ml-1 text-white">{user.level}</strong>
+                </span>
+              )}
+              {user.dateOfBirth && (
+                <span className="rounded-lg border border-[#362168] bg-[#130538]/60 px-2.5 py-1.5 text-[10px] text-slate-300">
+                  Born <strong className="ml-1 text-white">{formatUserDate(user.dateOfBirth)}</strong>
+                </span>
+              )}
+              {user.callRate != null && (
+                <span className="rounded-lg border border-[#362168] bg-[#130538]/60 px-2.5 py-1.5 text-[10px] text-slate-300">
+                  Call rate <strong className="ml-1 text-white">{formatNumber(user.callRate)} coins/min</strong>
+                </span>
+              )}
+              <span className="rounded-lg border border-[#362168] bg-[#130538]/60 px-2.5 py-1.5 text-[10px] text-slate-300">
+                Followers <strong className="ml-1 text-white">{formatNumber(user.totalFollowers)}</strong>
+              </span>
+              <span className="rounded-lg border border-[#362168] bg-[#130538]/60 px-2.5 py-1.5 text-[10px] text-slate-300">
+                Following <strong className="ml-1 text-white">{formatNumber(user.totalFollowing)}</strong>
+              </span>
+              <span className="rounded-lg border border-[#362168] bg-[#130538]/60 px-2.5 py-1.5 text-[10px] text-slate-300">
+                Friends <strong className="ml-1 text-white">{formatNumber(user.totalFriends)}</strong>
+              </span>
+              {user.hostStatus && (
+                <span className="rounded-lg border border-[#362168] bg-[#130538]/60 px-2.5 py-1.5 text-[10px] text-slate-300">
+                  Host application <strong className="ml-1 capitalize text-white">{user.hostStatus}</strong>
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <div>
+          <h2 className="text-sm font-semibold text-white">Account overview</h2>
+          <p className="mt-1 text-[11px] text-slate-500">
+            Lifetime activity and wallet statistics from the user profile API.
+          </p>
+        </div>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+          {userStats.map((item) => (
+            <StatCard key={item.label} {...item} />
+          ))}
+        </div>
+      </section>
+
+      <section className="overflow-hidden rounded-2xl border border-[#362168] bg-[#1F1142]">
+        <div className="flex flex-col gap-3 border-b border-[#362168] p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-sm font-semibold text-white">Activity timeline</h2>
+            <p className="mt-1 text-[11px] text-slate-500">
+              {activity?.pagination.total != null
+                ? `${numberFormatter.format(activity.pagination.total)} events`
+                : "Recent account events"}
+            </p>
+          </div>
+          <Select
+            value={category}
+            onValueChange={(value) => {
+              const nextCategory = categories.find((item) => item.value === value);
+              if (!nextCategory) return;
+              setCategory(nextCategory.value);
+              setPage(1);
+            }}
+          >
+            <SelectTrigger className="h-9 w-full border-[#362168] bg-[#130538] text-xs text-white sm:w-[180px]">
+              <SelectValue placeholder="Filter activity" />
+            </SelectTrigger>
+            <SelectContent>
+              {categories.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        {activityQuery.isError && (
+          <div className={`px-5 py-5 text-center ${activity ? "border-b border-[#362168]" : "py-10"}`}>
+            <p className="text-xs text-rose-200">
+              {activity
+                ? `Could not refresh activity: ${getApiErrorMessage(activityQuery.error)}`
+                : `Could not load activity: ${getApiErrorMessage(activityQuery.error)}`}
+            </p>
+            <button
+              type="button"
+              onClick={() => void activityQuery.refetch()}
+              className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-[#6DF8FB] hover:text-white"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              Retry
             </button>
-          );
-        })}
-      </div>
+          </div>
+        )}
 
-      {/* Tab Panels */}
-      {activeTab === "overview" && <UserOverviewTab user={user} />}
-      {activeTab === "calls" && <UserCallsTab calls={calls} />}
-      {activeTab === "wallet" && (
-        <UserWalletTab transactions={transactions} availableDiamonds={user.availableDiamonds} />
+        {activityQuery.isFetching && !activity && (
+          <div className="flex items-center justify-center gap-2 px-5 py-12 text-xs text-slate-400">
+            <LoaderCircle className="h-4 w-4 animate-spin text-[#6DF8FB]" />
+            Loading activity…
+          </div>
+        )}
+
+        {activity && (
+          <>
+            {activity.data.length === 0 ? (
+              <div className="px-5 py-12 text-center">
+                <p className="text-sm font-medium text-slate-300">No activity found</p>
+                <p className="mt-1 text-xs text-slate-500">
+                  There are no events in this category.
+                </p>
+              </div>
+            ) : (
+              <ol className="divide-y divide-[#362168]/70">
+                {activity.data.map((item) => {
+                  const Icon = getActivityIcon(item.type);
+                  return (
+                    <li key={`${item.type}-${item._id}`} className="flex gap-3 px-4 py-4 sm:px-5">
+                      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#362168] bg-[#130538] text-[#6DF8FB]">
+                        <Icon className="h-3.5 w-3.5" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs leading-relaxed text-slate-200">
+                          {describeActivity(item)}
+                        </p>
+                        <p className="mt-1 text-[10px] text-slate-500">
+                          {formatUserDate(item.at, true)}
+                        </p>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+
+            {activityPageCount > 1 && (
+              <div className="flex items-center justify-between border-t border-[#362168] px-4 py-3 text-xs">
+                <span className="text-slate-500">
+                  Page {activity.pagination.page} of {activityPageCount}
+                </span>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={page <= 1 || activityQuery.isFetching}
+                    onClick={() => setPage((current) => Math.max(1, current - 1))}
+                    className="rounded-lg border border-[#362168] px-3 py-1.5 text-slate-300 transition-colors hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Previous
+                  </button>
+                  <button
+                    type="button"
+                    disabled={page >= activityPageCount || activityQuery.isFetching}
+                    onClick={() => setPage((current) => Math.min(activityPageCount, current + 1))}
+                    className="rounded-lg border border-[#362168] px-3 py-1.5 text-slate-300 transition-colors hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </section>
+
+      {user.hostAppliedAt && (
+        <p className="text-[10px] text-slate-500">
+          Host application submitted {formatUserDate(user.hostAppliedAt, true)}
+        </p>
       )}
-      {activeTab === "reports" && <UserReportsTab reports={reports} />}
-      {activeTab === "activity" && <UserActivityTab logs={activities} />}
-
-      {/* Financial: Adjust Diamonds Modal */}
-      {isAdjustOpen && (
-        <AdjustDiamondsModal
-          isOpen={isAdjustOpen}
-          user={user}
-          onClose={() => setIsAdjustOpen(false)}
-          onSubmit={handleConfirmDiamonds}
-        />
-      )}
-
-      {/* Trust & Safety: Moderation Modal */}
-      {isModerateOpen && (
-        <UserModerationModal
-          isOpen={isModerateOpen}
-          user={user}
-          onClose={() => setIsModerateOpen(false)}
-          onSubmit={handleConfirmModeration}
-        />
-      )}
-
-      {/* Confirmation Dialog */}
-      <ConfirmReasonDialog
-        isOpen={confirmDialog.isOpen}
-        actionType={confirmDialog.action}
-        targetName={`${user.fullName} (${user.userCode})`}
-        isDestructive={confirmDialog.action === "BAN" || confirmDialog.action === "DELETE"}
-        onClose={() => setConfirmDialog({ isOpen: false, action: "ACTIVATE" })}
-        onConfirm={handleConfirmAction}
-      />
     </div>
   );
 };
+
+function UserDetailsError({
+  title,
+  message,
+  onBack,
+  onRetry,
+  showRetry = false,
+}: {
+  title: string;
+  message: string;
+  onBack: () => void;
+  onRetry?: () => void;
+  showRetry?: boolean;
+}) {
+  return (
+    <div className="rounded-2xl border border-[#362168] bg-[#1F1142] px-5 py-12 text-center">
+      <p className="text-base font-semibold text-white">{title}</p>
+      <p className="mx-auto mt-2 max-w-lg text-xs leading-relaxed text-slate-400">{message}</p>
+      <div className="mt-5 flex justify-center gap-2">
+        {showRetry && onRetry && (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="inline-flex items-center gap-2 rounded-lg border border-[#362168] bg-[#130538] px-4 py-2 text-xs font-semibold text-slate-300 hover:text-white"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            Retry
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex items-center gap-2 rounded-lg bg-[#6DF8FB] px-4 py-2 text-xs font-semibold text-[#130538] transition-colors hover:bg-[#8dfbfc]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Back to users
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export default UserDetailsPage;
