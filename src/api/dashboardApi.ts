@@ -1,18 +1,6 @@
 import { baseApi } from "./baseApi";
 import { ApiResponse } from "./api.types";
 
-export interface SuperAdminMetrics {
-  totalUsers: number;
-  activeUsers: number;
-  totalHosts: number;
-  activeStreams: number;
-  diamondSalesMinor: number;
-  pendingWithdrawalsCount: number;
-  pendingWithdrawalsAmountMinor: number;
-  pendingBuyRequestsCount: number;
-  openReportsCount: number;
-}
-
 export interface DashboardOverview {
   totalUsers: number;
   totalHosts: number;
@@ -21,30 +9,34 @@ export interface DashboardOverview {
   totalPurchaseAmount: number;
 }
 
-export interface AdminMetrics {
-  managedUsers: number;
-  hostsAwaitingVerification: number;
-  activeStreams: number;
-  openModerationReports: number;
-  pendingReviews: number;
-  pendingBuyRequestsCount: number;
-  activeBansCount: number;
+export type MonthlyMetric = "revenue" | "coins" | "users";
+
+export interface MonthlyOverview {
+  year: number;
+  metric: MonthlyMetric;
+  labels: string[];
+  data: number[];
+  total: number;
 }
 
-export interface AgencyMetrics {
-  agencyHostsCount: number;
-  activeHosts: number;
-  agencyEarningsMinor: number;
-  commissionSummaryMinor: number;
-  diamondsSold: number;
-  pendingSettlementMinor: number;
-  topHostName: string;
-  topHostDiamonds: number;
+export type PendingActionKey =
+  | "hostVerification"
+  | "withdrawalRequests"
+  | "diamondBuyRequests"
+  | "agencyApplications"
+  | "reports";
+
+export interface PendingActionItem {
+  key: PendingActionKey;
+  label: string;
+  description: string;
+  available: boolean;
+  count: number | null;
 }
 
-export interface DashboardChartsData {
-  revenueTrend: Array<{ date: string; revenue: number; diamonds: number }>;
-  streamActivity: Array<{ time: string; streams: number; viewers: number }>;
+export interface PendingActions {
+  total: number;
+  items: PendingActionItem[];
 }
 
 export const dashboardApi = baseApi.injectEndpoints({
@@ -52,23 +44,26 @@ export const dashboardApi = baseApi.injectEndpoints({
     getDashboardOverview: builder.query<ApiResponse<DashboardOverview>, void>({
       query: () => "/dashboard/overview",
     }),
-    getDashboardMetrics: builder.query<
-      ApiResponse<SuperAdminMetrics | AdminMetrics | AgencyMetrics>,
-      { role: string; agencyId?: string }
+    getDashboardMonthlyOverview: builder.query<
+      ApiResponse<MonthlyOverview>,
+      { year: number; metric: MonthlyMetric }
     >({
-      query: ({ role, agencyId }) => ({
-        url: "/dashboard/metrics",
-        params: { role, agencyId },
+      query: ({ year, metric }) => ({
+        url: "/dashboard/overview/monthly",
+        params: { year, metric },
       }),
     }),
-    getDashboardCharts: builder.query<ApiResponse<DashboardChartsData>, void>({
-      query: () => "/dashboard/charts",
+    getDashboardPendingActions: builder.query<
+      ApiResponse<PendingActions>,
+      void
+    >({
+      query: () => "/dashboard/overview/pending-actions",
     }),
   }),
 });
 
 export const {
   useGetDashboardOverviewQuery,
-  useGetDashboardMetricsQuery,
-  useGetDashboardChartsQuery,
+  useGetDashboardMonthlyOverviewQuery,
+  useGetDashboardPendingActionsQuery,
 } = dashboardApi;

@@ -1,23 +1,7 @@
 import React from "react";
-import { Calendar, Activity } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 
-export interface DashboardHeaderProps {
-  timeRange: string;
-  onTimeRangeChange: (range: string) => void;
-}
-
-export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
-  timeRange,
-  onTimeRangeChange,
-}) => {
+export const DashboardHeader: React.FC = () => {
   const { user } = useAuth();
 
   const getGreeting = () => {
@@ -27,7 +11,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
     return "Good Evening";
   };
 
-  const displayName = user?.fullName || "Super Admin";
+  const displayName = user?.fullName || "Admin";
 
   return (
     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2">
@@ -38,20 +22,6 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
         <p className="text-xs sm:text-sm text-slate-400 font-normal">
           Here's what's happening on your platform today.
         </p>
-      </div>
-
-      <div className="flex items-center gap-3">
-        {/* Real-time Telemetry Status Pill */}
-        <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#1F1142] border border-[#362168] text-xs text-slate-300 shadow-sm">
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-          </span>
-          <span className="text-[11px] font-semibold text-emerald-400 flex items-center gap-1">
-            <Activity className="w-3 h-3" />
-            Live Telemetry
-          </span>
-        </div>
       </div>
     </div>
   );

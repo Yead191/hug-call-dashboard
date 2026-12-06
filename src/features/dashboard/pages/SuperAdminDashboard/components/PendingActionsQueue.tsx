@@ -1,155 +1,178 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import {
-  UserCheck,
-  ArrowDownToLine,
-  Gem,
-  Building2,
-  Flag,
-  ChevronRight,
   AlertCircle,
+  ArrowDownToLine,
+  Building2,
+  ChevronRight,
+  Flag,
+  Gem,
+  UserCheck,
 } from "lucide-react";
+import { normalizeApiError } from "@/api/apiError";
+import {
+  PendingActionItem,
+  useGetDashboardPendingActionsQuery,
+} from "@/api/dashboardApi";
 import { ROUTES } from "@/routes/routePaths";
-import { useDashboardAccess } from "../useDashboardAccess";
 
-export interface PendingActionItem {
-  id: string;
-  title: string;
-  description: string;
-  count: number;
-  path: string;
-  icon: React.ComponentType<{ className?: string }>;
-  iconBg: string;
-  countColor: string;
-}
-
-const DEFAULT_PENDING_ACTIONS: PendingActionItem[] = [
+const ACTION_PRESENTATION: Record<
+  PendingActionItem["key"],
   {
-    id: "action-1",
-    title: "Host Verification",
-    description: "Application awaiting review",
-    count: 24,
+    path?: string;
+    icon: React.ComponentType<{ className?: string }>;
+    iconBg: string;
+    countColor: string;
+  }
+> = {
+  hostVerification: {
     path: ROUTES.VERIFICATION,
     icon: UserCheck,
     iconBg: "bg-blue-600/20 text-blue-400 border-blue-500/30",
     countColor: "text-blue-400 group-hover:text-blue-300",
   },
-  {
-    id: "action-2",
-    title: "Withdrawal Requests",
-    description: "Awaiting processing",
-    count: 17,
+  withdrawalRequests: {
     path: ROUTES.WITHDRAWALS,
     icon: ArrowDownToLine,
     iconBg: "bg-pink-600/20 text-pink-400 border-pink-500/30",
     countColor: "text-pink-400 group-hover:text-pink-300",
   },
-  {
-    id: "action-3",
-    title: "Diamond Buy Requests",
-    description: "Awaiting processing",
-    count: 148,
+  diamondBuyRequests: {
     path: ROUTES.BUY_REQUESTS,
     icon: Gem,
     iconBg: "bg-amber-600/20 text-amber-400 border-amber-500/30",
     countColor: "text-amber-400 group-hover:text-amber-300",
   },
-  {
-    id: "action-4",
-    title: "Agency Applications",
-    description: "New agency registrations",
-    count: 8,
+  agencyApplications: {
     path: ROUTES.AGENCIES,
     icon: Building2,
     iconBg: "bg-purple-600/20 text-purple-400 border-purple-500/30",
     countColor: "text-purple-400 group-hover:text-purple-300",
   },
-  {
-    id: "action-5",
-    title: "Reports & Safety Flags",
-    description: "User violations pending",
-    count: 5,
+  reports: {
     path: ROUTES.REPORTS,
     icon: Flag,
     iconBg: "bg-rose-600/20 text-rose-400 border-rose-500/30",
     countColor: "text-rose-400 group-hover:text-rose-300",
   },
-];
+};
 
 export const PendingActionsQueue: React.FC = () => {
-  const access = useDashboardAccess();
-  const actions = DEFAULT_PENDING_ACTIONS.filter((item) => {
-    if (item.id === "action-1") return access.verification;
-    if (item.id === "action-2") return access.withdrawals;
-    if (item.id === "action-3") return access.buyRequests;
-    if (item.id === "action-4") return access.agencies;
-    return access.reports;
+  const {
+    data: response,
+    error,
+    isLoading,
+  } = useGetDashboardPendingActionsQuery(undefined, {
+    refetchOnFocus: true,
+    refetchOnReconnect: true,
+    refetchOnMountOrArgChange: true,
   });
-
-  if (actions.length === 0) return null;
-
-  const total = actions.reduce((sum, item) => sum + item.count, 0);
+  const data = response?.data;
+  const errorMessage = error ? normalizeApiError(error).message : undefined;
 
   return (
-    <div className="rounded-2xl bg-[#1F1142] border border-[#362168] p-5 sm:p-6 shadow-xl flex flex-col justify-between space-y-4">
-      {/* Header */}
-      <div className="flex items-center justify-between pb-2 border-b border-[#362168]/50">
+    <section className="rounded-2xl border border-[#362168] bg-[#1F1142] p-4 shadow-xl sm:p-5">
+      <div className="mb-3 flex items-center justify-between gap-3 border-b border-[#362168]/50 pb-3">
         <div>
-          <h2 className="text-base sm:text-lg font-bold text-white tracking-tight flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-[#A78BFA]" />
+          <h2 className="flex items-center gap-2 text-base font-bold tracking-tight text-white sm:text-lg">
+            <AlertCircle className="h-4 w-4 text-[#A78BFA]" />
             Pending Actions
           </h2>
-          <p className="text-xs text-slate-400">
+          <p className="mt-1 text-xs text-slate-400">
             Workflows requiring operational or executive sign-off
           </p>
         </div>
-
-        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#2A1A50] text-[#6DF8FB] border border-[#362168] text-nowrap">
-          {total} Total
-        </span>
+        {data && (
+          <span className="whitespace-nowrap rounded-full border border-[#362168] bg-[#2A1A50] px-3 py-1 text-xs font-bold text-[#6DF8FB]">
+            {data.total.toLocaleString("en-US")} Total
+          </span>
+        )}
       </div>
 
-      {/* Action Items List */}
-      <div className="space-y-2.5">
-        {actions.map((item) => {
-          const Icon = item.icon;
-          return (
-            <Link
-              key={item.id}
-              to={item.path}
-              className="flex items-center justify-between p-3 rounded-xl bg-[#130538]/50 hover:bg-[#2A1A50] border border-[#362168]/60 hover:border-[#6DF8FB]/40 transition-all group cursor-pointer"
-            >
-              <div className="flex items-center gap-3 truncate">
-                {/* Circular Icon */}
-                <div
-                  className={`w-9 h-9 rounded-full flex items-center justify-center border shrink-0 ${item.iconBg} group-hover:scale-105 transition-transform`}
-                >
-                  <Icon className="w-4 h-4" />
-                </div>
+      {errorMessage && (
+        <p role="alert" className="mb-3 text-sm text-rose-300">
+          Unable to load pending actions: {errorMessage}
+        </p>
+      )}
 
-                {/* Title & Description */}
-                <div className="truncate">
-                  <span className="text-xs font-bold text-white block leading-tight group-hover:text-[#6DF8FB] transition-colors truncate">
-                    {item.title}
-                  </span>
-                  <span className="text-[11px] text-slate-400 block truncate mt-0.5">
-                    {item.description}
-                  </span>
-                </div>
-              </div>
+      {isLoading ? (
+        <p className="py-8 text-center text-sm text-slate-400" aria-live="polite">
+          Loading pending actions…
+        </p>
+      ) : data ? (
+        data.items.length > 0 ? (
+          <ul className="grid grid-cols-1 gap-2">
+            {data.items.map((item) => {
+              const presentation = ACTION_PRESENTATION[item.key];
+              const Icon = presentation.icon;
+              const row = (
+                <>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border ${presentation.iconBg}`}
+                    >
+                      <Icon className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="block truncate text-xs font-bold leading-tight text-white">
+                        {item.label}
+                      </span>
+                      <span className="mt-0.5 block truncate text-[11px] text-slate-400">
+                        {item.description}
+                      </span>
+                    </div>
+                  </div>
 
-              {/* Count & Arrow */}
-              <div className="flex items-center gap-1.5 ml-2 shrink-0">
-                <span className={`text-base font-bold ${item.countColor}`}>
-                  {item.count}
-                </span>
-                <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-white transition-colors" />
-              </div>
-            </Link>
-          );
-        })}
-      </div>
-    </div>
+                  <div className="ml-2 flex shrink-0 items-center gap-1.5">
+                    {item.available ? (
+                      <>
+                        <span className={`text-base font-bold ${presentation.countColor}`}>
+                          {item.count === null
+                            ? "—"
+                            : item.count.toLocaleString("en-US")}
+                        </span>
+                        {presentation.path && (
+                          <ChevronRight className="h-4 w-4 text-slate-500 transition-colors group-hover:text-white" />
+                        )}
+                      </>
+                    ) : (
+                      <span className="text-xs font-medium text-slate-400">
+                        Coming soon
+                      </span>
+                    )}
+                  </div>
+                </>
+              );
+              const className =
+                "flex items-center justify-between rounded-xl border border-[#362168]/60 bg-[#130538]/50 p-3 transition-all " +
+                (item.available && presentation.path
+                  ? "group cursor-pointer hover:border-[#6DF8FB]/40 hover:bg-[#2A1A50]"
+                  : "opacity-70");
+
+              return (
+                <li key={item.key}>
+                  {item.available && presentation.path ? (
+                    <Link to={presentation.path} className={className}>
+                      {row}
+                    </Link>
+                  ) : (
+                    <div className={className}>{row}</div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="py-8 text-center text-sm text-slate-400">
+            No pending actions.
+          </p>
+        )
+      ) : errorMessage ? null : (
+        <p className="py-8 text-center text-sm text-slate-400">
+          Pending actions are unavailable.
+        </p>
+      )}
+    </section>
   );
 };
 
