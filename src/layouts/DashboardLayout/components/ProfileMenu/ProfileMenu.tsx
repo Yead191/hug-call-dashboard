@@ -4,7 +4,6 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { LogOut, Settings, User as UserIcon, Shield, ChevronDown } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { ROUTES } from "@/routes/routePaths";
-import { getImageUrl } from "@/lib/getImageUrl";
 
 export const ProfileMenu: React.FC = () => {
   const { user, role, logout } = useAuth();
