@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import { normalizeApiError } from "@/api/apiError";
+import { useGetDashboardOverviewQuery } from "@/api/dashboardApi";
 import {
   DashboardHeader,
   KpiStatCards,
@@ -13,6 +15,11 @@ import { useDashboardAccess } from "./useDashboardAccess";
 export const SuperAdminDashboard: React.FC = () => {
   const [timeRange, setTimeRange] = useState("7d");
   const access = useDashboardAccess();
+  const {
+    data: overview,
+    isLoading: isOverviewLoading,
+    error: overviewError,
+  } = useGetDashboardOverviewQuery(undefined, { skip: !access.kpis });
   const showMiddle = access.revenue || access.activity;
   const showLower = access.agencies || access.pending;
 
@@ -23,7 +30,13 @@ export const SuperAdminDashboard: React.FC = () => {
         onTimeRangeChange={setTimeRange}
       />
 
-      {access.kpis && <KpiStatCards />}
+      {access.kpis && (
+        <KpiStatCards
+          data={overview?.data}
+          isLoading={isOverviewLoading}
+          error={overviewError ? normalizeApiError(overviewError).message : undefined}
+        />
+      )}
 
       {showMiddle && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -32,26 +45,31 @@ export const SuperAdminDashboard: React.FC = () => {
               <PlatformRevenueSection />
             </div>
           )}
-          {access.activity && (
+           {access.pending && (
+            <div className={access.agencies ? "lg:col-span-4" : "lg:col-span-12"}>
+              <PendingActionsQueue />
+            </div>
+          )}
+          {/* {access.activity && (
             <div className={access.revenue ? "lg:col-span-4" : "lg:col-span-12"}>
               <RecentActivityFeed />
             </div>
-          )}
+          )} */}
         </div>
       )}
 
       {showLower && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {access.agencies && (
+          {/* {access.agencies && (
             <div className={access.pending ? "lg:col-span-7" : "lg:col-span-12"}>
               <TopAgenciesTable />
             </div>
-          )}
-          {access.pending && (
+          )} */}
+          {/* {access.pending && (
             <div className={access.agencies ? "lg:col-span-5" : "lg:col-span-12"}>
               <PendingActionsQueue />
             </div>
-          )}
+          )} */}
         </div>
       )}
 

@@ -52,25 +52,6 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
             Live Telemetry
           </span>
         </div>
-
-        {/* Time Filter Dropdown */}
-        <div className="w-[145px]">
-          <Select value={timeRange} onValueChange={onTimeRangeChange}>
-            <SelectTrigger className="rounded-full bg-[#1F1142] border-[#362168] text-xs font-semibold text-slate-200 hover:border-[#6DF8FB]/50">
-              <div className="flex items-center gap-2 truncate">
-                <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                <SelectValue placeholder="Select Range" />
-              </div>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="today">Today</SelectItem>
-              <SelectItem value="7d">Last 7 Days</SelectItem>
-              <SelectItem value="30d">Last 30 Days</SelectItem>
-              <SelectItem value="this_month">This Month</SelectItem>
-              <SelectItem value="all">All Time</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
       </div>
     </div>
   );

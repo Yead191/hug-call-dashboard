@@ -13,6 +13,14 @@ export interface SuperAdminMetrics {
   openReportsCount: number;
 }
 
+export interface DashboardOverview {
+  totalUsers: number;
+  totalHosts: number;
+  totalAgencies: number;
+  totalCoinsPurchased: number;
+  totalPurchaseAmount: number;
+}
+
 export interface AdminMetrics {
   managedUsers: number;
   hostsAwaitingVerification: number;
@@ -41,6 +49,9 @@ export interface DashboardChartsData {
 
 export const dashboardApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
+    getDashboardOverview: builder.query<ApiResponse<DashboardOverview>, void>({
+      query: () => "/dashboard/overview",
+    }),
     getDashboardMetrics: builder.query<
       ApiResponse<SuperAdminMetrics | AdminMetrics | AgencyMetrics>,
       { role: string; agencyId?: string }
@@ -56,4 +67,8 @@ export const dashboardApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useGetDashboardMetricsQuery, useGetDashboardChartsQuery } = dashboardApi;
+export const {
+  useGetDashboardOverviewQuery,
+  useGetDashboardMetricsQuery,
+  useGetDashboardChartsQuery,
+} = dashboardApi;

@@ -104,7 +104,7 @@ export const PendingActionsQueue: React.FC = () => {
           </p>
         </div>
 
-        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#2A1A50] text-[#6DF8FB] border border-[#362168]">
+        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#2A1A50] text-[#6DF8FB] border border-[#362168] text-nowrap">
           {total} Total
         </span>
       </div>

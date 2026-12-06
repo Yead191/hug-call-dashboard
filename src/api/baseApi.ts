@@ -35,6 +35,7 @@ const REAL_API_PATHS = [
   "/auth/admin-login",
   "/auth/refresh-token",
   "/user/profile",
+  "/dashboard/overview",
   "/games/",
 ] as const;
 
