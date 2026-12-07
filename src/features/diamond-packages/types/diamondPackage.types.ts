@@ -3,6 +3,39 @@ export type DiscountType = "NONE" | "PERCENT" | "FLAT";
 export type PackageListTab = "ALL" | "ACTIVE" | "INACTIVE" | "DISCOUNTED";
 export type PackageSort = "store_order" | "diamonds" | "price" | "discount";
 
+export type CoinPackageStatusFilter = "all" | "active" | "hidden";
+
+export interface CoinPackage {
+  _id: string;
+  quantity: number;
+  price: number;
+  disCountPercentage?: number;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type CoinPackageInput = Pick<CoinPackage, "quantity" | "price" | "isActive"> & {
+  disCountPercentage?: number;
+};
+
+export interface CoinPackagePage {
+  data: CoinPackage[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPage: number;
+  };
+}
+
+export interface CoinPackageQuery {
+  page: number;
+  limit: number;
+  sort: string;
+  isActive?: boolean;
+}
+
 export interface DiamondPackage {
   id: string;
   code: string;
@@ -46,6 +79,10 @@ export interface PackageColumnVisibility {
 
 export function formatBdt(amount: number): string {
   return `৳${Math.round(amount).toLocaleString("en-US")}`;
+}
+
+export function formatCoinPackagePrice(amount: number): string {
+  return `৳${new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(amount)}`;
 }
 
 export function getSalePriceBdt(

@@ -37,6 +37,8 @@ const REAL_API_PATHS = [
   "/user/profile",
   "/dashboard/overview",
   "/dashboard/users",
+  "/package",
+  "/push-notifications",
   "/games/",
 ] as const;
 

@@ -1,371 +1,355 @@
-import React, { useState } from "react";
-import { X, Gem } from "lucide-react";
-import { DiamondAmount } from "@/components/common/DiamondAmount";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  DiamondPackage,
-  DiscountType,
-  PackageFormData,
-  PackageStatus,
-  discountLabel,
-  formatBdt,
-  getSalePriceBdt,
-  getSavingsBdt,
-  hasDiscount,
-  ratePerHundredDiamonds,
+import { useState } from "react";
+import type { FormEvent } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { Gem, Loader2, X } from "lucide-react";
+import type {
+  CoinPackage,
+  CoinPackageInput,
 } from "../types/diamondPackage.types";
+import { formatCoinPackagePrice } from "../types/diamondPackage.types";
+import { normalizeApiError } from "@/api/apiError";
 
 interface PackageCreateEditModalProps {
   isOpen: boolean;
   onClose: () => void;
-  packageToEdit: DiamondPackage | null;
-  existingPackages: DiamondPackage[];
-  onSubmit: (data: PackageFormData, isEdit: boolean) => void;
+  packageToEdit: CoinPackage | null;
+  onSubmit: (data: CoinPackageInput) => Promise<void>;
 }
 
-const inputClass =
-  "w-full px-3.5 py-2 text-xs sm:text-sm bg-[#130538] border border-[#362168] rounded-xl text-white focus:outline-none focus:border-[#6DF8FB]";
+interface FormErrors {
+  quantity?: string;
+  price?: string;
+  disCountPercentage?: string;
+  form?: string;
+}
 
-const PackageForm: React.FC<{
-  packageToEdit: DiamondPackage | null;
-  existingPackages: DiamondPackage[];
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function getServerErrors(error: unknown): FormErrors {
+  if (!isRecord(error) || !isRecord(error.data)) {
+    return { form: normalizeApiError(error).message };
+  }
+
+  const rawErrors = error.data.errors;
+  const fieldErrors: FormErrors = {};
+  const normalizedErrors = normalizeApiError(error).fieldErrors;
+  if (normalizedErrors) {
+    Object.entries(normalizedErrors).forEach(([path, messages]) => {
+      const field = path.split(/[.[\]]+/).filter(Boolean).pop();
+      if (
+        messages[0] &&
+        (field === "quantity" || field === "price" || field === "disCountPercentage")
+      ) {
+        fieldErrors[field] = messages[0];
+      }
+    });
+  }
+  if (Array.isArray(rawErrors)) {
+    rawErrors.forEach((item) => {
+      if (!isRecord(item) || typeof item.message !== "string") return;
+      const path = Array.isArray(item.path) ? item.path : [];
+      const field = path[path.length - 1];
+      if (
+        typeof field === "string" &&
+        (field === "quantity" || field === "price" || field === "disCountPercentage")
+      ) {
+        fieldErrors[field] = item.message;
+      }
+    });
+  } else if (isRecord(rawErrors)) {
+    for (const field of ["quantity", "price", "disCountPercentage"] as const) {
+      const value = rawErrors[field];
+      if (typeof value === "string") fieldErrors[field] = value;
+      else if (Array.isArray(value) && typeof value[0] === "string") {
+        fieldErrors[field] = value[0];
+      }
+    }
+  }
+
+  if (Object.keys(fieldErrors).length > 0) return fieldErrors;
+  return { form: normalizeApiError(error).message };
+}
+
+function PackageForm({
+  packageToEdit,
+  onClose,
+  onSubmit,
+}: {
+  packageToEdit: CoinPackage | null;
   onClose: () => void;
-  onSubmit: (data: PackageFormData, isEdit: boolean) => void;
-}> = ({ packageToEdit, existingPackages, onClose, onSubmit }) => {
+  onSubmit: (data: CoinPackageInput) => Promise<void>;
+}) {
   const isEdit = Boolean(packageToEdit);
-  const nextOrder =
-    existingPackages.reduce((max, pkg) => Math.max(max, pkg.displayOrder), 0) + 1;
-
-  const [name, setName] = useState(packageToEdit?.name ?? "");
-  const [diamonds, setDiamonds] = useState(packageToEdit ? String(packageToEdit.diamonds) : "");
-  const [priceBdt, setPriceBdt] = useState(packageToEdit ? String(packageToEdit.priceBdt) : "");
-  const [discountType, setDiscountType] = useState<DiscountType>(packageToEdit?.discountType ?? "NONE");
-  const [discountValue, setDiscountValue] = useState(
-    packageToEdit && packageToEdit.discountValue > 0 ? String(packageToEdit.discountValue) : ""
+  const [quantity, setQuantity] = useState(packageToEdit ? String(packageToEdit.quantity) : "");
+  const [price, setPrice] = useState(packageToEdit ? String(packageToEdit.price) : "");
+  const [discount, setDiscount] = useState(
+    packageToEdit?.disCountPercentage == null ? "" : String(packageToEdit.disCountPercentage)
   );
-  const [displayOrder, setDisplayOrder] = useState(
-    packageToEdit ? String(packageToEdit.displayOrder) : String(nextOrder)
-  );
-  const [status, setStatus] = useState<PackageStatus>(packageToEdit?.status ?? "active");
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isActive, setIsActive] = useState(packageToEdit?.isActive ?? true);
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const diamondCount = Number(diamonds);
-  const listPrice = Number(priceBdt);
-  const discountAmount = discountType === "NONE" ? 0 : Number(discountValue);
+  const quantityValue = Number(quantity);
+  const priceValue = Number(price);
+  const discountValue = discount === "" ? undefined : Number(discount);
   const previewReady =
-    Number.isFinite(diamondCount) &&
-    diamondCount > 0 &&
-    Number.isFinite(listPrice) &&
-    listPrice > 0 &&
-    (discountType === "NONE" || (Number.isFinite(discountAmount) && discountAmount > 0));
-  const salePrice = previewReady
-    ? getSalePriceBdt(listPrice, discountType, discountAmount || 0)
-    : 0;
-  const savings = previewReady ? getSavingsBdt(listPrice, discountType, discountAmount || 0) : 0;
+    quantity !== "" &&
+    price !== "" &&
+    Number.isFinite(quantityValue) &&
+    quantityValue >= 0 &&
+    Number.isFinite(priceValue) &&
+    priceValue >= 0;
+  const originalPrice =
+    previewReady &&
+    discountValue != null &&
+    discountValue > 0 &&
+    discountValue < 100
+      ? priceValue / (1 - discountValue / 100)
+      : undefined;
 
-  const validate = () => {
-    const nextErrors: Record<string, string> = {};
-    const trimmedName = name.trim();
-    const parsedDiamonds = Number(diamonds);
-    const parsedPrice = Number(priceBdt);
-    const parsedDiscount = discountType === "NONE" ? 0 : Number(discountValue);
-    const parsedOrder = Number(displayOrder);
-
-    if (trimmedName.length < 2) nextErrors.name = "Name needs at least 2 characters.";
-    if (trimmedName.length > 40) nextErrors.name = "Keep the name under 40 characters.";
-
-    const duplicateName = existingPackages.some(
-      (pkg) =>
-        pkg.id !== packageToEdit?.id && pkg.name.trim().toLowerCase() === trimmedName.toLowerCase()
-    );
-    if (duplicateName) nextErrors.name = "A package with this name already exists.";
-
-    if (!Number.isInteger(parsedDiamonds) || parsedDiamonds < 1) {
-      nextErrors.diamonds = "Enter a whole number of diamonds.";
-    }
-    if (!Number.isInteger(parsedPrice) || parsedPrice < 1) {
-      nextErrors.priceBdt = "Enter a list price in whole taka.";
-    }
-    if (discountType === "PERCENT") {
-      if (!Number.isInteger(parsedDiscount) || parsedDiscount < 1 || parsedDiscount > 90) {
-        nextErrors.discountValue = "Percent discount must be between 1 and 90.";
-      }
-    }
-    if (discountType === "FLAT") {
-      if (!Number.isInteger(parsedDiscount) || parsedDiscount < 1) {
-        nextErrors.discountValue = "Enter a discount amount in whole taka.";
-      } else if (Number.isInteger(parsedPrice) && parsedDiscount >= parsedPrice) {
-        nextErrors.discountValue = "Flat discount must be lower than the list price.";
-      }
-    }
-    if (!Number.isInteger(parsedOrder) || parsedOrder < 1) {
-      nextErrors.displayOrder = "Store order starts at 1.";
-    } else {
-      const orderTaken = existingPackages.some(
-        (pkg) => pkg.id !== packageToEdit?.id && pkg.displayOrder === parsedOrder
-      );
-      if (orderTaken) nextErrors.displayOrder = "That store position is already used.";
-    }
-
-    setErrors(nextErrors);
-    return Object.keys(nextErrors).length === 0;
-  };
-
-  const handleSubmit = (event: React.FormEvent) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!validate()) return;
+    const nextErrors: FormErrors = {};
 
-    onSubmit(
-      {
-        name: name.trim(),
-        diamonds: Number(diamonds),
-        priceBdt: Number(priceBdt),
-        discountType,
-        discountValue: discountType === "NONE" ? 0 : Number(discountValue),
-        status,
-        displayOrder: Number(displayOrder),
-      },
-      isEdit
-    );
+    if (quantity.trim() === "" || !Number.isFinite(quantityValue) || quantityValue < 0) {
+      nextErrors.quantity = "Enter a quantity of 0 or more.";
+    }
+    if (price.trim() === "" || !Number.isFinite(priceValue) || priceValue < 0) {
+      nextErrors.price = "Enter a price of 0 or more.";
+    }
+    if (
+      discountValue != null &&
+      (!Number.isFinite(discountValue) || discountValue < 0 || discountValue > 100)
+    ) {
+      nextErrors.disCountPercentage = "Discount must be between 0 and 100.";
+    }
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      return;
+    }
+
+    setErrors({});
+    setIsSubmitting(true);
+    try {
+      await onSubmit({
+        quantity: quantityValue,
+        price: priceValue,
+        isActive,
+        ...(discountValue == null ? {} : { disCountPercentage: discountValue }),
+      });
+    } catch (error) {
+      setErrors(getServerErrors(error));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
+
+  const inputClass =
+    "h-11 w-full rounded-xl border border-[#362168] bg-[#130538] px-3.5 text-sm text-white outline-none transition-colors placeholder:text-slate-600 focus:border-[#6DF8FB]/60 aria-[invalid=true]:border-rose-400/60";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
-      <div className="fixed inset-0 bg-[#0c0326]/80 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-3xl bg-[#1F1142] border border-[#362168] shadow-2xl p-6 sm:p-8 z-10">
-        <div className="flex items-center justify-between border-b border-[#362168] pb-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#6DF8FB]/10 border border-[#6DF8FB]/30 flex items-center justify-center text-[#6DF8FB]">
-              <Gem className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-lg font-bold text-white">
-                {isEdit ? "Edit package" : "New package"}
-              </h3>
-              <p className="text-xs text-slate-400">
-                {isEdit
-                  ? `${packageToEdit?.code} · users pay the sale price in BDT`
-                  : "Add a diamond pack to the in-app store. Prices are in BDT."}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-[#2A1A50] transition-colors cursor-pointer"
-            aria-label="Close"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="mt-6 grid grid-cols-1 lg:grid-cols-5 gap-6">
-          <div className="lg:col-span-3 space-y-4">
-            <div className="space-y-1">
-              <label className="text-xs font-bold text-slate-300">
-                Package name <span className="text-rose-400">*</span>
-              </label>
-              <input
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                placeholder="e.g. Crown"
-                className={inputClass}
-              />
-              {errors.name && <p className="text-xs text-rose-400">{errors.name}</p>}
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-300">
-                  Diamonds <span className="text-rose-400">*</span>
-                </label>
-                <input
-                  inputMode="numeric"
-                  value={diamonds}
-                  onChange={(event) => setDiamonds(event.target.value.replace(/[^\d]/g, ""))}
-                  placeholder="3500"
-                  className={inputClass}
-                />
-                {errors.diamonds && <p className="text-xs text-rose-400">{errors.diamonds}</p>}
-              </div>
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-300">
-                  List price (BDT) <span className="text-rose-400">*</span>
-                </label>
-                <input
-                  inputMode="numeric"
-                  value={priceBdt}
-                  onChange={(event) => setPriceBdt(event.target.value.replace(/[^\d]/g, ""))}
-                  placeholder="1299"
-                  className={inputClass}
-                />
-                {errors.priceBdt && <p className="text-xs text-rose-400">{errors.priceBdt}</p>}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-300">Discount</label>
-                <Select
-                  value={discountType}
-                  onValueChange={(value) => {
-                    setDiscountType(value as DiscountType);
-                    if (value === "NONE") setDiscountValue("");
-                  }}
-                >
-                  <SelectTrigger className="h-10">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="NONE">No discount</SelectItem>
-                    <SelectItem value="PERCENT">Percent off</SelectItem>
-                    <SelectItem value="FLAT">Flat taka off</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-300">
-                  {discountType === "PERCENT" ? "Percent" : "Amount off (BDT)"}
-                </label>
-                <input
-                  inputMode="numeric"
-                  disabled={discountType === "NONE"}
-                  value={discountType === "NONE" ? "" : discountValue}
-                  onChange={(event) => setDiscountValue(event.target.value.replace(/[^\d]/g, ""))}
-                  placeholder={discountType === "PERCENT" ? "10" : "200"}
-                  className={`${inputClass} disabled:opacity-40`}
-                />
-                {errors.discountValue && (
-                  <p className="text-xs text-rose-400">{errors.discountValue}</p>
-                )}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-300">
-                  Store order <span className="text-rose-400">*</span>
-                </label>
-                <input
-                  inputMode="numeric"
-                  value={displayOrder}
-                  onChange={(event) => setDisplayOrder(event.target.value.replace(/[^\d]/g, ""))}
-                  className={inputClass}
-                />
-                <p className="text-[11px] text-slate-500">Lower numbers appear first in the app.</p>
-                {errors.displayOrder && <p className="text-xs text-rose-400">{errors.displayOrder}</p>}
-              </div>
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-300">Store visibility</label>
-                <div className="grid grid-cols-2 gap-2">
-                  {(["active", "inactive"] as PackageStatus[]).map((option) => (
-                    <button
-                      key={option}
-                      type="button"
-                      onClick={() => setStatus(option)}
-                      className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                        status === option
-                          ? "bg-[#6DF8FB] text-[#130538] border-[#6DF8FB]"
-                          : "bg-[#130538] text-slate-300 border-[#362168] hover:text-white"
-                      }`}
-                    >
-                      {option === "active" ? "Live" : "Hidden"}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="lg:col-span-2">
-            <div className="rounded-2xl bg-[#130538] border border-[#362168] p-5 h-full flex flex-col">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                What users pay
+    <Dialog.Root open onOpenChange={(open) => !open && !isSubmitting && onClose()}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm" />
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 max-h-[92vh] w-[calc(100%-1.5rem)] max-w-3xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl border border-[#362168] bg-[#1F1142] p-5 shadow-2xl sm:p-7">
+          <div className="flex items-start justify-between gap-4 border-b border-[#362168] pb-4">
+            <div className="flex items-center gap-3">
+              <span className="grid h-10 w-10 place-items-center rounded-xl border border-[#6DF8FB]/25 bg-[#6DF8FB]/10 text-[#6DF8FB]">
+                <Gem className="h-5 w-5" />
               </span>
-              <div className="mt-4">
-                <DiamondAmount
-                  amount={previewReady ? diamondCount : 0}
-                  size="lg"
-                  showExact
-                />
+              <div>
+                <Dialog.Title className="text-lg font-bold text-white">
+                  {isEdit ? "Edit coin package" : "Create coin package"}
+                </Dialog.Title>
+                <Dialog.Description className="mt-1 text-xs text-slate-400">
+                  Configure the exact quantity, final price, discount and app-store visibility.
+                </Dialog.Description>
               </div>
-              <div className="mt-4 text-2xl font-bold text-white">
-                {previewReady ? formatBdt(salePrice) : "৳—"}
-              </div>
-              {previewReady && hasDiscount({ discountType, discountValue: discountAmount }) ? (
-                <div className="mt-1 flex items-center gap-2 text-xs">
-                  <span className="text-slate-500 line-through">{formatBdt(listPrice)}</span>
-                  <span className="text-amber-300 font-bold">
-                    {discountLabel({ discountType, discountValue: discountAmount })}
-                  </span>
-                </div>
-              ) : (
-                <p className="mt-1 text-xs text-slate-500">Charged at list price</p>
-              )}
-              <div className="mt-4 pt-4 border-t border-[#362168] space-y-2 text-xs text-slate-400">
-                <div className="flex justify-between">
-                  <span>Saving</span>
-                  <span className="text-white font-semibold">
-                    {previewReady ? formatBdt(savings) : "৳0"}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Rate</span>
-                  <span className="text-white font-semibold">
-                    {previewReady ? ratePerHundredDiamonds(salePrice, diamondCount) : "—"}
-                  </span>
-                </div>
-              </div>
-              <p className="mt-auto pt-4 text-[11px] leading-relaxed text-slate-500">
-                {status === "active"
-                  ? "This pack will show in the app store."
-                  : "Hidden packs stay in the catalog and stay off the store."}
-              </p>
             </div>
-          </div>
-
-          <div className="lg:col-span-5 flex items-center justify-end gap-2 pt-2 border-t border-[#362168]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-bold text-slate-300 hover:text-white bg-[#2A1A50] hover:bg-[#362168] border border-[#362168] rounded-full transition-all cursor-pointer"
+              disabled={isSubmitting}
+              aria-label="Close package dialog"
+              className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-[#2A1A50] hover:text-white disabled:opacity-40"
             >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="px-5 py-2 text-xs font-bold text-[#130538] bg-[#6DF8FB] hover:bg-[#6DF8FB]/90 rounded-full shadow-[0_0_15px_rgba(109,248,251,0.3)] transition-all cursor-pointer"
-            >
-              {isEdit ? "Save package" : "Add package"}
+              <X className="h-4 w-4" />
             </button>
           </div>
-        </form>
-      </div>
-    </div>
-  );
-};
 
-export const PackageCreateEditModal: React.FC<PackageCreateEditModalProps> = ({
-  isOpen,
-  onClose,
-  packageToEdit,
-  existingPackages,
-  onSubmit,
-}) => {
-  if (!isOpen) return null;
+          <form onSubmit={(event) => void submit(event)} className="mt-5 grid gap-6 lg:grid-cols-5">
+            <div className="space-y-4 lg:col-span-3">
+              <label className="block space-y-1.5">
+                <span className="text-xs font-semibold text-slate-300">Coins <span className="text-rose-300">*</span></span>
+                <input
+                  type="number"
+                  min={0}
+                  step="any"
+                  value={quantity}
+                  onChange={(event) => {
+                    setQuantity(event.target.value);
+                    setErrors((current) => ({ ...current, quantity: undefined, form: undefined }));
+                  }}
+                  aria-invalid={Boolean(errors.quantity)}
+                  className={inputClass}
+                  placeholder="1000"
+                  required
+                />
+                {errors.quantity && <span className="block text-[11px] text-rose-300">{errors.quantity}</span>}
+              </label>
+
+              <label className="block space-y-1.5">
+                <span className="text-xs font-semibold text-slate-300">Price (BDT) <span className="text-rose-300">*</span></span>
+                <input
+                  type="number"
+                  min={0}
+                  step="any"
+                  value={price}
+                  onChange={(event) => {
+                    setPrice(event.target.value);
+                    setErrors((current) => ({ ...current, price: undefined, form: undefined }));
+                  }}
+                  aria-invalid={Boolean(errors.price)}
+                  className={inputClass}
+                  placeholder="99"
+                  required
+                />
+                {errors.price && <span className="block text-[11px] text-rose-300">{errors.price}</span>}
+                <span className="block text-[10px] text-slate-500">The configured price is sent to the app.</span>
+              </label>
+
+              <label className="block space-y-1.5">
+                <span className="text-xs font-semibold text-slate-300">Discount percentage <span className="font-normal text-slate-500">(optional)</span></span>
+                <input
+                  type="number"
+                  min={0}
+                  max={100}
+                  step="any"
+                  value={discount}
+                  onChange={(event) => {
+                    setDiscount(event.target.value);
+                    setErrors((current) => ({
+                      ...current,
+                      disCountPercentage: undefined,
+                      form: undefined,
+                    }));
+                  }}
+                  aria-invalid={Boolean(errors.disCountPercentage)}
+                  className={inputClass}
+                  placeholder="10"
+                />
+                {errors.disCountPercentage && (
+                  <span className="block text-[11px] text-rose-300">{errors.disCountPercentage}</span>
+                )}
+              </label>
+
+              <div className="flex items-center justify-between rounded-xl border border-[#362168] bg-[#130538]/70 px-4 py-3">
+                <div>
+                  <p className="text-xs font-semibold text-white">Visible in the app store</p>
+                  <p className="mt-0.5 text-[10px] text-slate-500">
+                    Hidden packages remain available in the admin catalog.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={isActive}
+                  aria-label="Package active in the app store"
+                  onClick={() => setIsActive((active) => !active)}
+                  className={`inline-flex h-6 w-11 shrink-0 items-center justify-start rounded-full p-0.5 transition-colors ${
+                    isActive ? "bg-emerald-500" : "bg-slate-600"
+                  }`}
+                >
+                  <span
+                    className={`h-5 w-5 rounded-full bg-white transition-transform duration-200 ease-in-out ${
+                      isActive ? "translate-x-5" : "translate-x-0"
+                    }`}
+                  />
+                </button>
+              </div>
+
+              {errors.form && (
+                <p role="alert" className="rounded-xl border border-rose-400/20 bg-rose-400/[0.06] px-3 py-2 text-xs text-rose-200">
+                  {errors.form}
+                </p>
+              )}
+            </div>
+
+            <aside className="lg:col-span-2">
+              <div className="h-full rounded-2xl border border-[#362168] bg-[#130538] p-5">
+                <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-500">Store preview</p>
+                <div className="mt-5 rounded-2xl border border-[#6DF8FB]/15 bg-gradient-to-br from-[#21164a] to-[#1F1142] p-4">
+                  <span className="grid h-10 w-10 place-items-center rounded-xl border border-[#6DF8FB]/20 bg-[#6DF8FB]/10 text-[#6DF8FB]">
+                    <Gem className="h-5 w-5" />
+                  </span>
+                  <p className="mt-4 text-xl font-bold text-white">
+                    {previewReady ? new Intl.NumberFormat("en-US").format(quantityValue) : "—"}
+                  </p>
+                  <p className="text-xs font-medium text-slate-400">coins</p>
+                  <p className="mt-4 text-2xl font-bold text-[#6DF8FB]">
+                    {previewReady ? formatCoinPackagePrice(priceValue) : "৳—"}
+                  </p>
+                  {discountValue != null && discountValue > 0 && (
+                    <div className="mt-1 flex items-center gap-2 text-xs">
+                      {originalPrice != null && (
+                        <span className="text-slate-500 line-through">
+                          {formatCoinPackagePrice(originalPrice)}
+                        </span>
+                      )}
+                      <span className="rounded-full border border-amber-400/20 bg-amber-400/10 px-2 py-0.5 font-semibold text-amber-200">
+                        {discountValue}% off
+                      </span>
+                    </div>
+                  )}
+                  <span className={`mt-4 inline-flex rounded-full border px-2.5 py-1 text-[10px] font-semibold ${
+                    isActive
+                      ? "border-emerald-400/20 bg-emerald-400/10 text-emerald-200"
+                      : "border-slate-400/20 bg-slate-400/10 text-slate-300"
+                  }`}>
+                    {isActive ? "Active" : "Hidden"}
+                  </span>
+                </div>
+                <p className="mt-3 text-[10px] leading-relaxed text-slate-500">
+                  Discount preview estimates the original price from the configured final price.
+                </p>
+              </div>
+            </aside>
+
+            <div className="flex justify-end gap-2 border-t border-[#362168] pt-4 lg:col-span-5">
+              <button
+                type="button"
+                onClick={onClose}
+                disabled={isSubmitting}
+                className="rounded-xl border border-[#362168] bg-[#2A1A50] px-4 py-2.5 text-xs font-semibold text-slate-300 hover:text-white disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#6DF8FB] px-5 py-2.5 text-xs font-bold text-[#130538] transition-colors hover:bg-[#8dfbfc] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isSubmitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                {isEdit ? "Save changes" : "Create package"}
+              </button>
+            </div>
+          </form>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
+
+export function PackageCreateEditModal(props: PackageCreateEditModalProps) {
+  if (!props.isOpen) return null;
   return (
     <PackageForm
-      key={packageToEdit?.id ?? "new"}
-      packageToEdit={packageToEdit}
-      existingPackages={existingPackages}
-      onClose={onClose}
-      onSubmit={onSubmit}
+      key={props.packageToEdit?._id ?? "new"}
+      packageToEdit={props.packageToEdit}
+      onClose={props.onClose}
+      onSubmit={props.onSubmit}
     />
   );
-};
+}

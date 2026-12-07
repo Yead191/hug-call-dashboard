@@ -9,6 +9,8 @@ export const API_TAGS = {
   PartyRoom: "PartyRoom",
   Game: "Game",
   DiamondPackage: "DiamondPackage",
+  CoinPackage: "CoinPackage",
+  PushCampaign: "PushCampaign",
   BuyRequest: "BuyRequest",
   Withdrawal: "Withdrawal",
   Transaction: "Transaction",

@@ -1,205 +1,169 @@
-import React, { useState } from "react";
-import { Copy, Check, MoreVertical, Edit2, Eye, EyeOff, Gem } from "lucide-react";
-import { toast } from "sonner";
-import { DiamondAmount } from "@/components/common/DiamondAmount";
-import { StatusBadge } from "@/components/common/StatusBadge";
-import {
-  DiamondPackage,
-  PackageColumnVisibility,
-  discountLabel,
-  formatBdt,
-  getSalePriceBdt,
-  hasDiscount,
-  ratePerHundredDiamonds,
-} from "../types/diamondPackage.types";
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+import { Ban, Clock3, Eye, EyeOff, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import type { CoinPackage } from "../types/diamondPackage.types";
+import { formatCoinPackagePrice } from "../types/diamondPackage.types";
 
 interface PackageTableProps {
-  packages: DiamondPackage[];
-  columnVisibility: PackageColumnVisibility;
-  onEdit: (pkg: DiamondPackage) => void;
-  onToggleStatus: (pkg: DiamondPackage) => void;
+  packages: CoinPackage[];
+  onEdit: (pkg: CoinPackage) => void;
+  onToggleStatus: (pkg: CoinPackage) => void;
+  onDelete: (pkg: CoinPackage) => void;
+  togglingId?: string | null;
 }
 
-export const PackageTable: React.FC<PackageTableProps> = ({
+function formatDate(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  return new Intl.DateTimeFormat("en-US", { dateStyle: "medium" }).format(date);
+}
+
+export function PackageTable({
   packages,
-  columnVisibility,
   onEdit,
   onToggleStatus,
-}) => {
-  const [activeMenuId, setActiveMenuId] = useState<string | null>(null);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-
-  const visibleColumns =
-    Number(columnVisibility.package) +
-    Number(columnVisibility.diamonds) +
-    Number(columnVisibility.price) +
-    Number(columnVisibility.discount) +
-    Number(columnVisibility.order) +
-    Number(columnVisibility.status) +
-    1;
-
-  const copyCode = (event: React.MouseEvent, pkg: DiamondPackage) => {
-    event.stopPropagation();
-    navigator.clipboard.writeText(pkg.code);
-    setCopiedId(pkg.id);
-    toast.success(`${pkg.code} copied.`);
-    window.setTimeout(() => setCopiedId(null), 1600);
-  };
-
+  onDelete,
+  togglingId,
+}: PackageTableProps) {
   return (
-    <div className="rounded-2xl border border-[#362168] bg-[#1F1142] overflow-hidden shadow-xl">
-      <div className="overflow-x-auto min-h-[380px]">
-        <table className="w-full text-left text-xs sm:text-sm border-collapse">
+    <div className="overflow-hidden rounded-2xl border border-[#362168] bg-[#1F1142] shadow-xl">
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[790px] border-collapse text-left text-xs">
           <thead>
-            <tr className="border-b border-[#362168] bg-[#2A1A50]/70 text-[11px] font-semibold uppercase tracking-wider text-slate-300">
-              {columnVisibility.package && <th className="py-3.5 px-4">Package</th>}
-              {columnVisibility.diamonds && <th className="py-3.5 px-4">Diamonds</th>}
-              {columnVisibility.price && <th className="py-3.5 px-4">Price</th>}
-              {columnVisibility.discount && <th className="py-3.5 px-4">Discount</th>}
-              {columnVisibility.order && <th className="py-3.5 px-4">Order</th>}
-              {columnVisibility.status && <th className="py-3.5 px-4">Status</th>}
-              <th className="py-3.5 px-4 text-right">Actions</th>
+            <tr className="border-b border-[#362168] bg-[#130538]/70 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500">
+              <th className="px-5 py-4">Coin package</th>
+              <th className="px-4 py-4 text-right">Price</th>
+              <th className="px-4 py-4">Discount</th>
+              <th className="px-4 py-4">Store status</th>
+              <th className="px-4 py-4">Created</th>
+              <th className="px-5 py-4 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#362168]/60">
+          <tbody className="divide-y divide-[#362168]/70">
             {packages.length === 0 ? (
               <tr>
-                <td colSpan={visibleColumns} className="py-16 text-center">
-                  <div className="flex flex-col items-center gap-2">
-                    <Gem className="w-10 h-10 text-slate-500" />
-                    <p className="text-base font-bold text-slate-300">No packages found</p>
-                    <p className="text-xs text-slate-400">
-                      Adjust the filters, or add a package to the store.
-                    </p>
-                  </div>
+                <td colSpan={6} className="px-5 py-16 text-center">
+                  <span className="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-2xl border border-[#362168] bg-[#130538] text-slate-500">
+                    <Ban className="h-5 w-5" />
+                  </span>
+                  <p className="text-sm font-semibold text-slate-200">No packages found</p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Try another store status or create a package.
+                  </p>
                 </td>
               </tr>
             ) : (
-              packages.map((pkg) => {
-                const salePrice = getSalePriceBdt(pkg.priceBdt, pkg.discountType, pkg.discountValue);
-                const discounted = hasDiscount(pkg);
-                return (
-                  <tr
-                    key={pkg.id}
-                    onClick={() => onEdit(pkg)}
-                    className="hover:bg-[#2A1A50]/40 transition-colors cursor-pointer group"
-                  >
-                    {columnVisibility.package && (
-                      <td className="py-4 px-4">
-                        <div className="font-bold text-white group-hover:text-[#6DF8FB] transition-colors">
-                          {pkg.name}
-                        </div>
+              packages.map((pkg) => (
+                <tr key={pkg._id} className="transition-colors hover:bg-white/[0.025]">
+                  <td className="px-5 py-4">
+                    <p className="text-sm font-bold tabular-nums text-white">
+                      {new Intl.NumberFormat("en-US").format(pkg.quantity)} coins
+                    </p>
+                    <p className="mt-1 font-mono text-[10px] text-slate-500">
+                      ID · {pkg._id.slice(-8)}
+                    </p>
+                  </td>
+                  <td className="px-4 py-4 text-right">
+                    <span className="font-semibold tabular-nums text-white">
+                      {formatCoinPackagePrice(pkg.price)}
+                    </span>
+                  </td>
+                  <td className="px-4 py-4">
+                    {pkg.disCountPercentage != null && pkg.disCountPercentage > 0 ? (
+                      <span className="inline-flex rounded-full border border-amber-400/20 bg-amber-400/10 px-2.5 py-1 text-[10px] font-semibold text-amber-200">
+                        {pkg.disCountPercentage}% off
+                      </span>
+                    ) : (
+                      <span className="text-slate-500">—</span>
+                    )}
+                  </td>
+                  <td className="px-4 py-4">
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={pkg.isActive}
+                      aria-label={`${pkg.isActive ? "Hide" : "Show"} ${pkg.quantity} coin package`}
+                      disabled={Boolean(togglingId)}
+                      onClick={() => onToggleStatus(pkg)}
+                      className="inline-flex items-center gap-2 rounded-lg px-1 py-1 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      <span
+                        className={`inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors ${
+                          pkg.isActive ? "bg-emerald-500" : "bg-slate-600"
+                        }`}
+                      >
+                        <span
+                          className={`h-4 w-4 rounded-full bg-white transition-transform duration-200 ease-in-out ${
+                            pkg.isActive ? "translate-x-4" : "translate-x-0"
+                          }`}
+                        />
+                      </span>
+                      <span className={`text-[11px] font-medium ${pkg.isActive ? "text-emerald-200" : "text-slate-400"}`}>
+                        {togglingId === pkg._id ? (
+                          <Clock3 className="h-3.5 w-3.5 animate-pulse" />
+                        ) : pkg.isActive ? (
+                          "Active"
+                        ) : (
+                          "Hidden"
+                        )}
+                      </span>
+                    </button>
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-4 text-slate-400">
+                    {formatDate(pkg.createdAt)}
+                  </td>
+                  <td className="px-5 py-4 text-right">
+                    <DropdownMenu.Root>
+                      <DropdownMenu.Trigger asChild>
                         <button
                           type="button"
-                          onClick={(event) => copyCode(event, pkg)}
-                          className="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded bg-[#130538] border border-[#362168] text-[10px] font-mono text-[#A78BFA] hover:text-white hover:border-[#6DF8FB] transition-all cursor-pointer"
+                          aria-label={`Actions for ${pkg.quantity} coin package`}
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#362168] bg-[#130538] text-slate-300 transition-colors hover:border-[#6DF8FB]/40 hover:text-[#6DF8FB]"
                         >
-                          {pkg.code}
-                          {copiedId === pkg.id ? (
-                            <Check className="w-2.5 h-2.5 text-emerald-400" />
-                          ) : (
-                            <Copy className="w-2.5 h-2.5 text-slate-400" />
-                          )}
+                          <MoreHorizontal className="h-4 w-4" />
                         </button>
-                      </td>
-                    )}
-
-                    {columnVisibility.diamonds && (
-                      <td className="py-4 px-4">
-                        <DiamondAmount amount={pkg.diamonds} size="sm" showExact />
-                        <div className="mt-1 text-[11px] text-slate-400">
-                          {ratePerHundredDiamonds(salePrice, pkg.diamonds)}
-                        </div>
-                      </td>
-                    )}
-
-                    {columnVisibility.price && (
-                      <td className="py-4 px-4">
-                        <div className="font-bold text-white">{formatBdt(salePrice)}</div>
-                        {discounted ? (
-                          <div className="mt-0.5 text-[11px] text-slate-500 line-through">
-                            {formatBdt(pkg.priceBdt)}
-                          </div>
-                        ) : (
-                          <div className="mt-0.5 text-[11px] text-slate-500">List price</div>
-                        )}
-                      </td>
-                    )}
-
-                    {columnVisibility.discount && (
-                      <td className="py-4 px-4">
-                        <span
-                          className={`inline-flex px-2 py-0.5 rounded-full text-[11px] font-bold border ${
-                            discounted
-                              ? "bg-amber-500/15 text-amber-300 border-amber-500/30"
-                              : "bg-slate-500/10 text-slate-400 border-slate-500/20"
-                          }`}
+                      </DropdownMenu.Trigger>
+                      <DropdownMenu.Portal>
+                        <DropdownMenu.Content
+                          align="end"
+                          sideOffset={6}
+                          className="z-50 min-w-[170px] rounded-xl border border-[#362168] bg-[#1F1142] p-1.5 shadow-2xl"
                         >
-                          {discountLabel(pkg)}
-                        </span>
-                      </td>
-                    )}
-
-                    {columnVisibility.order && (
-                      <td className="py-4 px-4 text-slate-300 font-semibold">{pkg.displayOrder}</td>
-                    )}
-
-                    {columnVisibility.status && (
-                      <td className="py-4 px-4">
-                        <StatusBadge status={pkg.status} />
-                      </td>
-                    )}
-
-                    <td className="py-4 px-4 text-right relative" onClick={(event) => event.stopPropagation()}>
-                      <button
-                        type="button"
-                        onClick={() => setActiveMenuId((current) => (current === pkg.id ? null : pkg.id))}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#2A1A50] transition-colors cursor-pointer"
-                        aria-label={`Actions for ${pkg.name}`}
-                      >
-                        <MoreVertical className="w-4 h-4" />
-                      </button>
-                      {activeMenuId === pkg.id && (
-                        <>
-                          <div className="fixed inset-0 z-20" onClick={() => setActiveMenuId(null)} />
-                          <div className="absolute right-6 z-30 w-44 rounded-xl bg-[#130538] border border-[#362168] shadow-2xl p-1.5 text-left space-y-1 text-xs">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setActiveMenuId(null);
-                                onEdit(pkg);
-                              }}
-                              className="w-full flex items-center gap-2 px-2.5 py-1.5 text-slate-300 hover:text-white hover:bg-[#2A1A50] rounded-lg transition-colors cursor-pointer"
-                            >
-                              <Edit2 className="w-3.5 h-3.5 text-[#6DF8FB]" />
-                              Edit package
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setActiveMenuId(null);
-                                onToggleStatus(pkg);
-                              }}
-                              className="w-full flex items-center gap-2 px-2.5 py-1.5 text-slate-300 hover:text-white hover:bg-[#2A1A50] rounded-lg transition-colors cursor-pointer"
-                            >
-                              {pkg.status === "active" ? (
-                                <EyeOff className="w-3.5 h-3.5 text-rose-300" />
-                              ) : (
-                                <Eye className="w-3.5 h-3.5 text-emerald-300" />
-                              )}
-                              {pkg.status === "active" ? "Hide from store" : "Show in store"}
-                            </button>
-                          </div>
-                        </>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })
+                          <DropdownMenu.Item
+                            onSelect={() => onEdit(pkg)}
+                            className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-slate-300 outline-none hover:bg-[#2A1A50] hover:text-white focus:bg-[#2A1A50]"
+                          >
+                            <Pencil className="h-3.5 w-3.5 text-[#6DF8FB]" />
+                            Edit package
+                          </DropdownMenu.Item>
+                          <DropdownMenu.Item
+                            onSelect={() => onToggleStatus(pkg)}
+                            className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-slate-300 outline-none hover:bg-[#2A1A50] hover:text-white focus:bg-[#2A1A50]"
+                          >
+                            {pkg.isActive ? (
+                              <EyeOff className="h-3.5 w-3.5 text-amber-200" />
+                            ) : (
+                              <Eye className="h-3.5 w-3.5 text-emerald-200" />
+                            )}
+                            {pkg.isActive ? "Hide from store" : "Show in store"}
+                          </DropdownMenu.Item>
+                          <DropdownMenu.Separator className="my-1 h-px bg-[#362168]" />
+                          <DropdownMenu.Item
+                            onSelect={() => onDelete(pkg)}
+                            className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-rose-200 outline-none hover:bg-rose-400/10 focus:bg-rose-400/10"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            Delete package
+                          </DropdownMenu.Item>
+                        </DropdownMenu.Content>
+                      </DropdownMenu.Portal>
+                    </DropdownMenu.Root>
+                  </td>
+                </tr>
+              ))
             )}
           </tbody>
         </table>
       </div>
     </div>
   );
-};
+}

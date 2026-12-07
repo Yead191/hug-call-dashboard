@@ -45,6 +45,12 @@ const LiveStreamDetailsPage = lazy(() => import("@/features/live-streams/pages/L
 const DiamondPackageListPage = lazy(
   () => import("@/features/diamond-packages/pages/DiamondPackageList")
 );
+const PushCampaignListPage = lazy(
+  () => import("@/features/push-notifications/pages/PushCampaignList")
+);
+const PushCampaignDetailsPage = lazy(
+  () => import("@/features/push-notifications/pages/PushCampaignDetails")
+);
 const VerificationQueuePage = lazy(() => import("@/features/verification"));
 
 const PartyRoomListPage = lazy(() => import("@/features/party-rooms/pages/PartyRoomList"));
@@ -166,8 +172,15 @@ export const router = createBrowserRouter([
             ],
           },
           {
-            element: guard(["SUPER_ADMIN"], "diamond_packages:view"),
+            element: guard(["SUPER_ADMIN", "SUB_ADMIN"], "diamond_packages:view"),
             children: [{ path: ROUTES.DIAMOND_PACKAGES, element: <DiamondPackageListPage /> }],
+          },
+          {
+            element: guard(["SUPER_ADMIN"], "notifications:view"),
+            children: [
+              { path: ROUTES.PUSH_NOTIFICATIONS, element: <PushCampaignListPage /> },
+              { path: ROUTES.PUSH_CAMPAIGN_DETAILS(), element: <PushCampaignDetailsPage /> },
+            ],
           },
           {
             element: guard(["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"], "buy_requests:view"),

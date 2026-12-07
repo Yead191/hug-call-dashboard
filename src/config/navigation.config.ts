@@ -15,6 +15,7 @@ import {
   HelpCircle,
   FileText,
   BadgeDollarSign,
+  BellRing,
   LucideIcon,
 } from "lucide-react";
 import { Role, Permission } from "@/types/permission.types";
@@ -111,12 +112,20 @@ export const NAVIGATION_ITEMS: NavItemConfig[] = [
 
   // Financial Workflows
   {
-    title: "Diamond Packages",
+    title: "Coin Packages",
     path: ROUTES.DIAMOND_PACKAGES,
     icon: Gem,
     group: "FINANCE",
-    allowedRoles: ["SUPER_ADMIN"],
+    allowedRoles: ["SUPER_ADMIN", "SUB_ADMIN"],
     requiredPermissions: ["diamond_packages:view"],
+  },
+  {
+    title: "Push Notifications",
+    path: ROUTES.PUSH_NOTIFICATIONS,
+    icon: BellRing,
+    group: "BROADCASTING",
+    allowedRoles: ["SUPER_ADMIN"],
+    requiredPermissions: ["notifications:view"],
   },
   {
     title: "Buy Requests",
