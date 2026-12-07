@@ -1,4 +1,4 @@
-import { Ban, MailWarning, ShieldCheck, Users } from "lucide-react";
+import { Ban, Clock3, MailWarning, ShieldCheck, Users } from "lucide-react";
 import type {
   DashboardUserStatus,
   DashboardUserStatusCounts,
@@ -36,6 +36,13 @@ export function UserStatsCards({
     },
     { status: "banned", label: "Banned", icon: Ban, color: "text-rose-300", accent: "bg-rose-400/10" },
     {
+      status: "suspended",
+      label: "Suspended",
+      icon: Clock3,
+      color: "text-amber-300",
+      accent: "bg-amber-400/10",
+    },
+    {
       status: "unverified",
       label: "Unverified",
       icon: MailWarning,
@@ -45,7 +52,7 @@ export function UserStatsCards({
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 xl:grid-cols-5">
       {cards.map(({ status, label, icon: Icon, color, accent }) => (
         <button
           key={status}
@@ -68,7 +75,7 @@ export function UserStatsCards({
             {isLoading ? (
               <span className="inline-block h-7 w-16 animate-pulse rounded bg-white/10" />
             ) : counts ? (
-              numberFormatter.format(counts[status])
+              numberFormatter.format(counts[status] ?? 0)
             ) : (
               "—"
             )}

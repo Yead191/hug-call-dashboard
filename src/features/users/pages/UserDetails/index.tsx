@@ -5,6 +5,7 @@ import {
   Ban,
   CalendarDays,
   CheckCircle2,
+  Clock3,
   Coins,
   Gamepad2,
   Gift,
@@ -24,6 +25,7 @@ import {
 import {
   useGetDashboardUserActivityQuery,
   useGetDashboardUserDetailsQuery,
+  useGetDashboardUserModerationHistoryQuery,
 } from "@/api/usersApi";
 import type {
   DashboardUserProfile,
@@ -31,6 +33,8 @@ import type {
   UserActivityItem,
   UserDetailsStats,
 } from "@/api/usersApi";
+import type { UserModerationAction } from "../../components/UserModerationDialog";
+import { UserModerationDialog } from "../../components/UserModerationDialog";
 import {
   Select,
   SelectContent,
@@ -148,6 +152,21 @@ function describeActivity(activity: UserActivityItem): string {
       }`;
     case "SIGNED_UP":
       return `Joined with ${getActivityValue(data, "loginType") ?? "email"}`;
+    case "BANNED":
+      return `Permanently banned by ${who}${
+        getActivityValue(data, "reason") ? `: ${getActivityValue(data, "reason")}` : ""
+      }`;
+    case "SUSPENDED": {
+      const durationDays = getActivityNumber(data, "durationDays");
+      const bannedUntil = getActivityValue(data, "bannedUntil");
+      return `Suspended by ${who} for ${durationDays || "a limited"} days${
+        bannedUntil ? ` until ${formatUserDate(bannedUntil, true)}` : ""
+      }${getActivityValue(data, "reason") ? `: ${getActivityValue(data, "reason")}` : ""}`;
+    }
+    case "UNBANNED":
+      return `Restriction lifted by ${who}${
+        getActivityValue(data, "reason") ? `: ${getActivityValue(data, "reason")}` : ""
+      }`;
     default:
       return activity.type.replaceAll("_", " ").toLowerCase();
   }
@@ -161,6 +180,7 @@ function getActivityIcon(type: string) {
   if (type.startsWith("GAME_")) return Gamepad2;
   if (type === "SUPPORT_TICKET") return Headphones;
   if (type === "FOLLOWED" || type === "BLOCKED" || type === "REFERRED") return Heart;
+  if (type === "BANNED" || type === "SUSPENDED" || type === "UNBANNED") return Ban;
   return UserRound;
 }
 
@@ -187,6 +207,13 @@ function UserAvatar({ user }: { user: DashboardUserProfile }) {
 
 function getStatus(user: DashboardUserProfile) {
   if (user.isBanned) {
+    if (user.banType === "TEMPORARY") {
+      return {
+        label: "Suspended",
+        icon: Clock3,
+        className: "border-amber-400/20 bg-amber-400/10 text-amber-200",
+      };
+    }
     return {
       label: "Banned",
       icon: Ban,
@@ -333,6 +360,9 @@ export const UserDetailsPage = () => {
   const navigate = useNavigate();
   const [category, setCategory] = useState<UserActivityCategory | "all">("all");
   const [page, setPage] = useState(1);
+  const [activePanel, setActivePanel] = useState<"activity" | "moderation">("activity");
+  const [moderationPage, setModerationPage] = useState(1);
+  const [moderationAction, setModerationAction] = useState<UserModerationAction | null>(null);
 
   const detailsQuery = useGetDashboardUserDetailsQuery(id ?? "", { skip: !id });
   const activityQuery = useGetDashboardUserActivityQuery(
@@ -342,7 +372,11 @@ export const UserDetailsPage = () => {
       limit: ACTIVITY_LIMIT,
       category: category === "all" ? undefined : category,
     },
-    { skip: !id || !detailsQuery.currentData }
+    { skip: !id || !detailsQuery.currentData || activePanel !== "activity" }
+  );
+  const moderationQuery = useGetDashboardUserModerationHistoryQuery(
+    { id: id ?? "", page: moderationPage, limit: 20 },
+    { skip: !id || !detailsQuery.currentData || activePanel !== "moderation" }
   );
 
   const details = detailsQuery.currentData?.data;
@@ -484,6 +518,69 @@ export const UserDetailsPage = () => {
         </div>
       </section>
 
+      <section className="flex flex-col gap-4 rounded-2xl border border-[#362168] bg-[#1F1142] p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-xs font-semibold text-white">Account moderation</p>
+          {user.isBanned ? (
+            <p className="mt-1 text-[11px] text-slate-400">
+              {user.banReason || "No moderation reason recorded."}
+              {user.bannedUntil && (
+                <span className="ml-1 text-amber-200">
+                  Ends {formatUserDate(user.bannedUntil, true)}
+                </span>
+              )}
+            </p>
+          ) : (
+            <p className="mt-1 text-[11px] text-slate-500">
+              Apply a temporary suspension or permanent ban when required by policy.
+            </p>
+          )}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {!user.isBanned ? (
+            <>
+              <button
+                type="button"
+                onClick={() => setModerationAction("suspend")}
+                className="inline-flex h-9 items-center gap-2 rounded-lg border border-amber-400/25 bg-amber-400/[0.08] px-3 text-xs font-semibold text-amber-200 transition-colors hover:bg-amber-400/[0.15]"
+              >
+                <Clock3 className="h-3.5 w-3.5" />
+                Suspend
+              </button>
+              <button
+                type="button"
+                onClick={() => setModerationAction("ban")}
+                className="inline-flex h-9 items-center gap-2 rounded-lg border border-rose-400/25 bg-rose-400/[0.08] px-3 text-xs font-semibold text-rose-200 transition-colors hover:bg-rose-400/[0.15]"
+              >
+                <Ban className="h-3.5 w-3.5" />
+                Ban permanently
+              </button>
+            </>
+          ) : (
+            <>
+              {user.banType === "TEMPORARY" && (
+                <button
+                  type="button"
+                  onClick={() => setModerationAction("ban")}
+                  className="inline-flex h-9 items-center gap-2 rounded-lg border border-rose-400/25 bg-rose-400/[0.08] px-3 text-xs font-semibold text-rose-200 transition-colors hover:bg-rose-400/[0.15]"
+                >
+                  <Ban className="h-3.5 w-3.5" />
+                  Ban permanently
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setModerationAction("unban")}
+                className="inline-flex h-9 items-center gap-2 rounded-lg border border-emerald-400/25 bg-emerald-400/[0.08] px-3 text-xs font-semibold text-emerald-200 transition-colors hover:bg-emerald-400/[0.15]"
+              >
+                <ShieldCheck className="h-3.5 w-3.5" />
+                Unban
+              </button>
+            </>
+          )}
+        </div>
+      </section>
+
       <section className="space-y-3">
         <div>
           <h2 className="text-sm font-semibold text-white">Account overview</h2>
@@ -501,36 +598,65 @@ export const UserDetailsPage = () => {
       <section className="overflow-hidden rounded-2xl border border-[#362168] bg-[#1F1142]">
         <div className="flex flex-col gap-3 border-b border-[#362168] p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-sm font-semibold text-white">Activity timeline</h2>
+            <div className="flex items-center gap-1" role="tablist" aria-label="User history">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activePanel === "activity"}
+                onClick={() => setActivePanel("activity")}
+                className={`rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+                  activePanel === "activity" ? "bg-[#6DF8FB]/10 text-[#9dfbfc]" : "text-slate-400 hover:text-white"
+                }`}
+              >
+                Activity
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activePanel === "moderation"}
+                onClick={() => setActivePanel("moderation")}
+                className={`rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+                  activePanel === "moderation" ? "bg-[#6DF8FB]/10 text-[#9dfbfc]" : "text-slate-400 hover:text-white"
+                }`}
+              >
+                Moderation history
+              </button>
+            </div>
             <p className="mt-1 text-[11px] text-slate-500">
-              {activity?.pagination.total != null
-                ? `${numberFormatter.format(activity.pagination.total)} events`
-                : "Recent account events"}
+              {activePanel === "activity"
+                ? activity?.pagination.total != null
+                  ? `${numberFormatter.format(activity.pagination.total)} events`
+                  : "Recent account events"
+                : moderationQuery.currentData?.pagination.total != null
+                  ? `${numberFormatter.format(moderationQuery.currentData.pagination.total)} moderation actions`
+                  : "Account restriction and restoration history"}
             </p>
           </div>
-          <Select
-            value={category}
-            onValueChange={(value) => {
-              const nextCategory = categories.find((item) => item.value === value);
-              if (!nextCategory) return;
-              setCategory(nextCategory.value);
-              setPage(1);
-            }}
-          >
-            <SelectTrigger className="h-9 w-full border-[#362168] bg-[#130538] text-xs text-white sm:w-[180px]">
-              <SelectValue placeholder="Filter activity" />
-            </SelectTrigger>
-            <SelectContent>
-              {categories.map((item) => (
-                <SelectItem key={item.value} value={item.value}>
-                  {item.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          {activePanel === "activity" && (
+            <Select
+              value={category}
+              onValueChange={(value) => {
+                const nextCategory = categories.find((item) => item.value === value);
+                if (!nextCategory) return;
+                setCategory(nextCategory.value);
+                setPage(1);
+              }}
+            >
+              <SelectTrigger className="h-9 w-full border-[#362168] bg-[#130538] text-xs text-white sm:w-[180px]">
+                <SelectValue placeholder="Filter activity" />
+              </SelectTrigger>
+              <SelectContent>
+                {categories.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
         </div>
 
-        {activityQuery.isError && (
+        {activePanel === "activity" && activityQuery.isError && (
           <div className={`px-5 py-5 text-center ${activity ? "border-b border-[#362168]" : "py-10"}`}>
             <p className="text-xs text-rose-200">
               {activity
@@ -548,14 +674,14 @@ export const UserDetailsPage = () => {
           </div>
         )}
 
-        {activityQuery.isFetching && !activity && (
+        {activePanel === "activity" && activityQuery.isFetching && !activity && (
           <div className="flex items-center justify-center gap-2 px-5 py-12 text-xs text-slate-400">
             <LoaderCircle className="h-4 w-4 animate-spin text-[#6DF8FB]" />
             Loading activity…
           </div>
         )}
 
-        {activity && (
+        {activePanel === "activity" && activity && (
           <>
             {activity.data.length === 0 ? (
               <div className="px-5 py-12 text-center">
@@ -614,12 +740,123 @@ export const UserDetailsPage = () => {
             )}
           </>
         )}
+
+        {activePanel === "moderation" && moderationQuery.isError && (
+          <div className="px-5 py-8 text-center">
+            <p className="text-xs text-rose-200">
+              Could not load moderation history: {getApiErrorMessage(moderationQuery.error)}
+            </p>
+            <button
+              type="button"
+              onClick={() => void moderationQuery.refetch()}
+              className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-[#6DF8FB] hover:text-white"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              Retry
+            </button>
+          </div>
+        )}
+
+        {activePanel === "moderation" && moderationQuery.isFetching && !moderationQuery.currentData && (
+          <div className="flex items-center justify-center gap-2 px-5 py-12 text-xs text-slate-400">
+            <LoaderCircle className="h-4 w-4 animate-spin text-[#6DF8FB]" />
+            Loading moderation history…
+          </div>
+        )}
+
+        {activePanel === "moderation" && moderationQuery.currentData && (
+          <>
+            {moderationQuery.currentData.data.length === 0 ? (
+              <div className="px-5 py-12 text-center">
+                <p className="text-sm font-medium text-slate-300">No moderation history</p>
+                <p className="mt-1 text-xs text-slate-500">No ban, suspension or unban actions are recorded.</p>
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[760px] text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-[#362168] bg-[#130538]/50 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                      <th className="px-4 py-3">Action</th>
+                      <th className="px-4 py-3">Reason</th>
+                      <th className="px-4 py-3">Duration</th>
+                      <th className="px-4 py-3">Admin</th>
+                      <th className="px-4 py-3">Time</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#362168]/70">
+                    {moderationQuery.currentData.data.map((record) => (
+                      <tr key={record._id}>
+                        <td className="px-4 py-3">
+                          <span className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold ${
+                            record.action === "UNBAN"
+                              ? "border-emerald-400/20 bg-emerald-400/10 text-emerald-200"
+                              : record.action === "SUSPEND"
+                                ? "border-amber-400/20 bg-amber-400/10 text-amber-200"
+                                : "border-rose-400/20 bg-rose-400/10 text-rose-200"
+                          }`}>
+                            {record.action}
+                          </span>
+                        </td>
+                        <td className="max-w-[240px] px-4 py-3 text-slate-300">{record.reason || "—"}</td>
+                        <td className="px-4 py-3 text-slate-400">
+                          {record.durationDays
+                            ? `${record.durationDays} days${record.bannedUntil ? ` · until ${formatUserDate(record.bannedUntil, true)}` : ""}`
+                            : "—"}
+                        </td>
+                        <td className="px-4 py-3 text-slate-300">{record.by?.name ?? "Unknown admin"}</td>
+                        <td className="whitespace-nowrap px-4 py-3 text-slate-400">
+                          {formatUserDate(record.createdAt, true)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {moderationQuery.currentData.pagination.totalPage > 1 && (
+              <div className="flex items-center justify-between border-t border-[#362168] px-4 py-3 text-xs">
+                <span className="text-slate-500">
+                  Page {moderationQuery.currentData.pagination.page} of {moderationQuery.currentData.pagination.totalPage}
+                </span>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={moderationPage <= 1 || moderationQuery.isFetching}
+                    onClick={() => setModerationPage((current) => Math.max(1, current - 1))}
+                    className="rounded-lg border border-[#362168] px-3 py-1.5 text-slate-300 hover:text-white disabled:opacity-40"
+                  >
+                    Previous
+                  </button>
+                  <button
+                    type="button"
+                    disabled={moderationPage >= moderationQuery.currentData.pagination.totalPage || moderationQuery.isFetching}
+                    onClick={() => setModerationPage((current) => current + 1)}
+                    className="rounded-lg border border-[#362168] px-3 py-1.5 text-slate-300 hover:text-white disabled:opacity-40"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
+        )}
       </section>
 
       {user.hostAppliedAt && (
         <p className="text-[10px] text-slate-500">
           Host application submitted {formatUserDate(user.hostAppliedAt, true)}
         </p>
+      )}
+
+      {moderationAction && (
+        <UserModerationDialog
+          key={moderationAction}
+          action={moderationAction}
+          userId={user._id}
+          userName={user.name}
+          onClose={() => setModerationAction(null)}
+          onConflict={() => void detailsQuery.refetch()}
+        />
       )}
     </div>
   );

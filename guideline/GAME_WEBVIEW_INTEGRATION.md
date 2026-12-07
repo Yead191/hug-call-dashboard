@@ -43,7 +43,7 @@ The page reads the token only when it mounts. The fragment is preferred over any
 Use the app's production web-app origin below. The origin should not include a path such as `/api/v1`.
 
 ```dart
-const webAppOrigin = 'https://<production-web-app-host>';
+const webAppOrigin = 'http://193.168.195.108:4173';
 
 String buildGameUrl(String gameSlug, String playerAccessToken) {
   const supportedSlugs = {'car-racing', 'lucky-wheel', 'lucky-28'};

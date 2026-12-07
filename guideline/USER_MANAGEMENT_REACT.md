@@ -24,7 +24,7 @@ Swagger: `{API}/docs`, tag **Super Admin › Dashboard**. Setup (`VITE_API_URL`,
 
 | query | values | default | notes |
 |---|---|---|---|
-| `status` | `all` \| `active` \| `banned` \| `unverified` | `all` | the status tab |
+| `status` | `all` \| `active` \| `banned` \| `suspended` \| `unverified` | `all` | the status tab |
 | `searchTerm` | text, max 100 | | any part of the name, email or phone, not case-sensitive (`rak` finds `Rakib`) |
 | `role` | `USER` \| `HOST` \| `AGENCY` | all three | |
 | `gender` | `MALE` \| `FEMALE` | | |
@@ -33,13 +33,14 @@ Swagger: `{API}/docs`, tag **Super Admin › Dashboard**. Setup (`VITE_API_URL`,
 | `limit` | 1 to 100 | 20 | |
 | `cursor` | text | | `nextCursor` from the previous page |
 
-**Status tabs.** A user is in exactly one of `active`, `banned`, `unverified`, so those three add up to `all`.
+**Status tabs.** A user is in exactly one of `active`, `banned`, `suspended`, `unverified`, so those four add up to `all`.
 
 | tab | who |
 |---|---|
 | All | everyone |
 | Active | email verified and not banned |
-| Banned | banned by an admin. This is the app's only suspend / block: a banned account cannot log in |
+| Banned | permanently banned by an admin; account stays restricted until an admin unbans |
+| Suspended | temporarily banned by an admin until `bannedUntil` |
 | Unverified | email not verified yet, not banned |
 
 Response:
@@ -91,7 +92,7 @@ A broken cursor returns 400 (`Invalid cursor. Start again without a cursor`). Re
 Takes the same `searchTerm`, `role` and `gender` as the list (no `status`, no paging), so the badges match the list.
 
 ```json
-{ "success": true, "data": { "all": 1340, "active": 1210, "banned": 18, "unverified": 112 } }
+{ "success": true, "data": { "all": 1340, "active": 1204, "banned": 18, "suspended": 6, "unverified": 112 } }
 ```
 
 ### 1.3 User details: `GET /dashboard/users/:id`
@@ -213,7 +214,7 @@ Uses the same `get` helper as `src/api/dashboard.ts`. Export it from there, or m
 ```ts
 import { get } from "./client";
 
-export type UserStatus = "all" | "active" | "banned" | "unverified";
+export type UserStatus = "all" | "active" | "banned" | "suspended" | "unverified";
 
 export type UserRow = {
   _id: string;

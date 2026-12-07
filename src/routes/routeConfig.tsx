@@ -186,7 +186,7 @@ export const router = createBrowserRouter([
             ],
           },
           {
-            element: guard(["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"], "bans:view"),
+            element: guard(["SUPER_ADMIN", "SUB_ADMIN"], "bans:view"),
             children: [{ path: ROUTES.BANS, element: <BanListPage /> }],
           },
           {
@@ -194,7 +194,7 @@ export const router = createBrowserRouter([
             children: [{ path: ROUTES.VERIFICATION, element: <VerificationQueuePage /> }],
           },
           {
-            element: guard(["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"], "suspensions:view"),
+            element: guard(["SUPER_ADMIN", "SUB_ADMIN"], "suspensions:view"),
             children: [{ path: ROUTES.SUSPENSIONS, element: <SuspensionListPage /> }],
           },
           {

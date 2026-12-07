@@ -2,10 +2,11 @@ import { baseApi } from "./baseApi";
 import { API_TAGS } from "./apiTags";
 import type { ApiResponse } from "./api.types";
 
-export type DashboardUserStatus = "all" | "active" | "banned" | "unverified";
+export type DashboardUserStatus = "all" | "active" | "banned" | "suspended" | "unverified";
 export type DashboardUserRole = "USER" | "HOST" | "AGENCY";
 export type DashboardUserGender = "MALE" | "FEMALE";
 export type DashboardUserSortBy = "createdAt" | "name" | "coins" | "level";
+export type BanType = "PERMANENT" | "TEMPORARY";
 export type UserActivityCategory =
   | "purchase"
   | "wallet"
@@ -28,6 +29,11 @@ export interface DashboardUser {
   level?: number | null;
   verified: boolean;
   isBanned: boolean;
+  banType?: BanType | null;
+  banReason?: string | null;
+  bannedAt?: string | null;
+  bannedUntil?: string | null;
+  bannedBy?: AdminRef | null;
   host?: boolean;
   hostStatus?: string | null;
   coins?: number | null;
@@ -78,7 +84,36 @@ export interface DashboardUserStatusCounts {
   all: number;
   active: number;
   banned: number;
+  suspended: number;
   unverified: number;
+}
+
+export interface AdminRef {
+  _id: string;
+  name: string;
+  profile?: string | null;
+  role: string;
+}
+
+export interface UserBanState {
+  userId: string;
+  isBanned: boolean;
+  banType: BanType | null;
+  banReason: string | null;
+  bannedAt: string | null;
+  bannedUntil: string | null;
+  bannedBy: AdminRef | null;
+}
+
+export interface ModerationRecord {
+  _id: string;
+  user: string;
+  action: "BAN" | "SUSPEND" | "UNBAN";
+  reason?: string;
+  durationDays?: number;
+  bannedUntil?: string;
+  by: AdminRef | null;
+  createdAt: string;
 }
 
 export interface UserActivityItem {
@@ -175,6 +210,18 @@ export interface UserActivityPage {
   };
 }
 
+export interface ModerationHistoryPage {
+  success: boolean;
+  message?: string;
+  data: ModerationRecord[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPage: number;
+  };
+}
+
 export const usersApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getDashboardUsers: builder.infiniteQuery<
@@ -202,6 +249,7 @@ export const usersApi = baseApi.injectEndpoints({
         url: "/dashboard/users/status-counts",
         params,
       }),
+      providesTags: [{ type: API_TAGS.User, id: "STATUS_COUNTS" }],
     }),
 
     getDashboardUserDetails: builder.query<ApiResponse<DashboardUserDetails>, string>({
@@ -222,6 +270,66 @@ export const usersApi = baseApi.injectEndpoints({
         url: `/dashboard/users/${encodeURIComponent(id)}/activity`,
         params,
       }),
+      providesTags: (_result, _error, { id }) => [{ type: API_TAGS.User, id }],
+    }),
+
+    banDashboardUser: builder.mutation<
+      ApiResponse<UserBanState>,
+      { id: string; reason: string }
+    >({
+      query: ({ id, reason }) => ({
+        url: `/dashboard/users/${encodeURIComponent(id)}/ban`,
+        method: "POST",
+        body: { reason },
+      }),
+      invalidatesTags: (_result, _error, { id }) => [
+        { type: API_TAGS.User, id },
+        { type: API_TAGS.User, id: "LIST" },
+        { type: API_TAGS.User, id: "STATUS_COUNTS" },
+      ],
+    }),
+
+    suspendDashboardUser: builder.mutation<
+      ApiResponse<UserBanState>,
+      { id: string; reason: string; durationDays: number }
+    >({
+      query: ({ id, ...body }) => ({
+        url: `/dashboard/users/${encodeURIComponent(id)}/suspend`,
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: (_result, _error, { id }) => [
+        { type: API_TAGS.User, id },
+        { type: API_TAGS.User, id: "LIST" },
+        { type: API_TAGS.User, id: "STATUS_COUNTS" },
+      ],
+    }),
+
+    unbanDashboardUser: builder.mutation<
+      ApiResponse<UserBanState>,
+      { id: string; reason?: string }
+    >({
+      query: ({ id, reason }) => ({
+        url: `/dashboard/users/${encodeURIComponent(id)}/unban`,
+        method: "POST",
+        body: reason ? { reason } : {},
+      }),
+      invalidatesTags: (_result, _error, { id }) => [
+        { type: API_TAGS.User, id },
+        { type: API_TAGS.User, id: "LIST" },
+        { type: API_TAGS.User, id: "STATUS_COUNTS" },
+      ],
+    }),
+
+    getDashboardUserModerationHistory: builder.query<
+      ModerationHistoryPage,
+      { id: string; page?: number; limit?: number }
+    >({
+      query: ({ id, page = 1, limit = 20 }) => ({
+        url: `/dashboard/users/${encodeURIComponent(id)}/moderation`,
+        params: { page, limit },
+      }),
+      providesTags: (_result, _error, { id }) => [{ type: API_TAGS.User, id }],
     }),
   }),
 });
@@ -231,4 +339,8 @@ export const {
   useGetDashboardUserStatusCountsQuery,
   useGetDashboardUserDetailsQuery,
   useGetDashboardUserActivityQuery,
+  useBanDashboardUserMutation,
+  useSuspendDashboardUserMutation,
+  useUnbanDashboardUserMutation,
+  useGetDashboardUserModerationHistoryQuery,
 } = usersApi;

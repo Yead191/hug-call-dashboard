@@ -37,6 +37,7 @@ const tabs: { value: DashboardUserStatus; label: string }[] = [
   { value: "all", label: "All users" },
   { value: "active", label: "Active" },
   { value: "banned", label: "Banned" },
+  { value: "suspended", label: "Suspended" },
   { value: "unverified", label: "Unverified" },
 ];
 const roles: DashboardUserRole[] = ["USER", "HOST", "AGENCY"];

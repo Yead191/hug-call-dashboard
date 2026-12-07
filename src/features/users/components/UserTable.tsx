@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Users } from "lucide-react";
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+import { ArrowUpRight, Ban, Clock3, MoreHorizontal, ShieldCheck, Users } from "lucide-react";
 import type { DashboardUser } from "@/api/usersApi";
 import { formatUserDate, getUserProfileImageUrl } from "../utils";
+import { UserModerationDialog } from "./UserModerationDialog";
+import type { UserModerationAction } from "./UserModerationDialog";
 
 interface UserTableProps {
   users: DashboardUser[];
@@ -13,6 +16,14 @@ const numberFormatter = new Intl.NumberFormat("en-US");
 
 function getStatus(user: DashboardUser) {
   if (user.isBanned) {
+    if (user.banType === "TEMPORARY") {
+      return {
+        label: "Suspended",
+        detail: user.bannedUntil ? `Until ${formatUserDate(user.bannedUntil, true)}` : undefined,
+        className: "border-amber-400/20 bg-amber-400/10 text-amber-300",
+        dotClassName: "bg-amber-300",
+      };
+    }
     return {
       label: "Banned",
       className: "border-rose-400/20 bg-rose-400/10 text-rose-300",
@@ -73,10 +84,15 @@ function UserAvatar({ user }: { user: DashboardUser }) {
 }
 
 export function UserTable({ users, isLoading }: UserTableProps) {
+  const [moderation, setModeration] = useState<{
+    user: DashboardUser;
+    action: UserModerationAction;
+  } | null>(null);
+
   return (
     <div className="overflow-hidden rounded-2xl border border-[#362168] bg-[#1F1142]">
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[850px] text-left text-xs">
+        <table className="w-full min-w-[900px] text-left text-xs">
           <thead>
             <tr className="border-b border-[#362168] bg-[#130538]/70 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500">
               <th className="px-5 py-4">User</th>
@@ -85,7 +101,7 @@ export function UserTable({ users, isLoading }: UserTableProps) {
               <th className="px-4 py-4 text-right">Followers</th>
               <th className="px-4 py-4">Status</th>
               <th className="px-4 py-4">Joined</th>
-              <th className="px-5 py-4 text-right">Profile</th>
+              <th className="px-5 py-4 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#362168]/70">
@@ -142,24 +158,89 @@ export function UserTable({ users, isLoading }: UserTableProps) {
                       {numberFormatter.format(user.totalFollowers ?? 0)}
                     </td>
                     <td className="px-4 py-3.5">
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold ${status.className}`}
-                      >
-                        <span className={`h-1.5 w-1.5 rounded-full ${status.dotClassName}`} />
-                        {status.label}
-                      </span>
+                      <div className="space-y-1">
+                        <span
+                          title={user.banReason ?? undefined}
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold ${status.className}`}
+                        >
+                          <span className={`h-1.5 w-1.5 rounded-full ${status.dotClassName}`} />
+                          {status.label}
+                        </span>
+                        {status.detail && (
+                          <p className="text-[10px] text-slate-500">{status.detail}</p>
+                        )}
+                      </div>
                     </td>
                     <td className="px-4 py-3.5 whitespace-nowrap text-slate-400">
                       {formatUserDate(user.createdAt)}
                     </td>
                     <td className="px-5 py-3.5 text-right">
-                      <Link
-                        to={`/users/${encodeURIComponent(user._id)}`}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#362168] bg-[#130538] px-3 py-2 text-[11px] font-semibold text-slate-300 transition-colors hover:border-[#6DF8FB]/40 hover:text-[#6DF8FB]"
-                      >
-                        View
-                        <ArrowUpRight className="h-3 w-3" />
-                      </Link>
+                      <DropdownMenu.Root>
+                        <DropdownMenu.Trigger asChild>
+                          <button
+                            type="button"
+                            aria-label={`Actions for ${user.name}`}
+                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#362168] bg-[#130538] text-slate-300 transition-colors hover:border-[#6DF8FB]/40 hover:text-[#6DF8FB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6DF8FB]/50"
+                          >
+                            <MoreHorizontal className="h-4 w-4" />
+                          </button>
+                        </DropdownMenu.Trigger>
+                        <DropdownMenu.Portal>
+                          <DropdownMenu.Content
+                            align="end"
+                            sideOffset={6}
+                            className="z-50 min-w-[190px] rounded-xl border border-[#362168] bg-[#1F1142] p-1.5 shadow-2xl"
+                          >
+                            <DropdownMenu.Item asChild>
+                              <Link
+                                to={`/users/${encodeURIComponent(user._id)}`}
+                                className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-slate-300 outline-none hover:bg-[#2A1A50] hover:text-white focus:bg-[#2A1A50]"
+                              >
+                                <ArrowUpRight className="h-3.5 w-3.5" />
+                                View profile
+                              </Link>
+                            </DropdownMenu.Item>
+                            <DropdownMenu.Separator className="my-1 h-px bg-[#362168]" />
+                            {!user.isBanned ? (
+                              <>
+                                <DropdownMenu.Item
+                                  onSelect={() => setModeration({ user, action: "suspend" })}
+                                  className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-amber-200 outline-none hover:bg-amber-400/10 focus:bg-amber-400/10"
+                                >
+                                  <Clock3 className="h-3.5 w-3.5" />
+                                  Suspend
+                                </DropdownMenu.Item>
+                                <DropdownMenu.Item
+                                  onSelect={() => setModeration({ user, action: "ban" })}
+                                  className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-rose-200 outline-none hover:bg-rose-400/10 focus:bg-rose-400/10"
+                                >
+                                  <Ban className="h-3.5 w-3.5" />
+                                  Ban permanently
+                                </DropdownMenu.Item>
+                              </>
+                            ) : (
+                              <>
+                                {user.banType === "TEMPORARY" && (
+                                  <DropdownMenu.Item
+                                    onSelect={() => setModeration({ user, action: "ban" })}
+                                    className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-rose-200 outline-none hover:bg-rose-400/10 focus:bg-rose-400/10"
+                                  >
+                                    <Ban className="h-3.5 w-3.5" />
+                                    Ban permanently
+                                  </DropdownMenu.Item>
+                                )}
+                                <DropdownMenu.Item
+                                  onSelect={() => setModeration({ user, action: "unban" })}
+                                  className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-emerald-200 outline-none hover:bg-emerald-400/10 focus:bg-emerald-400/10"
+                                >
+                                  <ShieldCheck className="h-3.5 w-3.5" />
+                                  Unban
+                                </DropdownMenu.Item>
+                              </>
+                            )}
+                          </DropdownMenu.Content>
+                        </DropdownMenu.Portal>
+                      </DropdownMenu.Root>
                     </td>
                   </tr>
                 );
@@ -168,6 +249,15 @@ export function UserTable({ users, isLoading }: UserTableProps) {
           </tbody>
         </table>
       </div>
+      {moderation && (
+        <UserModerationDialog
+          key={`${moderation.user._id}-${moderation.action}`}
+          action={moderation.action}
+          userId={moderation.user._id}
+          userName={moderation.user.name}
+          onClose={() => setModeration(null)}
+        />
+      )}
     </div>
   );
 }
