@@ -16,6 +16,7 @@ import {
   FileText,
   BadgeDollarSign,
   BellRing,
+  Gift,
   LucideIcon,
 } from "lucide-react";
 import { Role, Permission } from "@/types/permission.types";
@@ -126,6 +127,13 @@ export const NAVIGATION_ITEMS: NavItemConfig[] = [
     group: "BROADCASTING",
     allowedRoles: ["SUPER_ADMIN"],
     requiredPermissions: ["notifications:view"],
+  },
+  {
+    title: "Gifts",
+    path: ROUTES.GIFTS,
+    icon: Gift,
+    group: "BROADCASTING",
+    allowedRoles: ["SUPER_ADMIN", "SUB_ADMIN"],
   },
   {
     title: "Buy Requests",

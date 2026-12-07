@@ -36,6 +36,8 @@ export const ROUTES = {
   DIAMOND_PACKAGES: "/diamond-packages",
   PUSH_NOTIFICATIONS: "/push-notifications",
   PUSH_CAMPAIGN_DETAILS: (id: string = ":id") => `/push-notifications/${id}`,
+  GIFTS: "/gifts",
+  GIFT_CATEGORY_DETAILS: (id: string = ":id") => `/gifts/categories/${id}`,
   BUY_REQUESTS: "/buy-requests",
   BUY_REQUEST_DETAILS: (id: string = ":id") => `/buy-requests/${id}`,
   WITHDRAWALS: "/withdrawals",

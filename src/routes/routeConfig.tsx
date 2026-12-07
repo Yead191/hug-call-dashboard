@@ -51,6 +51,12 @@ const PushCampaignListPage = lazy(
 const PushCampaignDetailsPage = lazy(
   () => import("@/features/push-notifications/pages/PushCampaignDetails")
 );
+const GiftManagementPage = lazy(
+  () => import("@/features/gifts/pages/GiftManagement")
+);
+const GiftCategoryDetailsPage = lazy(
+  () => import("@/features/gifts/pages/GiftCategoryDetails")
+);
 const VerificationQueuePage = lazy(() => import("@/features/verification"));
 
 const PartyRoomListPage = lazy(() => import("@/features/party-rooms/pages/PartyRoomList"));
@@ -180,6 +186,16 @@ export const router = createBrowserRouter([
             children: [
               { path: ROUTES.PUSH_NOTIFICATIONS, element: <PushCampaignListPage /> },
               { path: ROUTES.PUSH_CAMPAIGN_DETAILS(), element: <PushCampaignDetailsPage /> },
+            ],
+          },
+          {
+            element: guard(["SUPER_ADMIN", "SUB_ADMIN"]),
+            children: [
+              { path: ROUTES.GIFTS, element: <GiftManagementPage /> },
+              {
+                path: ROUTES.GIFT_CATEGORY_DETAILS(),
+                element: <GiftCategoryDetailsPage />,
+              },
             ],
           },
           {

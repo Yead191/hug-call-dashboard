@@ -15,6 +15,7 @@ export * from "./reportsApi";
 export * from "./liveStreamsApi";
 export * from "./diamondPackagesApi";
 export * from "./pushApi";
+export * from "./giftsApi";
 export * from "./notificationsApi";
 export * from "./auditLogsApi";
 export * from "./settingsApi";

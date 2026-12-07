@@ -11,6 +11,8 @@ export const API_TAGS = {
   DiamondPackage: "DiamondPackage",
   CoinPackage: "CoinPackage",
   PushCampaign: "PushCampaign",
+  GiftCategory: "GiftCategory",
+  Gift: "Gift",
   BuyRequest: "BuyRequest",
   Withdrawal: "Withdrawal",
   Transaction: "Transaction",
