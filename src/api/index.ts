@@ -13,6 +13,7 @@ export * from "./withdrawalsApi";
 export * from "./buyRequestsApi";
 export * from "./reportsApi";
 export * from "./liveStreamsApi";
+export * from "./partyRoomsAdminApi";
 export * from "./diamondPackagesApi";
 export * from "./pushApi";
 export * from "./giftsApi";

@@ -159,7 +159,7 @@ export const router = createBrowserRouter([
             ],
           },
           {
-            element: guard(["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"], "party_rooms:view"),
+            element: guard(["SUPER_ADMIN", "SUB_ADMIN"], "party_rooms:view"),
             children: [
               { path: ROUTES.PARTY_ROOMS, element: <PartyRoomListPage /> },
               { path: "/party-rooms/:id", element: <PartyRoomDetailsPage /> },

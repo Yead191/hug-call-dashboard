@@ -41,6 +41,7 @@ const REAL_API_PATHS = [
   "/push-notifications",
   "/gift-categories",
   "/gifts",
+  "/dashboard/party-rooms",
   "/games/",
 ] as const;
 

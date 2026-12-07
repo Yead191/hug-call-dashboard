@@ -99,7 +99,7 @@ export const NAVIGATION_ITEMS: NavItemConfig[] = [
     path: ROUTES.PARTY_ROOMS,
     icon: Users,
     group: "BROADCASTING",
-    allowedRoles: ["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"],
+    allowedRoles: ["SUPER_ADMIN", "SUB_ADMIN"],
     requiredPermissions: ["party_rooms:view"],
   },
   {

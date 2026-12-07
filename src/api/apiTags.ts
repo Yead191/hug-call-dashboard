@@ -7,6 +7,7 @@ export const API_TAGS = {
   Verification: "Verification",
   LiveStream: "LiveStream",
   PartyRoom: "PartyRoom",
+  PartyRooms: "PartyRooms",
   Game: "Game",
   DiamondPackage: "DiamondPackage",
   CoinPackage: "CoinPackage",
