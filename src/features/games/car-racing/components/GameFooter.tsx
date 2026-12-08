@@ -9,22 +9,26 @@ interface Props {
 /** Last Win and My Balance bar at the bottom of the sheet. */
 export function GameFooter({ lastWin = 0, balance, onTopUp }: Props) {
   return (
-    <div className="mt-auto flex items-center gap-3 border-t border-white/10 bg-black/25 px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))]">
-      <div className="flex-1 rounded-xl bg-white/[0.06] px-3 py-1.5">
-        <p className="text-[10px] uppercase tracking-widest text-white/40">Last Win</p>
-        <p className="text-sm font-extrabold text-amber-300 tabular-nums">{formatCoins(lastWin)} ◆</p>
+    <div className="grid grid-cols-2 gap-2 px-3 pt-2">
+      <div className="min-w-0 rounded-xl border border-white/[0.07] bg-[#2a0a5c]/85 px-3 py-2">
+        <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-white/45">Last Win</p>
+        <p className="mt-0.5 truncate text-xs font-extrabold tabular-nums text-cyan-100">
+          {formatCoins(lastWin)} <span className="text-cyan-300">◆</span>
+        </p>
       </div>
-      <div className="flex flex-1 items-center rounded-xl bg-white/[0.06] px-3 py-1.5">
-        <div className="flex-1">
-          <p className="text-[10px] uppercase tracking-widest text-white/40">My Balance</p>
-          <p className="text-sm font-extrabold text-white tabular-nums">{formatCoins(balance)} ◆</p>
+      <div className="flex min-w-0 items-center rounded-xl border border-white/[0.07] bg-[#2a0a5c]/85 px-3 py-2">
+        <div className="min-w-0 flex-1">
+          <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-white/45">My Balance</p>
+          <p className="mt-0.5 truncate text-xs font-extrabold tabular-nums text-white">
+            {formatCoins(balance)} <span className="text-cyan-300">◆</span>
+          </p>
         </div>
         {onTopUp ? (
           <button
             type="button"
             onClick={onTopUp}
             aria-label="Top up"
-            className="grid h-7 w-7 place-items-center rounded-full bg-amber-400 text-lg font-bold leading-none text-[#2a1600] active:scale-90"
+            className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-cyan-300 text-lg font-bold leading-none text-[#10042d] active:scale-90"
           >
             +
           </button>

@@ -26,6 +26,7 @@ export interface CarRacingGameProps {
   /** Override error texts by backend errorType. */
   errorMessages?: Partial<Record<string, string>>;
   canBet?: boolean;
+  connectionStatus?: "connecting" | "connected" | "disconnected";
 }
 
 const DEFAULT_ERRORS: Record<string, string> = {
@@ -44,7 +45,16 @@ const DEFAULT_ERRORS: Record<string, string> = {
  * HugCall Car Racing game screen (mobile / WebView). Pure UI: renders `state` and reports
  * bets through `onPlaceBet`. Phases follow `state.round.phase`; countdowns use server time.
  */
-export function CarRacingGame({ state, onPlaceBet, onClose, onTopUp, title, errorMessages, canBet = true }: CarRacingGameProps) {
+export function CarRacingGame({
+  state,
+  onPlaceBet,
+  onClose,
+  onTopUp,
+  title,
+  errorMessages,
+  canBet = true,
+  connectionStatus = "connected",
+}: CarRacingGameProps) {
   const { rules, round, pool, myBets, balance, recentResults, playing, serverOffsetMs, settled, topWinners } = state;
   const now = useServerNow(serverOffsetMs);
   const toast = useToast();
@@ -100,8 +110,18 @@ export function CarRacingGame({ state, onPlaceBet, onClose, onTopUp, title, erro
   };
 
   return (
-    <div className="cr-no-select relative mx-auto flex h-full min-h-[640px] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-gradient-to-b from-[#1d0c47] via-[#240f58] to-[#1a0a40] text-white">
-      <GameHeader title={title} playing={playing} roundNo={round?.roundNo} onRules={() => setRulesOpen(true)} onClose={onClose} />
+    <div
+      style={{ minHeight: "min(640px, 100dvh)" }}
+      className="cr-no-select relative mx-auto flex h-full min-h-0 w-full max-w-md flex-col overflow-hidden bg-[radial-gradient(ellipse_at_top,_#35116f_0%,_#1c0745_48%,_#100428_100%)] text-white sm:rounded-3xl"
+    >
+      <GameHeader
+        title={title}
+        playing={playing}
+        roundNo={round?.roundNo}
+        connectionStatus={connectionStatus}
+        onRules={() => setRulesOpen(true)}
+        onClose={onClose}
+      />
 
       <RecentResults results={recentResults} options={options} />
 
@@ -110,19 +130,18 @@ export function CarRacingGame({ state, onPlaceBet, onClose, onTopUp, title, erro
       ) : !round ? (
         <Empty text="Next round is starting…" />
       ) : (
-        <div className="relative mt-2 flex flex-col gap-3">
+        <main className="flex min-h-0 flex-1 flex-col">
           {showTrack ? (
-            <>
-              <p className="text-center text-[11px] font-semibold uppercase tracking-[0.25em] text-white/50">
-                {phase === "RUNNING" ? "Racing" : "Result"}
-              </p>
-              <RaceTrack options={options} plan={round.plan} t={raceT} winner={showResult ? round.winner : null} myOptions={myOptions} />
+            <div className="relative flex min-h-0 flex-1 items-center">
+              <div className="w-full">
+                <RaceTrack options={options} plan={round.plan} t={raceT} winner={showResult ? round.winner : null} myOptions={myOptions} />
+              </div>
               {showResult && winnerOption ? (
                 <ResultOverlay winner={winnerOption} settled={settled} didBet={myBets.length > 0} topWinners={topWinners} />
               ) : null}
-            </>
+            </div>
           ) : (
-            <>
+            <div className="pt-1">
               <Countdown seconds={seconds} />
               <VehicleGrid
                 options={options}
@@ -132,27 +151,32 @@ export function CarRacingGame({ state, onPlaceBet, onClose, onTopUp, title, erro
                 myBets={myBets}
                 disabled={!bettingOpen || submitting}
               />
-              {canBet ? <BetControls
-                amount={clamp(amount, minBet, Math.max(minBet, maxAllowed))}
-                step={rules.betStep}
-                min={minBet}
-                max={maxAllowed}
-                onChange={setAmount}
-                onBet={placeBet}
-                canBet={bettingOpen && !!selected && maxAllowed >= minBet}
-                submitting={submitting}
-                hint={hint}
-              /> : (
-                <p className="mx-4 rounded-xl bg-white/[0.07] px-3 py-2 text-center text-xs text-white/60">
-                  Watching only — admins can’t place bets.
-                </p>
-              )}
-            </>
+            </div>
           )}
-        </div>
+        </main>
       )}
 
-      <GameFooter lastWin={state.lastWin} balance={balance} onTopUp={onTopUp} />
+      <div className="mt-auto">
+        <GameFooter lastWin={state.lastWin} balance={balance} onTopUp={onTopUp} />
+        {round && canBet ? (
+          <BetControls
+            amount={clamp(amount, minBet, Math.max(minBet, maxAllowed))}
+            step={rules.betStep}
+            min={minBet}
+            max={maxAllowed}
+            onChange={setAmount}
+            onBet={placeBet}
+            canBet={bettingOpen && !!selected && maxAllowed >= minBet}
+            submitting={submitting}
+            hint={hint}
+            controlsDisabled={!bettingOpen}
+          />
+        ) : round ? (
+          <p className="mx-3 mb-[max(10px,env(safe-area-inset-bottom))] mt-2 rounded-xl border border-white/[0.08] bg-[#2c0c62]/70 px-3 py-3 text-center text-[11px] font-medium text-white/60">
+            Watching only — admins can’t place bets.
+          </p>
+        ) : null}
+      </div>
 
       {toast.message ? (
         <div className="pointer-events-none absolute inset-x-0 top-1/3 z-40 flex justify-center">

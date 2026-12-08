@@ -1,5 +1,5 @@
 import type { GameOption, MyBet, Pool } from "../types";
-import { colorOf, cx, formatCompact } from "../utils";
+import { colorOf, cx, formatCompact, selectionVehicleImage } from "../utils";
 import { VehicleIcon } from "./VehicleIcon";
 
 interface Props {
@@ -11,7 +11,7 @@ interface Props {
   disabled?: boolean;
 }
 
-/** 2x2 (or 2xN) vehicle picker. The selected card turns cyan. */
+/** 2x2 vehicle picker using the supplied artwork while preserving live pool and bet totals. */
 export function VehicleGrid({ options, selected, onSelect, pool, myBets, disabled }: Props) {
   return (
     <div className="grid grid-cols-2 gap-3 px-4">
@@ -27,37 +27,41 @@ export function VehicleGrid({ options, selected, onSelect, pool, myBets, disable
             onClick={() => onSelect(option.key)}
             aria-pressed={isSelected}
             className={cx(
-              "relative flex flex-col items-center rounded-2xl border px-2 pt-2 pb-2.5 transition-all duration-150",
-              "active:scale-[0.97] disabled:opacity-60 disabled:active:scale-100",
+              "relative flex h-[108px] min-w-0 flex-col items-center overflow-hidden rounded-2xl border px-2 py-2 transition-all duration-150",
+              "active:scale-[0.98] disabled:opacity-60 disabled:active:scale-100",
               isSelected
-                ? "border-[#67f3ff] bg-[#67f3ff] text-[#0b1638] shadow-[0_0_18px_rgba(103,243,255,0.55)]"
-                : "border-white/10 bg-white/[0.07] text-white",
+                ? "border-cyan-200 bg-[#55e8f1] text-[#12052d] shadow-[0_0_22px_rgba(75,232,241,0.35)]"
+                : "border-white/[0.08] bg-[#32106d]/90 text-white shadow-[0_8px_24px_rgba(8,0,26,0.22)] hover:border-white/20",
             )}
           >
             <span
               className={cx(
-                "absolute left-2 top-2 rounded-full px-2 py-0.5 text-xs font-extrabold",
-                isSelected ? "bg-[#0b1638] text-[#67f3ff]" : "bg-amber-400 text-[#2a1600]",
+                "absolute left-2 top-2 z-10 rounded-full px-2 py-0.5 text-[10px] font-extrabold shadow-sm",
+                isSelected ? "bg-[#1d0a4b] text-cyan-200" : "bg-amber-400 text-[#2a1600]",
               )}
             >
               {option.multiplier}×
             </span>
             {mine > 0 ? (
-              <span className="absolute right-2 top-2 rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-bold text-white">
+              <span className="absolute right-2 top-2 z-10 rounded-full bg-emerald-500 px-2 py-0.5 text-[9px] font-bold text-white">
                 Mine {formatCompact(mine)}
               </span>
             ) : null}
 
-            <VehicleIcon
-              kind={option.key}
-              color={colorOf(option.key, option.color)}
-              image={option.image}
-              className="mt-4 h-14 w-8"
-            />
-            <span className="mt-1 text-sm font-bold">{option.name}</span>
-            <span className={cx("text-[11px]", isSelected ? "text-[#0b1638]/70" : "text-white/50")}>
-              Pool {formatCompact(total)}
-            </span>
+            <div className="flex h-[54px] w-full shrink-0 items-center justify-center">
+              <VehicleIcon
+                kind={option.key}
+                color={colorOf(option.key, option.color)}
+                image={selectionVehicleImage(option.key, option.image)}
+                className="h-[54px] w-full object-contain"
+              />
+            </div>
+            <div className="mt-2 flex min-w-0 max-w-full flex-col items-center gap-0.5">
+              <span className="max-w-full truncate text-xs font-extrabold leading-tight">{option.name}</span>
+              <span className={cx("text-[9px] leading-none", isSelected ? "text-[#130538]/65" : "text-white/55")}>
+                Pool {formatCompact(total)}
+              </span>
+            </div>
           </button>
         );
       })}

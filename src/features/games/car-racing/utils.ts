@@ -40,6 +40,19 @@ export const positionAt = (plan: RacePlan, key: string, t: number) => {
   return values[values.length - 1];
 };
 
+export const raceTrackVehiclePosition = (index: number, count: number, progress: number) => {
+  const raceProgress = clamp(progress, 0, 1);
+  const laneCenter = count <= 1 ? 50 : 16 + (index * 68) / (count - 1);
+  const perspective = smoothstep(raceProgress);
+  const convergence = perspective * 0.62;
+
+  return {
+    left: 50 + (laneCenter - 50) * (1 - convergence),
+    bottom: 6 + raceProgress * 50,
+    scale: 1 - perspective * 0.58,
+  };
+};
+
 export const cx = (...classes: Array<string | false | null | undefined>) => classes.filter(Boolean).join(" ");
 
 /** A key that is new for every tap (backend idempotency). */
@@ -53,4 +66,24 @@ export const DEFAULT_COLORS: Record<string, string> = {
   SEDAN: "#8E24AA",
 };
 
+const SELECTION_VEHICLE_IMAGES: Record<string, string> = {
+  SPORTS_CAR: "/games/car-racing/car-selection/sports_car.png",
+  MOTORBIKE: "/games/car-racing/car-selection/motorbike.png",
+  JEEP: "/games/car-racing/car-selection/jeep.png",
+  SEDAN: "/games/car-racing/car-selection/sedan.png",
+};
+
+const RACING_VEHICLE_IMAGES: Record<string, string> = {
+  SPORTS_CAR: "/games/car-racing/while-play/car_rear.png",
+  MOTORBIKE: "/games/car-racing/while-play/bike_rear.png",
+  JEEP: "/games/car-racing/while-play/jeep_rear.png",
+  SEDAN: "/games/car-racing/while-play/sedan_rear.png",
+};
+
 export const colorOf = (key: string, color?: string) => color ?? DEFAULT_COLORS[key] ?? "#7C4DFF";
+
+export const selectionVehicleImage = (key: string, fallback?: string) =>
+  SELECTION_VEHICLE_IMAGES[key.toUpperCase()] ?? fallback;
+
+export const racingVehicleImage = (key: string, fallback?: string) =>
+  RACING_VEHICLE_IMAGES[key.toUpperCase()] ?? fallback;

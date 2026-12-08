@@ -1,5 +1,5 @@
 import type { GameOption, RecentResult } from "../types";
-import { colorOf } from "../utils";
+import { colorOf, selectionVehicleImage } from "../utils";
 import { VehicleIcon } from "./VehicleIcon";
 
 interface Props {
@@ -21,10 +21,15 @@ export function RecentResults({ results, options }: Props) {
             <div
               key={r.roundId}
               title={`#${r.roundNo} ${option?.name ?? r.winner ?? ""}`}
-              className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${i === 0 ? "bg-white/20 ring-1 ring-[#67f3ff]" : "bg-white/10"}`}
+              className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg ${i === 0 ? "bg-cyan-300/15 ring-1 ring-cyan-300/70" : "bg-white/[0.08]"}`}
             >
               {r.winner ? (
-                <VehicleIcon kind={r.winner} color={colorOf(r.winner, option?.color)} image={option?.image} className="h-6 w-3.5" />
+                <VehicleIcon
+                  kind={r.winner}
+                  color={colorOf(r.winner, option?.color)}
+                  image={selectionVehicleImage(r.winner, option?.image)}
+                  className="h-6 w-7 object-contain"
+                />
               ) : null}
             </div>
           );

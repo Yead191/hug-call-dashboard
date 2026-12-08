@@ -443,7 +443,7 @@ function LiveGame({
 
   let gameScreen: React.ReactNode;
   if (gameType === "CAR_RACING") {
-    gameScreen = <CarRacingGame key={state.round?.roundId ?? "waiting"} state={state as CarRacingViewState} onPlaceBet={onPlaceBet} canBet={canBet} title="Car Racing" />;
+    gameScreen = <CarRacingGame key={state.round?.roundId ?? "waiting"} state={state as CarRacingViewState} onPlaceBet={onPlaceBet} canBet={canBet} title="Car Racing" connectionStatus={connection} />;
   } else if (gameType === "LUCKY_WHEEL") {
     gameScreen = <LuckyWheelGame key={state.round?.roundId ?? "waiting"} state={state as LuckyWheelViewState} onPlaceBet={onPlaceBet} canBet={canBet} title="Lucky Wheel" />;
   } else {
@@ -453,10 +453,12 @@ function LiveGame({
   return (
     <div className="min-h-[100dvh] bg-[#0d0624] sm:flex sm:items-center sm:justify-center sm:px-4 sm:py-6">
       <div className="relative mx-auto h-[100dvh] w-full max-w-md sm:h-[min(900px,calc(100dvh-3rem))]">
-        <div className="absolute right-3 top-3 z-20 flex items-center gap-1.5 rounded-full border border-white/10 bg-black/35 px-2.5 py-1 text-[9px] font-semibold text-white/70">
-          {connection === "connected" ? <Wifi className="h-3 w-3 text-emerald-400" /> : <WifiOff className="h-3 w-3 text-amber-300" />}
-          {connection === "connected" ? "Live" : connection === "connecting" ? "Connecting" : "Reconnecting"}
-        </div>
+        {gameType !== "CAR_RACING" && (
+          <div className="absolute right-3 top-3 z-20 flex items-center gap-1.5 rounded-full border border-white/10 bg-black/35 px-2.5 py-1 text-[9px] font-semibold text-white/70">
+            {connection === "connected" ? <Wifi className="h-3 w-3 text-emerald-400" /> : <WifiOff className="h-3 w-3 text-amber-300" />}
+            {connection === "connected" ? "Live" : connection === "connecting" ? "Connecting" : "Reconnecting"}
+          </div>
+        )}
         {gameScreen}
       </div>
     </div>

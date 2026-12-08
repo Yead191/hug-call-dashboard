@@ -1,5 +1,6 @@
+import type { CSSProperties } from "react";
 import type { GameOption, RacePlan } from "../types";
-import { colorOf, cx, positionAt } from "../utils";
+import { colorOf, cx, positionAt, raceTrackVehiclePosition, racingVehicleImage } from "../utils";
 import { VehicleIcon } from "./VehicleIcon";
 
 interface Props {
@@ -12,81 +13,79 @@ interface Props {
   myOptions?: string[];
 }
 
-const TRACK_H = 340; // px
-const CAR_H = 64; // px, vehicle height on the track
-// Room kept above the leading car at the finish, so the winner's name label stays visible.
-const TOP_ROOM = 44;
-
 /**
- * Vertical road, one lane per vehicle, racing bottom -> top. Positions come from the
- * server's race plan, so the winner always crosses the line first.
+ * Renders the supplied perspective track and rear-facing vehicles. Race positions continue
+ * to come exclusively from the server plan so presentation cannot affect the winner.
  */
 export function RaceTrack({ options, plan, t, winner, myOptions = [] }: Props) {
   const racing = !!plan && t < 1 && !winner;
+
   return (
-    <div className="px-4">
-      <div style={{ height: TRACK_H }} className="relative overflow-hidden rounded-2xl border-4 border-[#3a1f86] bg-[#2b2f3a] shadow-inner">
-        {/* curbs */}
-        <div className="absolute inset-y-0 left-0 w-2 bg-[repeating-linear-gradient(180deg,#e53935_0_12px,#fff_12px_24px)]" />
-        <div className="absolute inset-y-0 right-0 w-2 bg-[repeating-linear-gradient(180deg,#e53935_0_12px,#fff_12px_24px)]" />
+    <div className="px-3">
+      <div
+        style={{ height: "clamp(230px, 36vh, 344px)" }}
+        className="relative isolate overflow-hidden rounded-[22px] border border-white/15 bg-[#130638] shadow-[0_14px_36px_rgba(4,0,20,0.42)]"
+      >
+        <img
+          src="/games/car-racing/car-racing-bg.png"
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className="absolute inset-0 h-full w-full object-cover object-top"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#10052b]/5 via-transparent to-[#10052b]/15" />
+        {winner && <div className="absolute inset-0 bg-[#0b0320]/20" />}
 
-        {/* finish line */}
-        <div className="absolute inset-x-2 top-3 h-4 bg-[repeating-conic-gradient(#fff_0_25%,#111_0_50%)] bg-[length:16px_16px] opacity-90" />
-        <div className="absolute inset-x-0 top-0 text-center text-[9px] font-bold tracking-[0.3em] text-white/70">FINISH</div>
+        {options.map((option, index) => {
+          const progress = plan ? positionAt(plan, option.key, winner ? 1 : t) : 0;
+          const isWinner = winner === option.key;
+          const position = raceTrackVehiclePosition(index, options.length, progress);
+          const style: CSSProperties = {
+            left: `${position.left}%`,
+            bottom: `${position.bottom}%`,
+          };
 
-        {/* lanes */}
-        <div className="absolute inset-x-2 inset-y-0 flex">
-          {options.map((option, i) => {
-            const pos = plan ? positionAt(plan, option.key, winner ? 1 : t) : 0;
-            const isWinner = !!winner && winner === option.key;
-            const dimmed = !!winner && !isWinner;
-            return (
-              <div key={option.key} className="relative flex-1">
-                {i > 0 ? (
-                  <div
-                    className={cx(
-                      "absolute inset-y-0 left-0 w-[3px] bg-[repeating-linear-gradient(180deg,rgba(255,255,255,0.55)_0_24px,transparent_24px_48px)]",
-                      racing && "animate-[cr-road_0.35s_linear_infinite]",
-                    )}
-                  />
-                ) : null}
-
-                <div
-                  className="absolute left-1/2 -translate-x-1/2"
-                  style={{ bottom: 8 + pos * (TRACK_H - CAR_H - TOP_ROOM - 16) }}
-                >
-                  {isWinner ? (
-                    <div className="absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#67f3ff] px-2 py-0.5 text-[11px] font-extrabold text-[#0b1638] shadow animate-[cr-pop_0.4s_ease-out]">
-                      {option.name}
-                    </div>
-                  ) : null}
-                  <VehicleIcon
-                    kind={option.key}
-                    color={colorOf(option.key, option.color)}
-                    image={option.image}
-                    dimmed={dimmed}
-                    className={cx(
-                      "h-16 w-9",
-                      racing && "animate-[cr-shake_0.15s_linear_infinite]",
-                      isWinner && "animate-[cr-glow_1s_ease-in-out_infinite]",
-                    )}
-                  />
-                  {myOptions.includes(option.key) ? (
-                    <div className="mx-auto mt-0.5 h-1.5 w-1.5 rounded-full bg-emerald-400" title="Your bet" />
-                  ) : null}
+          return (
+            <div
+              key={option.key}
+              className="absolute z-10 -translate-x-1/2"
+              style={style}
+            >
+              {isWinner && (
+                <div className="absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-cyan-100/70 bg-cyan-300 px-2.5 py-1 text-[10px] font-black text-[#11052f] shadow-lg animate-[cr-pop_0.4s_ease-out]">
+                  {option.name}
                 </div>
+              )}
+              <div style={{ transform: `scale(${position.scale})` }}>
+                <VehicleIcon
+                  kind={option.key}
+                  color={colorOf(option.key, option.color)}
+                  image={racingVehicleImage(option.key, option.image)}
+                  dimmed={!!winner && !isWinner}
+                  className={cx(
+                    "h-[54px] w-[58px] object-contain drop-shadow-[0_5px_5px_rgba(0,0,0,0.6)]",
+                    racing && "animate-[cr-shake_0.15s_linear_infinite]",
+                    isWinner && "animate-[cr-glow_1s_ease-in-out_infinite]",
+                  )}
+                />
               </div>
-            );
-          })}
-        </div>
-
-        {winner ? <div className="pointer-events-none absolute inset-0 bg-black/25" /> : null}
+              {myOptions.includes(option.key) && (
+                <span
+                  className="mx-auto mt-0.5 block h-1.5 w-1.5 rounded-full bg-emerald-300 shadow-[0_0_8px_rgba(110,255,190,0.9)]"
+                  title="Your bet"
+                />
+              )}
+            </div>
+          );
+        })}
       </div>
 
-      {/* lane legend */}
-      <div className="mt-1 flex px-2">
+      <div className="mt-1.5 flex px-2">
         {options.map((option) => (
-          <div key={option.key} className="flex-1 truncate text-center text-[10px] text-white/50">
+          <div
+            key={option.key}
+            className="flex-1 truncate text-center text-[9px] font-semibold text-white/55"
+          >
             {option.name}
           </div>
         ))}
