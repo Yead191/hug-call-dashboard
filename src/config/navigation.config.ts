@@ -161,6 +161,14 @@ export const NAVIGATION_ITEMS: NavItemConfig[] = [
     allowedRoles: ["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"],
     requiredPermissions: ["reports:view"],
   },
+  {
+    title: "Support Tickets",
+    path: ROUTES.SUPPORT_TICKETS,
+    icon: HelpCircle,
+    group: "SAFETY & MODERATION",
+    allowedRoles: ["SUPER_ADMIN", "SUB_ADMIN"],
+    requiredPermissions: ["support:view"],
+  },
 
   // Agency Specific Workflows
   {

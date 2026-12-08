@@ -58,6 +58,8 @@ const GiftCategoryDetailsPage = lazy(
   () => import("@/features/gifts/pages/GiftCategoryDetails")
 );
 const VerificationQueuePage = lazy(() => import("@/features/verification"));
+const SupportTicketListPage = lazy(() => import("@/features/support/pages/SupportTicketList"));
+const SupportTicketDetailsPage = lazy(() => import("@/features/support/pages/SupportTicketDetails"));
 
 const PartyRoomListPage = lazy(() => import("@/features/party-rooms/pages/PartyRoomList"));
 const PartyRoomDetailsPage = lazy(() => import("@/features/party-rooms/pages/PartyRoomDetails"));
@@ -212,6 +214,13 @@ export const router = createBrowserRouter([
               { path: ROUTES.REPORTS, element: <ReportListPage /> },
               { path: ROUTES.MODERATION_REPORTS, element: <ReportListPage /> },
               { path: ROUTES.SAFETY_REPORTS, element: <ReportListPage /> },
+            ],
+          },
+          {
+            element: guard(["SUPER_ADMIN", "SUB_ADMIN"], "support:view"),
+            children: [
+              { path: ROUTES.SUPPORT_TICKETS, element: <SupportTicketListPage /> },
+              { path: ROUTES.TICKET_DETAILS(), element: <SupportTicketDetailsPage /> },
             ],
           },
           {

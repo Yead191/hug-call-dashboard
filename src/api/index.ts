@@ -14,6 +14,7 @@ export * from "./buyRequestsApi";
 export * from "./reportsApi";
 export * from "./liveStreamsApi";
 export * from "./partyRoomsAdminApi";
+export * from "./supportApi";
 export * from "./diamondPackagesApi";
 export * from "./pushApi";
 export * from "./giftsApi";

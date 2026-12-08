@@ -25,6 +25,7 @@ export const API_TAGS = {
   DiamondSale: "DiamondSale",
   Dispute: "Dispute",
   SupportTicket: "SupportTicket",
+  Support: "Support",
   Notification: "Notification",
   AuditLog: "AuditLog",
   SystemLog: "SystemLog",
