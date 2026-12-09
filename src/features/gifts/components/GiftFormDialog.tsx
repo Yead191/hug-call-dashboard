@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Coins, Gift as GiftIcon, ImagePlus, Loader2, Upload, X } from "lucide-react";
+import { Gem, Gift as GiftIcon, ImagePlus, Loader2, Upload, X } from "lucide-react";
 import type { Gift, GiftCategory, GiftInput } from "@/api/giftsApi";
 import { useGetGiftsQuery } from "@/api/giftsApi";
 import { normalizeApiError } from "@/api/apiError";
@@ -48,6 +48,9 @@ export function GiftFormDialog({
   );
   const [name, setName] = useState(gift?.name ?? "");
   const [price, setPrice] = useState(gift ? String(gift.price) : "");
+  const [commissionPercent, setCommissionPercent] = useState(
+    gift?.adminCommissionPercent == null ? "" : String(gift.adminCommissionPercent)
+  );
   const [slot, setSlot] = useState(
     gift ? String(gift.sortOrder) : initialSortOrder ? String(initialSortOrder) : "first"
   );
@@ -95,6 +98,9 @@ export function GiftFormDialog({
     cleanName !== gift.name ||
     price.trim() === "" ||
     priceValue !== gift.price ||
+    (commissionPercent.trim() === ""
+      ? gift.adminCommissionPercent != null
+      : Number(commissionPercent) !== gift.adminCommissionPercent) ||
     (slot === "first"
       ? chosenFreeSlot != null && chosenFreeSlot !== gift.sortOrder
       : Number(slot) !== gift.sortOrder) ||
@@ -110,7 +116,15 @@ export function GiftFormDialog({
       nextErrors.name = "Enter a gift name between 1 and 50 characters.";
     }
     if (price.trim() === "" || !Number.isInteger(priceValue) || priceValue < 0 || priceValue > 1_000_000_000) {
-      nextErrors.price = "Price must be a whole number between 0 and 1,000,000,000 coins.";
+      nextErrors.price = "Price must be a whole number between 0 and 1,000,000,000 diamonds.";
+    }
+    if (
+      commissionPercent.trim() !== "" &&
+      (!Number.isInteger(Number(commissionPercent)) ||
+        Number(commissionPercent) < 0 ||
+        Number(commissionPercent) > 100)
+    ) {
+      nextErrors.commissionPercent = "Commission must be a whole number from 0 to 100.";
     }
     if (slot !== "first" && (!Number.isInteger(Number(slot)) || Number(slot) < 1 || Number(slot) > 6)) {
       nextErrors.sortOrder = "Choose a slot from 1 to 6.";
@@ -138,6 +152,17 @@ export function GiftFormDialog({
     if (!gift || categoryId !== originalCategoryId) input.category = categoryId;
     if (!gift || cleanName !== gift.name) input.name = cleanName;
     if (!gift || priceValue !== gift.price) input.price = priceValue;
+    if (!gift && commissionPercent.trim() !== "") {
+      input.adminCommissionPercent = Number(commissionPercent);
+    } else if (gift && commissionPercent.trim() === "" && gift.adminCommissionPercent != null) {
+      input.adminCommissionPercent = null;
+    } else if (
+      gift &&
+      commissionPercent.trim() !== "" &&
+      Number(commissionPercent) !== gift.adminCommissionPercent
+    ) {
+      input.adminCommissionPercent = Number(commissionPercent);
+    }
     if (!gift || isActive !== gift.isActive) input.isActive = isActive;
     if (emojiFile) input.giftEmoji = emojiFile;
     if (svgaFile) input.giftSvga = svgaFile;
@@ -247,9 +272,9 @@ export function GiftFormDialog({
 
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block space-y-1.5">
-                <span className="text-xs font-semibold text-slate-300">Price (coins)</span>
+                <span className="text-xs font-semibold text-slate-300">Price (diamonds)</span>
                 <span className="relative block">
-                  <Coins className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-amber-300" />
+                  <Gem className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-amber-300" />
                   <input
                     type="number"
                     min={0}
@@ -301,6 +326,30 @@ export function GiftFormDialog({
                 )}
               </label>
             </div>
+
+            <label className="block space-y-1.5">
+              <span className="text-xs font-semibold text-slate-300">Admin commission (%)</span>
+              <input
+                type="number"
+                min={0}
+                max={100}
+                step={1}
+                value={commissionPercent}
+                onChange={(event) => {
+                  setCommissionPercent(event.target.value);
+                  setErrors((current) => ({ ...current, commissionPercent: undefined }));
+                }}
+                aria-invalid={Boolean(errors.commissionPercent)}
+                className="h-11 w-full rounded-xl border border-[#362168] bg-[#130538] px-3.5 text-sm text-white outline-none focus:border-[#6DF8FB]/60 aria-[invalid=true]:border-rose-400/60"
+                placeholder="Use default"
+              />
+              <span className="block text-[10px] text-slate-500">
+                Leave blank to use the current gift default. Clear an override to restore the default.
+              </span>
+              {errors.commissionPercent && (
+                <span className="block text-[11px] text-rose-300">{errors.commissionPercent}</span>
+              )}
+            </label>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
@@ -375,7 +424,7 @@ export function GiftFormDialog({
 
             <p className="rounded-xl border border-[#362168] bg-[#130538]/60 px-3.5 py-3 text-[10px] leading-relaxed text-slate-500">
               {selectedCategory ? `${selectedCategory.name} has ${freeSlots.length} free slots available.` : "Choose a category to see its available slots."}
-              {price !== "" && Number.isInteger(priceValue) && priceValue >= 0 ? ` This gift costs ${formatGiftPrice(priceValue)} coins.` : ""}
+              {price !== "" && Number.isInteger(priceValue) && priceValue >= 0 ? ` This gift costs ${formatGiftPrice(priceValue)} diamonds.` : ""}
             </p>
 
             <div className="flex justify-end gap-2 border-t border-[#362168] pt-4">

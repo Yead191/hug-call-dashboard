@@ -6,7 +6,6 @@ import {
   DiamondTransferInput,
 } from "../types/diamondSales.types";
 import { getDiamondPackages, getSalePriceBdt } from "@/features/diamond-packages";
-import { createBuyRequest } from "@/features/buy-requests/mock/mockBuyRequests";
 import { getHostById, updateHostRecord } from "@/features/shared/mock/mockData";
 import { getUserById, adjustUserDiamonds } from "@/features/users/mock/mockUsers";
 
@@ -280,7 +279,7 @@ export function executeDiamondTransfer(
 export function buyWholesaleDiamonds(
   agencyId: string,
   agencyName: string,
-  agencyCode: string,
+  _agencyCode: string,
   input: BuyPackageInput
 ): { purchaseOrder: AgencyPurchaseOrder; autoCredited: boolean } {
   const allPackages = getDiamondPackages();
@@ -290,21 +289,6 @@ export function buyWholesaleDiamonds(
   const salePriceBdt = getSalePriceBdt(pkg.priceBdt, pkg.discountType, pkg.discountValue);
   const isAutoCredit = Boolean(input.instantCreditDemo);
 
-  // 1. Submit central Buy Request to Super Admin
-  createBuyRequest({
-    userId: agencyId,
-    userCode: agencyCode || "AGENCY",
-    userName: agencyName || "Agency Partner",
-    packageId: pkg.id,
-    packageName: pkg.name,
-    diamonds: pkg.diamonds,
-    priceBdt: salePriceBdt,
-    channel: input.channel,
-    senderNumber: input.senderNumber,
-    transactionId: input.transactionId,
-  });
-
-  // 2. Create Agency Purchase Order record
   const purchaseOrder: AgencyPurchaseOrder = {
     id: `po-${Date.now()}`,
     reference: `PO-${Math.floor(1000 + Math.random() * 9000)}`,

@@ -1,46 +1,42 @@
 import React from "react";
-import { Clock, CheckCircle2, XCircle, Gem } from "lucide-react";
-import { BuyRequest, BuyRequestTab } from "../types/buyRequest.types";
+import { CheckCircle2, Clock, ListFilter, XCircle } from "lucide-react";
+import { BuyRequestTab } from "../types/buyRequest.types";
 
 interface BuyRequestStatsCardsProps {
-  requests: BuyRequest[];
   selectedTab: BuyRequestTab;
   onSelectTab: (tab: BuyRequestTab) => void;
+  total: number;
 }
 
 export const BuyRequestStatsCards: React.FC<BuyRequestStatsCardsProps> = ({
-  requests,
   selectedTab,
   onSelectTab,
+  total,
 }) => {
-  const pending = requests.filter((request) => request.status === "pending").length;
-  const approved = requests.filter((request) => request.status === "approved");
-  const rejected = requests.filter((request) => request.status === "rejected").length;
-  const diamondsCredited = approved.reduce((total, request) => total + request.diamonds, 0);
-
   const filters: Array<{
     tab: BuyRequestTab;
     label: string;
-    value: string;
-    subtext: string;
     icon: React.ElementType;
     iconColor: string;
     iconBg: string;
   }> = [
     {
+      tab: "ALL",
+      label: "All",
+      icon: ListFilter,
+      iconColor: "text-slate-300",
+      iconBg: "",
+    },
+    {
       tab: "PENDING",
-      label: "Waiting review",
-      value: String(pending),
-      subtext: "Payments not checked yet",
+      label: "Pending",
       icon: Clock,
       iconColor: "text-amber-300",
       iconBg: "bg-amber-600/20 border-amber-500/30",
     },
     {
       tab: "APPROVED",
-      label: "Credited",
-      value: String(approved.length),
-      subtext: "Diamonds already passed",
+      label: "Approved",
       icon: CheckCircle2,
       iconColor: "text-emerald-400",
       iconBg: "bg-emerald-600/20 border-emerald-500/30",
@@ -48,8 +44,6 @@ export const BuyRequestStatsCards: React.FC<BuyRequestStatsCardsProps> = ({
     {
       tab: "REJECTED",
       label: "Rejected",
-      value: String(rejected),
-      subtext: "Payment did not match",
       icon: XCircle,
       iconColor: "text-rose-300",
       iconBg: "bg-rose-600/20 border-rose-500/30",
@@ -57,7 +51,8 @@ export const BuyRequestStatsCards: React.FC<BuyRequestStatsCardsProps> = ({
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-wrap gap-2">
       {filters.map((stat) => {
         const Icon = stat.icon;
         const selected = selectedTab === stat.tab;
@@ -66,38 +61,24 @@ export const BuyRequestStatsCards: React.FC<BuyRequestStatsCardsProps> = ({
             key={stat.tab}
             type="button"
             onClick={() => onSelectTab(stat.tab)}
-            className={`rounded-2xl bg-[#1F1142] border p-5 shadow-lg flex items-center justify-between text-left transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left transition-colors ${
               selected
-                ? "border-[#6DF8FB] ring-1 ring-[#6DF8FB]/30"
-                : "border-[#362168] hover:border-[#6DF8FB]/40"
+                ? "border-[#6DF8FB]/40 bg-[#6DF8FB]/10 text-[#9dfbfc]"
+                : "border-[#362168] bg-[#1F1142] text-slate-300 hover:border-[#6DF8FB]/30 hover:text-white"
             }`}
           >
-            <div className="space-y-1">
-              <span className="text-xs font-medium text-slate-400">{stat.label}</span>
-              <div className="text-2xl font-bold text-white tracking-tight">{stat.value}</div>
-              <p className="text-[11px] text-slate-400">{stat.subtext}</p>
-            </div>
-            <div
-              className={`w-12 h-12 rounded-xl flex items-center justify-center border shrink-0 ${stat.iconBg} ${stat.iconColor}`}
-            >
-              <Icon className="w-6 h-6" />
-            </div>
+            <Icon className={`h-4 w-4 ${stat.iconColor}`} />
+            <span className="text-xs font-semibold">{stat.label}</span>
           </button>
         );
       })}
-
-      <div className="rounded-2xl bg-[#1F1142] border border-[#362168] p-5 shadow-lg flex items-center justify-between">
-        <div className="space-y-1 min-w-0">
-          <span className="block text-xs font-medium text-slate-400">Diamonds passed</span>
-          <div className="flex items-center gap-1.5 text-xl font-bold text-white tracking-tight">
-            <img src="/images/diamond.png" alt="" className="w-4 h-4 object-contain shrink-0" />
-            <span>{diamondsCredited.toLocaleString("en-US")}</span>
-          </div>
-          <p className="text-[11px] text-slate-400">From approved requests</p>
-        </div>
-        <div className="w-12 h-12 rounded-xl flex items-center justify-center border shrink-0 bg-indigo-600/20 border-indigo-500/30 text-indigo-300">
-          <Gem className="w-6 h-6" />
-        </div>
+      </div>
+      <div className="inline-flex items-center gap-2 text-xs text-slate-400">
+        <ListFilter className="h-3.5 w-3.5 text-[#6DF8FB]" />
+        <span>
+          {selectedTab === "ALL" ? "All payments" : `${selectedTab.toLowerCase()} payments`}:{" "}
+          <strong className="font-semibold text-white">{total.toLocaleString("en-US")}</strong>
+        </span>
       </div>
     </div>
   );

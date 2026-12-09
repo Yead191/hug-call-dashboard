@@ -23,6 +23,7 @@ export const ROUTES = {
   HOST_DETAILS: (id: string = ":id") => `/hosts/${id}`,
   VERIFICATION: "/verification",
   VERIFICATION_DETAILS: (id: string = ":id") => `/verification/${id}`,
+  HOST_VERIFICATION: "/host-verification",
 
   // Streaming & Social
   LIVE_STREAMS: "/live-streams",

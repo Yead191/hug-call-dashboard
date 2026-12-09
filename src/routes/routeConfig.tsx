@@ -58,6 +58,9 @@ const GiftCategoryDetailsPage = lazy(
   () => import("@/features/gifts/pages/GiftCategoryDetails")
 );
 const VerificationQueuePage = lazy(() => import("@/features/verification"));
+const HostVerificationPage = lazy(() =>
+  import("@/features/verification").then((m) => ({ default: m.HostVerificationPage }))
+);
 const SupportTicketListPage = lazy(() => import("@/features/support/pages/SupportTicketList"));
 const SupportTicketDetailsPage = lazy(() => import("@/features/support/pages/SupportTicketDetails"));
 
@@ -201,11 +204,11 @@ export const router = createBrowserRouter([
             ],
           },
           {
-            element: guard(["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"], "buy_requests:view"),
+            element: guard(["SUPER_ADMIN", "SUB_ADMIN"], "buy_requests:view"),
             children: [{ path: ROUTES.BUY_REQUESTS, element: <BuyRequestListPage /> }],
           },
           {
-            element: guard(["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"], "withdrawals:view"),
+            element: guard(["SUPER_ADMIN", "SUB_ADMIN"], "withdrawals:view"),
             children: [{ path: ROUTES.WITHDRAWALS, element: <WithdrawalListPage /> }],
           },
           {
@@ -230,6 +233,10 @@ export const router = createBrowserRouter([
           {
             element: guard(["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"], "verification:view"),
             children: [{ path: ROUTES.VERIFICATION, element: <VerificationQueuePage /> }],
+          },
+          {
+            element: guard(["SUPER_ADMIN", "SUB_ADMIN"], "verification:view"),
+            children: [{ path: ROUTES.HOST_VERIFICATION, element: <HostVerificationPage /> }],
           },
           {
             element: guard(["SUPER_ADMIN", "SUB_ADMIN"], "suspensions:view"),
@@ -265,7 +272,7 @@ export const router = createBrowserRouter([
 
           // Shared Settings
           {
-            element: <RoleGuard allowedRoles={["SUPER_ADMIN"]} />,
+            element: guard(["SUPER_ADMIN", "SUB_ADMIN"], "settings:view"),
             children: [{ path: ROUTES.SETTINGS, element: <PlatformSettingsPage /> }],
           },
 

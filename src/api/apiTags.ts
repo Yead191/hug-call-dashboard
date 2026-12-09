@@ -1,5 +1,6 @@
 export const API_TAGS = {
   Auth: "Auth",
+  Dashboard: "Dashboard",
   User: "User",
   Admin: "Admin",
   Agency: "Agency",

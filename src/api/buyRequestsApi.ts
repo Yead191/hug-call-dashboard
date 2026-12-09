@@ -1,55 +1,97 @@
 import { baseApi } from "./baseApi";
 import { API_TAGS } from "./apiTags";
-import { ApiResponse, PaginationParams } from "./api.types";
-import { BuyRequestEntity } from "@/mocks/data/mockEntities";
+import { ApiResponse } from "./api.types";
+
+export type PaymentStatus = "pending" | "success" | "failed";
+
+export interface PaymentUserRef {
+  _id?: string;
+  name?: string;
+  email?: string;
+  contact?: string;
+  profile?: string | null;
+}
+
+export interface PaymentPackageRef {
+  _id?: string;
+  name?: string;
+  quantity?: number;
+  price?: number;
+}
+
+export interface PaymentAdminRequest {
+  _id: string;
+  user: PaymentUserRef | string;
+  package: PaymentPackageRef | string;
+  amount: number;
+  quantity: number;
+  transactionId: string;
+  paymentReceivedPhoneNumber: string;
+  paymentStatus: PaymentStatus;
+  createdAt: string;
+  reviewedBy?: { _id: string; name: string } | null;
+  reviewedAt?: string | null;
+  reviewNote?: string | null;
+}
+
+export interface PaymentAdminPage {
+  success: boolean;
+  message?: string;
+  data: PaymentAdminRequest[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPage: number;
+  };
+}
+
+export interface PaymentAdminQuery {
+  paymentStatus?: PaymentStatus;
+  page: number;
+  limit: number;
+}
 
 export const buyRequestsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getBuyRequests: builder.query<ApiResponse<BuyRequestEntity[]>, PaginationParams>({
+    getBuyRequests: builder.query<PaymentAdminPage, PaymentAdminQuery>({
       query: (params) => ({
-        url: "/buy-requests",
+        url: "/payment/admin",
         params,
       }),
       providesTags: (result) =>
-        result?.data
+        result
           ? [
-              ...result.data.map(({ id }) => ({ type: API_TAGS.BuyRequest, id })),
+              ...result.data.map(({ _id }) => ({
+                type: API_TAGS.BuyRequest,
+                id: _id,
+              })),
               { type: API_TAGS.BuyRequest, id: "LIST" },
             ]
           : [{ type: API_TAGS.BuyRequest, id: "LIST" }],
     }),
 
-    approveBuyRequest: builder.mutation<ApiResponse<BuyRequestEntity>, string>({
-      query: (id) => ({
-        url: `/buy-requests/${id}/approve`,
-        method: "POST",
-      }),
-      invalidatesTags: (_result, _error, id) => [
-        { type: API_TAGS.BuyRequest, id },
-        { type: API_TAGS.BuyRequest, id: "LIST" },
-        API_TAGS.User,
-      ],
-    }),
-
-    rejectBuyRequest: builder.mutation<
-      ApiResponse<BuyRequestEntity>,
-      { id: string; reason?: string }
+    approveBuyRequest: builder.mutation<
+      ApiResponse<PaymentAdminRequest>,
+      {
+        id: string;
+        status: Extract<PaymentStatus, "success" | "failed">;
+        note?: string;
+      }
     >({
-      query: ({ id, reason }) => ({
-        url: `/buy-requests/${id}/reject`,
-        method: "POST",
-        body: { reason },
+      query: ({ id, status, note }) => ({
+        url: `/payment/admin/${encodeURIComponent(id)}/status`,
+        method: "PATCH",
+        body: { status, ...(note?.trim() ? { note: note.trim() } : {}) },
       }),
       invalidatesTags: (_result, _error, { id }) => [
         { type: API_TAGS.BuyRequest, id },
         { type: API_TAGS.BuyRequest, id: "LIST" },
+        API_TAGS.User,
+        API_TAGS.Dashboard,
       ],
     }),
   }),
 });
 
-export const {
-  useGetBuyRequestsQuery,
-  useApproveBuyRequestMutation,
-  useRejectBuyRequestMutation,
-} = buyRequestsApi;
+export const { useGetBuyRequestsQuery, useApproveBuyRequestMutation } = buyRequestsApi;

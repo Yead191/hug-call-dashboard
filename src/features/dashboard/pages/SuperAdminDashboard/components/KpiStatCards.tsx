@@ -1,6 +1,14 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Users, Video, Building2, Coins, Wallet } from "lucide-react";
+import {
+  Users,
+  Video,
+  Building2,
+  Wallet,
+  Gem,
+  Gift,
+  ArrowDownToLine,
+} from "lucide-react";
 import type { DashboardOverview } from "@/api/dashboardApi";
 import { ROUTES } from "@/routes/routePaths";
 import { useDashboardAccess } from "../useDashboardAccess";
@@ -35,12 +43,13 @@ export const KpiStatCards: React.FC<KpiStatCardsProps> = ({
       currency: false,
     },
     access.diamonds && {
-      title: "Coins Purchased",
-      value: data?.totalCoinsPurchased,
-      icon: Coins,
+      title: "Diamonds Purchased",
+      value: data?.totalDiamondsPurchased ?? data?.totalCoinsPurchased,
+      icon: Gem,
       iconBg: "bg-amber-500/30 text-amber-400 border-amber-500/30",
       path: access.packages ? ROUTES.DIAMOND_PACKAGES : ROUTES.BUY_REQUESTS,
       currency: false,
+      unit: "diamonds",
     },
     access.agencies && {
       title: "Total Agencies",
@@ -56,6 +65,41 @@ export const KpiStatCards: React.FC<KpiStatCardsProps> = ({
       icon: Wallet,
       iconBg: "bg-emerald-600/30 text-emerald-400 border-emerald-500/30",
       path: access.packages ? ROUTES.DIAMOND_PACKAGES : ROUTES.BUY_REQUESTS,
+      currency: true,
+    },
+    access.commissions && {
+      title: "Gift commission",
+      value: data?.totalGiftCommission,
+      detail:
+        data?.totalGiftCommissionAmount == null
+          ? "Admin share"
+          : `৳${data.totalGiftCommissionAmount.toLocaleString("en-US")} equivalent`,
+      icon: Gift,
+      iconBg: "bg-fuchsia-600/30 text-fuchsia-300 border-fuchsia-500/30",
+      path: ROUTES.GIFTS,
+      currency: false,
+      unit: "diamonds",
+    },
+    access.commissions && {
+      title: "Game & share commission",
+      value: data?.totalOtherCommission,
+      detail:
+        data?.totalOtherCommissionAmount == null
+          ? "Admin share"
+          : `৳${data.totalOtherCommissionAmount.toLocaleString("en-US")} equivalent`,
+      icon: Gem,
+      iconBg: "bg-violet-600/30 text-violet-300 border-violet-500/30",
+      path: ROUTES.SETTINGS,
+      currency: false,
+      unit: "diamonds",
+    },
+    access.withdrawals && {
+      title: "Withdrawn",
+      value: data?.totalWithdrawnAmount,
+      detail: "Approved payouts",
+      icon: ArrowDownToLine,
+      iconBg: "bg-pink-600/30 text-pink-300 border-pink-500/30",
+      path: ROUTES.WITHDRAWALS,
       currency: true,
     },
   ].filter((card) => card !== false);
@@ -85,7 +129,7 @@ export const KpiStatCards: React.FC<KpiStatCardsProps> = ({
               ? "—"
               : card.currency
                 ? `৳${card.value.toLocaleString("en-US")}`
-                : card.value.toLocaleString("en-US");
+                : `${card.value.toLocaleString("en-US")}${"unit" in card && card.unit ? ` ${card.unit}` : ""}`;
           return (
             <Link
               key={card.title}
@@ -105,6 +149,9 @@ export const KpiStatCards: React.FC<KpiStatCardsProps> = ({
                 <div className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
                   {formattedValue}
                 </div>
+                {"detail" in card && card.detail && (
+                  <p className="pt-1 text-[10px] text-slate-500">{card.detail}</p>
+                )}
               </div>
             </Link>
           );

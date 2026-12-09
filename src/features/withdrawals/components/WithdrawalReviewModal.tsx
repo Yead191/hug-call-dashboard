@@ -1,187 +1,197 @@
 import React, { useEffect, useState } from "react";
-import { X, Copy, Check } from "lucide-react";
+import { Check, Copy, X } from "lucide-react";
 import { toast } from "sonner";
+import type { AdminWithdrawalRequest } from "@/api/withdrawalsApi";
 import { formatDateTime } from "@/lib/date";
-import { DiamondAmount } from "@/components/common/DiamondAmount";
-import {
-  CHANNEL_LABEL,
-  ROLE_LABEL,
-  WithdrawalRequest,
-  formatBdt,
-} from "../types/withdrawal.types";
+import { formatBdt } from "../types/withdrawal.types";
 
 interface WithdrawalReviewModalProps {
-  request: WithdrawalRequest | null;
+  request: AdminWithdrawalRequest | null;
+  isSaving: boolean;
   onClose: () => void;
-  onPaid: (request: WithdrawalRequest) => void;
-  onReject: (request: WithdrawalRequest, reason: string) => void;
+  onReview: (
+    request: AdminWithdrawalRequest,
+    status: "approved" | "rejected",
+    fields: { payoutTransactionId?: string; note?: string }
+  ) => void;
+}
+
+function formatMethod(method: string): string {
+  const lower = method.toLowerCase();
+  if (lower === "bkash") return "bKash";
+  return lower.charAt(0).toUpperCase() + lower.slice(1);
 }
 
 export const WithdrawalReviewModal: React.FC<WithdrawalReviewModalProps> = ({
   request,
+  isSaving,
   onClose,
-  onPaid,
-  onReject,
+  onReview,
 }) => {
-  const [reason, setReason] = useState("");
-  const [showReject, setShowReject] = useState(false);
+  const [payoutTransactionId, setPayoutTransactionId] = useState("");
+  const [note, setNote] = useState("");
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    setReason("");
-    setShowReject(false);
+    setPayoutTransactionId("");
+    setNote("");
     setCopied(false);
-  }, [request?.id]);
+  }, [request?._id]);
 
   if (!request) return null;
 
-  const copyAccount = () => {
-    navigator.clipboard.writeText(request.accountNumber);
-    setCopied(true);
-    toast.success("Account number copied.");
-    window.setTimeout(() => setCopied(false), 1400);
-  };
-
-  const submitReject = () => {
-    if (reason.trim().length < 4) return;
-    onReject(request, reason.trim());
-  };
-
   const pending = request.status === "pending";
+  const copyAccount = async () => {
+    try {
+      await navigator.clipboard.writeText(request.accountNumber);
+      setCopied(true);
+      toast.success("Account number copied.");
+      window.setTimeout(() => setCopied(false), 1400);
+    } catch {
+      toast.error("Could not copy to clipboard.");
+    }
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
-      <div className="fixed inset-0 bg-[#0c0326]/80 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-3xl bg-[#1F1142] border border-[#362168] shadow-2xl p-6 sm:p-8 z-10">
+      <button
+        type="button"
+        aria-label="Close withdrawal details"
+        disabled={isSaving}
+        className="fixed inset-0 cursor-default bg-[#0c0326]/80 backdrop-blur-sm disabled:cursor-wait"
+        onClick={onClose}
+      />
+      <div className="relative z-10 max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-[#362168] bg-[#1F1142] p-6 shadow-2xl sm:p-8">
         <div className="flex items-start justify-between gap-4 border-b border-[#362168] pb-4">
           <div>
-            <div className="text-[11px] font-mono text-slate-400">{request.reference}</div>
-            <h3 className="text-lg font-bold text-white mt-0.5">Review this payout</h3>
-            <p className="text-xs text-slate-400 mt-1">
-              Send the money yourself, then confirm it here.
+            <h3 className="text-lg font-bold text-white">
+              {pending ? "Review withdrawal" : "Withdrawal details"}
+            </h3>
+            <p className="mt-1 text-xs text-slate-400">
+              Send the payout manually before approving. Rejection returns the coins to the user.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-[#2A1A50] transition-colors cursor-pointer"
+            disabled={isSaving}
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-[#2A1A50] hover:text-white disabled:opacity-50"
             aria-label="Close"
           >
-            <X className="w-5 h-5" />
+            <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="rounded-2xl bg-[#130538] border border-[#362168] p-4 space-y-3">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              Send this
-            </span>
-            <div className="text-2xl font-bold text-white">{formatBdt(request.amountBdt)}</div>
-            <DiamondAmount amount={request.diamonds} size="sm" showExact />
-            <div className="text-xs font-semibold text-[#6DF8FB]">
-              {CHANNEL_LABEL[request.channel]}
-            </div>
-            <div className="flex items-center justify-between gap-2 rounded-xl bg-[#1F1142] border border-[#362168] px-3 py-2">
-              <div>
-                <div className="text-[10px] uppercase tracking-wider text-slate-500">Account</div>
-                <div className="font-mono text-sm text-white">{request.accountNumber}</div>
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <section className="space-y-3 rounded-2xl border border-[#362168] bg-[#130538] p-4">
+            <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Payout
+            </h4>
+            <p className="text-2xl font-bold text-white">{formatBdt(request.amount)}</p>
+            <p className="text-sm font-semibold text-[#9dfbfc]">
+              {request.coins.toLocaleString("en-US")} coins
+            </p>
+            <p className="text-xs text-slate-300">{formatMethod(request.method)}</p>
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-[#362168] bg-[#1F1142] px-3 py-2">
+              <div className="min-w-0">
+                <p className="text-[10px] uppercase tracking-wider text-slate-500">Account number</p>
+                <p className="break-all font-mono text-sm text-white">{request.accountNumber}</p>
               </div>
               <button
                 type="button"
-                onClick={copyAccount}
-                className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-[#2A1A50] cursor-pointer"
+                onClick={() => void copyAccount()}
                 aria-label="Copy account number"
+                className="shrink-0 rounded-lg p-1.5 text-slate-300 hover:bg-[#2A1A50] hover:text-white"
               >
-                {copied ? <Check className="w-4 h-4 text-emerald-300" /> : <Copy className="w-4 h-4" />}
+                {copied ? <Check className="h-4 w-4 text-emerald-300" /> : <Copy className="h-4 w-4" />}
               </button>
             </div>
             <p className="text-[11px] text-slate-500">
-              Requested {formatDateTime(request.requestedAt, "dd MMM yyyy, HH:mm")}
+              Requested {formatDateTime(request.createdAt, "dd MMM yyyy, HH:mm")}
             </p>
-          </div>
+          </section>
 
-          <div className="rounded-2xl bg-[#130538] border border-[#362168] p-4 space-y-3">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              Who asked
-            </span>
-            <div className="text-base font-bold text-white">{request.requesterName}</div>
-            <div className="text-xs text-slate-300">
-              {ROLE_LABEL[request.role]}
-              <span className="mx-1.5 text-slate-600">·</span>
-              <span className="font-mono">{request.requesterCode}</span>
-            </div>
-            {pending ? (
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Confirm only after the {formatBdt(request.amountBdt)} is in this account. Reject if
-                the account is wrong. Diamonds stay with them.
+          <section className="space-y-3 rounded-2xl border border-[#362168] bg-[#130538] p-4">
+            <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Requester
+            </h4>
+            <div>
+              <p className="font-bold text-white">{request.user.name}</p>
+              <p className="mt-0.5 text-xs text-slate-400">
+                {request.user.role}
+                {request.user.email ? ` · ${request.user.email}` : ""}
               </p>
-            ) : (
-              <div className="space-y-2">
-                <p className="text-xs text-slate-300">
-                  {request.status === "paid" ? "Marked paid" : "Rejected"}
+              {request.user.contact && (
+                <p className="mt-1 text-xs text-slate-400">{request.user.contact}</p>
+              )}
+            </div>
+            {!pending && (
+              <div className="space-y-1 border-t border-[#362168] pt-3 text-xs text-slate-300">
+                <p className="capitalize">
+                  {request.status}
                   {request.reviewedAt
                     ? ` · ${formatDateTime(request.reviewedAt, "dd MMM yyyy, HH:mm")}`
                     : ""}
                 </p>
-                {request.rejectReason && (
-                  <p className="text-xs text-rose-200 leading-relaxed">{request.rejectReason}</p>
+                {request.payoutTransactionId && (
+                  <p className="break-all font-mono text-slate-400">
+                    Payout ref: {request.payoutTransactionId}
+                  </p>
                 )}
+                {request.note && <p className="text-slate-400">{request.note}</p>}
               </div>
             )}
-          </div>
+          </section>
         </div>
 
-        {pending && (
-          <div className="mt-6 space-y-3">
-            {showReject && (
-              <textarea
-                value={reason}
-                onChange={(event) => setReason(event.target.value)}
-                rows={3}
-                placeholder="Why this payout is not going out"
-                className="w-full px-3.5 py-2.5 text-sm bg-[#130538] border border-[#362168] rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-[#6DF8FB] resize-none"
+        {pending ? (
+          <div className="mt-5 space-y-3">
+            <label className="block space-y-1.5">
+              <span className="text-xs font-semibold text-slate-300">
+                Payout transaction ID <span className="text-slate-500">(optional)</span>
+              </span>
+              <input
+                value={payoutTransactionId}
+                maxLength={100}
+                onChange={(event) => setPayoutTransactionId(event.target.value)}
+                className="h-10 w-full rounded-xl border border-[#362168] bg-[#130538] px-3.5 text-sm text-white outline-none focus:border-[#6DF8FB]/60"
               />
-            )}
-            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
-              {showReject ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => setShowReject(false)}
-                    className="px-4 py-2.5 rounded-full text-xs font-bold text-slate-200 bg-[#2A1A50] border border-[#362168] cursor-pointer"
-                  >
-                    Back
-                  </button>
-                  <button
-                    type="button"
-                    onClick={submitReject}
-                    disabled={reason.trim().length < 4}
-                    className="px-5 py-2.5 rounded-full text-xs font-bold text-white bg-rose-600 hover:bg-rose-500 disabled:opacity-40 cursor-pointer"
-                  >
-                    Reject payout
-                  </button>
-                </>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => setShowReject(true)}
-                    className="px-4 py-2.5 rounded-full text-xs font-bold text-rose-200 bg-rose-600/15 border border-rose-500/30 cursor-pointer"
-                  >
-                    Reject
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onPaid(request)}
-                    className="px-5 py-2.5 rounded-full text-xs font-bold text-[#130538] bg-[#6DF8FB] hover:bg-[#6DF8FB]/90 cursor-pointer"
-                  >
-                    I've sent {formatBdt(request.amountBdt)}
-                  </button>
-                </>
-              )}
+            </label>
+            <label className="block space-y-1.5">
+              <span className="text-xs font-semibold text-slate-300">Review note (optional)</span>
+              <textarea
+                value={note}
+                maxLength={500}
+                rows={3}
+                onChange={(event) => setNote(event.target.value)}
+                className="w-full resize-none rounded-xl border border-[#362168] bg-[#130538] px-3.5 py-2.5 text-sm text-white outline-none focus:border-[#6DF8FB]/60"
+              />
+            </label>
+            <div className="flex flex-col-reverse justify-end gap-2 border-t border-[#362168] pt-4 sm:flex-row">
+              <button
+                type="button"
+                disabled={isSaving}
+                onClick={() => onReview(request, "rejected", { note: note.trim() })}
+                className="rounded-full border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs font-bold text-rose-200 hover:bg-rose-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isSaving ? "Saving…" : "Reject & return coins"}
+              </button>
+              <button
+                type="button"
+                disabled={isSaving}
+                onClick={() =>
+                  onReview(request, "approved", {
+                    payoutTransactionId: payoutTransactionId.trim(),
+                    note: note.trim(),
+                  })
+                }
+                className="rounded-full bg-[#6DF8FB] px-5 py-2.5 text-xs font-bold text-[#130538] hover:bg-[#6DF8FB]/90 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isSaving ? "Saving…" : `Approve ${formatBdt(request.amount)} payout`}
+              </button>
             </div>
           </div>
-        )}
+        ) : null}
       </div>
     </div>
   );

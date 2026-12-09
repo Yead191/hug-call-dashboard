@@ -92,12 +92,13 @@ export function UserTable({ users, isLoading }: UserTableProps) {
   return (
     <div className="overflow-hidden rounded-2xl border border-[#362168] bg-[#1F1142]">
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[900px] text-left text-xs">
+        <table className="w-full min-w-[1020px] text-left text-xs">
           <thead>
             <tr className="border-b border-[#362168] bg-[#130538]/70 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500">
               <th className="px-5 py-4">User</th>
               <th className="px-4 py-4">Role</th>
               <th className="px-4 py-4 text-right">Coins</th>
+              <th className="px-4 py-4 text-right">Diamonds</th>
               <th className="px-4 py-4 text-right">Followers</th>
               <th className="px-4 py-4">Status</th>
               <th className="px-4 py-4">Joined</th>
@@ -108,14 +109,14 @@ export function UserTable({ users, isLoading }: UserTableProps) {
             {isLoading ? (
               Array.from({ length: 6 }, (_, index) => (
                 <tr key={index}>
-                  <td colSpan={7} className="px-5 py-4">
+                  <td colSpan={8} className="px-5 py-4">
                     <div className="h-8 animate-pulse rounded-lg bg-white/[0.04]" />
                   </td>
                 </tr>
               ))
             ) : users.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-5 py-16 text-center">
+                <td colSpan={8} className="px-5 py-16 text-center">
                   <span className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl border border-[#362168] bg-[#130538] text-slate-500">
                     <Users className="h-5 w-5" />
                   </span>
@@ -153,6 +154,9 @@ export function UserTable({ users, isLoading }: UserTableProps) {
                     </td>
                     <td className="px-4 py-3.5 text-right font-medium tabular-nums text-slate-200">
                       {numberFormatter.format(user.coins ?? 0)}
+                    </td>
+                    <td className="px-4 py-3.5 text-right font-medium tabular-nums text-amber-200">
+                      {numberFormatter.format(user.diamonds ?? 0)}
                     </td>
                     <td className="px-4 py-3.5 text-right tabular-nums text-slate-300">
                       {numberFormatter.format(user.totalFollowers ?? 0)}

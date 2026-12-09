@@ -1,177 +1,163 @@
 import React, { useEffect, useState } from "react";
-import { X, Copy, Check } from "lucide-react";
+import { Check, Copy, X } from "lucide-react";
 import { toast } from "sonner";
-import { formatDateTime } from "@/lib/date";
 import { DiamondAmount } from "@/components/common/DiamondAmount";
+import { formatDateTime } from "@/lib/date";
 import {
   BuyRequest,
-  CHANNEL_LABEL,
+  BuyRequestStatus,
   formatBdt,
+  getPaymentPackageName,
+  getPaymentUserName,
 } from "../types/buyRequest.types";
 
 interface BuyRequestReviewModalProps {
   request: BuyRequest | null;
+  isSaving: boolean;
   onClose: () => void;
-  onApprove: (request: BuyRequest) => void;
-  onReject: (request: BuyRequest, reason: string) => void;
+  onReview: (request: BuyRequest, status: Extract<BuyRequestStatus, "success" | "failed">, note: string) => void;
 }
 
 export const BuyRequestReviewModal: React.FC<BuyRequestReviewModalProps> = ({
   request,
+  isSaving,
   onClose,
-  onApprove,
-  onReject,
+  onReview,
 }) => {
-  const [reason, setReason] = useState("");
-  const [showReject, setShowReject] = useState(false);
-  const [copied, setCopied] = useState<"number" | "trx" | null>(null);
+  const [note, setNote] = useState("");
+  const [copied, setCopied] = useState<"phone" | "transaction" | null>(null);
 
   useEffect(() => {
-    setReason("");
-    setShowReject(false);
+    setNote("");
     setCopied(null);
-  }, [request?.id]);
+  }, [request?._id]);
 
   if (!request) return null;
 
-  const copyValue = (value: string, key: "number" | "trx") => {
-    navigator.clipboard.writeText(value);
-    setCopied(key);
-    toast.success("Copied.");
-    window.setTimeout(() => setCopied(null), 1400);
+  const pending = request.paymentStatus === "pending";
+  const copyValue = async (value: string, key: "phone" | "transaction") => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(key);
+      toast.success("Copied.");
+      window.setTimeout(() => setCopied(null), 1400);
+    } catch {
+      toast.error("Could not copy to clipboard.");
+    }
   };
 
-  const submitReject = () => {
-    if (reason.trim().length < 4) return;
-    onReject(request, reason.trim());
-  };
+  const userEmail = typeof request.user === "string" ? "" : request.user.email;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
-      <div className="fixed inset-0 bg-[#0c0326]/80 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-3xl bg-[#1F1142] border border-[#362168] shadow-2xl p-6 sm:p-8 z-10">
+      <button
+        type="button"
+        aria-label="Close payment details"
+        disabled={isSaving}
+        className="fixed inset-0 cursor-default bg-[#0c0326]/80 backdrop-blur-sm disabled:cursor-wait"
+        onClick={onClose}
+      />
+      <div className="relative z-10 max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-[#362168] bg-[#1F1142] p-6 shadow-2xl sm:p-8">
         <div className="flex items-start justify-between gap-4 border-b border-[#362168] pb-4">
           <div>
-            <div className="text-[11px] font-mono text-slate-400">{request.reference}</div>
-            <h3 className="text-lg font-bold text-white mt-0.5">Check this payment</h3>
-            <p className="text-xs text-slate-400 mt-1">
-              Match the transaction with {CHANNEL_LABEL[request.channel]}. Diamonds go only to{" "}
-              {request.userCode}.
+            <h3 className="text-lg font-bold text-white">
+              {pending ? "Review diamond payment" : "Payment details"}
+            </h3>
+            <p className="mt-1 text-xs text-slate-400">
+              Verify the transaction before approving. Approval credits diamonds to the user.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-[#2A1A50] transition-colors cursor-pointer"
+            disabled={isSaving}
+            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-[#2A1A50] hover:text-white disabled:opacity-50"
             aria-label="Close"
           >
-            <X className="w-5 h-5" />
+            <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="rounded-2xl bg-[#130538] border border-[#362168] p-4 space-y-3">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              Money received
-            </span>
-            <div className="text-2xl font-bold text-white">{formatBdt(request.priceBdt)}</div>
-            <div className="text-xs font-semibold text-[#6DF8FB]">
-              {CHANNEL_LABEL[request.channel]} send money
-            </div>
-            <CopyRow
-              label="Sender number"
-              value={request.senderNumber}
-              copied={copied === "number"}
-              onCopy={() => copyValue(request.senderNumber, "number")}
-            />
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <section className="space-y-3 rounded-2xl border border-[#362168] bg-[#130538] p-4">
+            <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Payment details
+            </h4>
+            <div className="text-2xl font-bold text-white">{formatBdt(request.amount)}</div>
             <CopyRow
               label="Transaction ID"
               value={request.transactionId}
-              copied={copied === "trx"}
-              onCopy={() => copyValue(request.transactionId, "trx")}
+              copied={copied === "transaction"}
+              onCopy={() => void copyValue(request.transactionId, "transaction")}
+            />
+            <CopyRow
+              label="Payment received phone"
+              value={request.paymentReceivedPhoneNumber}
+              copied={copied === "phone"}
+              onCopy={() => void copyValue(request.paymentReceivedPhoneNumber, "phone")}
             />
             <p className="text-[11px] text-slate-500">
-              Sent {formatDateTime(request.submittedAt, "dd MMM yyyy, HH:mm")}
+              Submitted {formatDateTime(request.createdAt, "dd MMM yyyy, HH:mm")}
             </p>
-          </div>
+          </section>
 
-          <div className="rounded-2xl bg-[#130538] border border-[#362168] p-4 space-y-3">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              If you confirm
-            </span>
+          <section className="space-y-3 rounded-2xl border border-[#362168] bg-[#130538] p-4">
+            <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Diamonds to credit
+            </h4>
             <div>
-              <div className="font-bold text-white">{request.userName}</div>
-              <div className="text-[11px] font-mono text-slate-400 mt-0.5">{request.userCode}</div>
+              <p className="font-bold text-white">{getPaymentUserName(request)}</p>
+              {userEmail && <p className="mt-0.5 text-xs text-slate-400">{userEmail}</p>}
             </div>
-            <div className="text-sm text-slate-300">
-              {request.packageName}
-            </div>
-            <DiamondAmount amount={request.diamonds} size="lg" showExact />
+            <p className="text-sm text-slate-300">{getPaymentPackageName(request)}</p>
+            <DiamondAmount amount={request.quantity} size="lg" showExact />
             <p className="text-[11px] leading-relaxed text-slate-500">
-              These diamonds are added to this user only. The package sale count updates with them.
+              Only approve after confirming the payment. Failed payments do not credit diamonds.
             </p>
-          </div>
+          </section>
         </div>
 
-        {request.status !== "pending" && (
-          <div className="mt-4 rounded-2xl border border-[#362168] bg-[#130538] px-4 py-3 text-xs text-slate-300">
-            {request.status === "approved"
-              ? `Credited on ${formatDateTime(request.reviewedAt, "dd MMM yyyy, HH:mm")}.`
-              : request.rejectReason}
+        {pending ? (
+          <div className="mt-5 space-y-3">
+            <label className="block space-y-1.5">
+              <span className="text-xs font-semibold text-slate-300">Review note (optional)</span>
+              <textarea
+                value={note}
+                maxLength={500}
+                onChange={(event) => setNote(event.target.value)}
+                rows={3}
+                placeholder="e.g. bKash transaction verified"
+                className="w-full resize-none rounded-xl border border-[#362168] bg-[#130538] px-3.5 py-2.5 text-sm text-white outline-none placeholder:text-slate-500 focus:border-[#6DF8FB]/60"
+              />
+            </label>
+            <div className="flex flex-col-reverse justify-end gap-2 border-t border-[#362168] pt-4 sm:flex-row">
+              <button
+                type="button"
+                disabled={isSaving}
+                onClick={() => onReview(request, "failed", note)}
+                className="rounded-full border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs font-bold text-rose-200 hover:bg-rose-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isSaving ? "Saving…" : "Reject payment"}
+              </button>
+              <button
+                type="button"
+                disabled={isSaving}
+                onClick={() => onReview(request, "success", note)}
+                className="rounded-full bg-[#6DF8FB] px-5 py-2.5 text-xs font-bold text-[#130538] shadow-[0_0_15px_rgba(109,248,251,0.2)] hover:bg-[#6DF8FB]/90 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isSaving ? "Saving…" : `Approve & credit ${request.quantity.toLocaleString("en-US")} diamonds`}
+              </button>
+            </div>
           </div>
-        )}
-
-        {request.status === "pending" && showReject && (
-          <div className="mt-4 space-y-2">
-            <label className="text-xs font-bold text-slate-300">Why is this rejected?</label>
-            <textarea
-              value={reason}
-              onChange={(event) => setReason(event.target.value)}
-              rows={3}
-              placeholder="Transaction ID does not match the amount."
-              className="w-full px-3.5 py-2 text-sm bg-[#130538] border border-[#362168] rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-[#6DF8FB] resize-none"
-            />
-          </div>
-        )}
-
-        {request.status === "pending" && (
-          <div className="mt-6 flex items-center justify-end gap-2 border-t border-[#362168] pt-4">
-            {showReject ? (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setShowReject(false)}
-                  className="px-4 py-2 text-xs font-bold text-slate-300 hover:text-white bg-[#2A1A50] border border-[#362168] rounded-full cursor-pointer"
-                >
-                  Back
-                </button>
-                <button
-                  type="button"
-                  disabled={reason.trim().length < 4}
-                  onClick={submitReject}
-                  className="px-5 py-2 text-xs font-bold text-white bg-rose-500 hover:bg-rose-400 rounded-full cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                >
-                  Reject request
-                </button>
-              </>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setShowReject(true)}
-                  className="px-4 py-2 text-xs font-bold text-rose-300 hover:text-white bg-rose-500/10 border border-rose-500/30 rounded-full cursor-pointer"
-                >
-                  Reject
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onApprove(request)}
-                  className="px-5 py-2 text-xs font-bold text-[#130538] bg-[#6DF8FB] hover:bg-[#6DF8FB]/90 rounded-full shadow-[0_0_15px_rgba(109,248,251,0.3)] cursor-pointer"
-                >
-                  Credit {request.diamonds.toLocaleString("en-US")} diamonds
-                </button>
-              </>
-            )}
+        ) : (
+          <div className="mt-5 rounded-2xl border border-[#362168] bg-[#130538] px-4 py-3 text-xs text-slate-300">
+            <p>
+              {request.paymentStatus === "success" ? "Payment approved" : "Payment rejected"}
+              {request.reviewedAt
+                ? ` · ${formatDateTime(request.reviewedAt, "dd MMM yyyy, HH:mm")}`
+                : ""}
+            </p>
+            {request.reviewNote && <p className="mt-1 text-slate-400">{request.reviewNote}</p>}
           </div>
         )}
       </div>
@@ -179,21 +165,28 @@ export const BuyRequestReviewModal: React.FC<BuyRequestReviewModalProps> = ({
   );
 };
 
-const CopyRow: React.FC<{
+function CopyRow({
+  label,
+  value,
+  copied,
+  onCopy,
+}: {
   label: string;
   value: string;
   copied: boolean;
   onCopy: () => void;
-}> = ({ label, value, copied, onCopy }) => (
-  <div>
-    <div className="text-[11px] text-slate-500">{label}</div>
-    <button
-      type="button"
-      onClick={onCopy}
-      className="mt-1 inline-flex items-center gap-2 font-mono text-sm text-white hover:text-[#6DF8FB] cursor-pointer"
-    >
-      {value}
-      {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-slate-500" />}
-    </button>
-  </div>
-);
+}) {
+  return (
+    <div>
+      <p className="text-[11px] text-slate-500">{label}</p>
+      <button
+        type="button"
+        onClick={onCopy}
+        className="mt-1 inline-flex items-center gap-2 break-all text-left font-mono text-sm text-white hover:text-[#6DF8FB]"
+      >
+        {value || "—"}
+        {copied ? <Check className="h-3.5 w-3.5 shrink-0 text-emerald-400" /> : <Copy className="h-3.5 w-3.5 shrink-0 text-slate-500" />}
+      </button>
+    </div>
+  );
+}

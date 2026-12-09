@@ -1,215 +1,188 @@
 import React, { useCallback, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Wallet } from "lucide-react";
+import { LoaderCircle, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
-import { DataTablePagination } from "@/components/common/DataTablePagination";
-import { recordPackageSale } from "@/features/diamond-packages/mock/mockDiamondPackages";
+import { normalizeApiError } from "@/api/apiError";
 import {
-  approveBuyRequest,
-  getBuyRequests,
-  getPaymentDetails,
-  rejectBuyRequest,
-  savePaymentDetails,
-} from "../../mock/mockBuyRequests";
+  useApproveBuyRequestMutation,
+  useGetBuyRequestsQuery,
+} from "@/api/buyRequestsApi";
+import { DataTablePagination } from "@/components/common/DataTablePagination";
 import {
   BuyRequest,
-  BuyRequestFilterState,
   BuyRequestTab,
-  CHANNEL_LABEL,
-  PaymentChannel,
-  PaymentChannelDetails,
+  paymentStatusForTab,
 } from "../../types/buyRequest.types";
 import {
-  BuyRequestFilterBar,
   BuyRequestReviewModal,
   BuyRequestStatsCards,
   BuyRequestTable,
-  PaymentDetailsModal,
 } from "../../components";
 
-const TABS: BuyRequestTab[] = ["ALL", "PENDING", "APPROVED", "REJECTED"];
-const CHANNELS: Array<PaymentChannel | "ALL"> = ["ALL", "BKASH", "NAGAD", "ROCKET", "UPAY"];
+const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
+const DEFAULT_PAGE_SIZE = 20;
+const TABS: BuyRequestTab[] = ["PENDING", "APPROVED", "REJECTED", "ALL"];
 
 function isTab(value: string | null): value is BuyRequestTab {
   return TABS.includes(value as BuyRequestTab);
 }
 
-function isChannel(value: string | null): value is PaymentChannel | "ALL" {
-  return CHANNELS.includes(value as PaymentChannel | "ALL");
+function positiveInteger(value: string | null, fallback: number): number {
+  const parsed = Number(value);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
 }
 
 export const BuyRequestListPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [requests, setRequests] = useState<BuyRequest[]>(() => getBuyRequests());
-  const [paymentDetails, setPaymentDetails] = useState<PaymentChannelDetails[]>(() => getPaymentDetails());
   const [reviewing, setReviewing] = useState<BuyRequest | null>(null);
-  const [isPaymentOpen, setIsPaymentOpen] = useState(false);
+  const selectedTab = isTab(searchParams.get("tab"))
+    ? (searchParams.get("tab") as BuyRequestTab)
+    : "PENDING";
+  const page = positiveInteger(searchParams.get("page"), 1);
+  const pageSizeValue = positiveInteger(searchParams.get("limit"), DEFAULT_PAGE_SIZE);
+  const pageSize = PAGE_SIZE_OPTIONS.includes(pageSizeValue) ? pageSizeValue : DEFAULT_PAGE_SIZE;
 
-  const filters: BuyRequestFilterState = useMemo(() => {
-    const pageSize = Number(searchParams.get("pageSize")) || 10;
-    return {
-      search: searchParams.get("search") || "",
-      tab: isTab(searchParams.get("tab")) ? (searchParams.get("tab") as BuyRequestTab) : "PENDING",
-      channel: isChannel(searchParams.get("channel"))
-        ? (searchParams.get("channel") as PaymentChannel | "ALL")
-        : "ALL",
-      page: Number(searchParams.get("page")) || 1,
-      pageSize: [10, 20, 50, 100].includes(pageSize) ? pageSize : 10,
-    };
-  }, [searchParams]);
+  const query = useGetBuyRequestsQuery({
+    paymentStatus: paymentStatusForTab(selectedTab),
+    page,
+    limit: pageSize,
+  });
+  const [reviewPayment, reviewState] = useApproveBuyRequestMutation();
+  const response = query.currentData;
+  const requests = response?.data ?? [];
+  const pagination = response?.pagination;
 
-  const updateFilters = useCallback(
-    (patch: Partial<BuyRequestFilterState>) => {
-      setSearchParams((prev) => {
-        const next = new URLSearchParams(prev);
-        Object.entries(patch).forEach(([key, value]) => {
-          if (
-            value === undefined ||
-            value === "" ||
-            (key === "tab" && value === "PENDING") ||
-            (key === "channel" && value === "ALL") ||
-            (key === "page" && Number(value) <= 1) ||
-            (key === "pageSize" && Number(value) === 10)
-          ) {
-            next.delete(key);
-          } else {
-            next.set(key, String(value));
-          }
-        });
+  const updateQuery = useCallback(
+    (patch: { tab?: BuyRequestTab; page?: number; limit?: number }) => {
+      setSearchParams((current) => {
+        const next = new URLSearchParams(current);
+        if (patch.tab !== undefined) {
+          if (patch.tab === "PENDING") next.delete("tab");
+          else next.set("tab", patch.tab);
+          next.delete("page");
+        }
+        if (patch.page !== undefined) {
+          if (patch.page <= 1) next.delete("page");
+          else next.set("page", String(patch.page));
+        }
+        if (patch.limit !== undefined) {
+          if (patch.limit === DEFAULT_PAGE_SIZE) next.delete("limit");
+          else next.set("limit", String(patch.limit));
+          next.delete("page");
+        }
         return next;
       });
     },
     [setSearchParams]
   );
 
-  const tabCounts = useMemo(
+  const tableMeta = useMemo(
     () => ({
-      ALL: requests.length,
-      PENDING: requests.filter((request) => request.status === "pending").length,
-      APPROVED: requests.filter((request) => request.status === "approved").length,
-      REJECTED: requests.filter((request) => request.status === "rejected").length,
+      page: pagination?.page ?? page,
+      limit: pagination?.limit ?? pageSize,
+      total: pagination?.total ?? 0,
+      totalPages: pagination?.totalPage ?? 1,
     }),
-    [requests]
+    [page, pageSize, pagination]
   );
 
-  const filtered = useMemo(() => {
-    const query = filters.search.trim().toLowerCase();
-    return requests
-      .filter((request) => {
-        if (filters.tab === "PENDING" && request.status !== "pending") return false;
-        if (filters.tab === "APPROVED" && request.status !== "approved") return false;
-        if (filters.tab === "REJECTED" && request.status !== "rejected") return false;
-        if (filters.channel !== "ALL" && request.channel !== filters.channel) return false;
-        if (!query) return true;
-        return (
-          request.userName.toLowerCase().includes(query) ||
-          request.userCode.toLowerCase().includes(query) ||
-          request.reference.toLowerCase().includes(query) ||
-          request.senderNumber.includes(query) ||
-          request.transactionId.toLowerCase().includes(query)
-        );
-      })
-      .sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime());
-  }, [requests, filters]);
-
-  const pageCount = Math.max(1, Math.ceil(filtered.length / filters.pageSize));
-  const currentPage = Math.min(filters.page, pageCount);
-  const pageItems = filtered.slice(
-    (currentPage - 1) * filters.pageSize,
-    currentPage * filters.pageSize
-  );
-
-  const handleApprove = (request: BuyRequest) => {
-    const updated = approveBuyRequest(request.id);
-    recordPackageSale(updated.packageId, updated.diamonds);
-    setRequests(getBuyRequests());
-    setReviewing(null);
-    toast.success(
-      `${updated.diamonds.toLocaleString("en-US")} diamonds credited to ${updated.userName} (${updated.userCode}).`
-    );
-  };
-
-  const handleReject = (request: BuyRequest, reason: string) => {
-    const updated = rejectBuyRequest(request.id, reason);
-    setRequests(getBuyRequests());
-    setReviewing(null);
-    toast.success(`${updated.reference} rejected. No diamonds were added.`);
-  };
-
-  const handleSavePayment = (
-    channel: PaymentChannel,
-    input: Omit<PaymentChannelDetails, "channel">
+  const handleReview = async (
+    request: BuyRequest,
+    status: "success" | "failed",
+    note: string
   ) => {
-    savePaymentDetails(channel, input);
-    setPaymentDetails(getPaymentDetails());
-    setIsPaymentOpen(false);
-    toast.success(`${CHANNEL_LABEL[channel]} receive details saved.`);
+    try {
+      await reviewPayment({ id: request._id, status, note }).unwrap();
+      setReviewing(null);
+      toast.success(
+        status === "success"
+          ? "Payment approved and diamonds credited"
+          : "Payment rejected"
+      );
+    } catch (error) {
+      const normalized = normalizeApiError(error);
+      toast.error(normalized.message);
+      if (normalized.status === 409 || normalized.errorType === "PAYMENT_ALREADY_REVIEWED") {
+        setReviewing(null);
+        void query.refetch();
+      }
+    }
   };
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-            Diamond Buy Requests
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="mb-1 text-[11px] font-medium text-slate-500">
+            Dashboard <span className="px-1 text-slate-700">/</span>{" "}
+            <span className="text-slate-300">Finance</span>
+          </p>
+          <h1 className="text-2xl font-bold tracking-tight text-white">
+            Diamond payment reviews
           </h1>
-          <p className="text-xs sm:text-sm text-slate-400">
-            Match the sender number and transaction ID, then pass diamonds to that user.
+          <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-400">
+            Verify the payment transaction before approving a diamond credit.
           </p>
         </div>
         <button
           type="button"
-          onClick={() => setIsPaymentOpen(true)}
-          className="inline-flex items-center gap-1.5 px-5 py-2.5 text-xs sm:text-sm font-bold text-[#130538] bg-[#6DF8FB] hover:bg-[#6DF8FB]/90 rounded-full shadow-[0_0_15px_rgba(109,248,251,0.3)] transition-all cursor-pointer shrink-0"
+          onClick={() => void query.refetch()}
+          disabled={query.isFetching}
+          className="inline-flex h-10 items-center justify-center gap-2 self-start rounded-xl border border-[#362168] bg-[#1F1142] px-3.5 text-xs font-semibold text-slate-300 transition-colors hover:border-[#6DF8FB]/40 hover:text-white disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto"
         >
-          <Wallet className="w-4 h-4" />
-          Receive details
+          <RefreshCw className={`h-3.5 w-3.5 ${query.isFetching ? "animate-spin" : ""}`} />
+          Refresh
         </button>
-      </div>
+      </header>
 
       <BuyRequestStatsCards
-        requests={requests}
-        selectedTab={filters.tab}
-        onSelectTab={(tab) => updateFilters({ tab, page: 1 })}
+        selectedTab={selectedTab}
+        total={pagination?.total ?? 0}
+        onSelectTab={(tab) => updateQuery({ tab })}
       />
 
-      <BuyRequestFilterBar
-        filters={filters}
-        onChange={updateFilters}
-        onReset={() =>
-          updateFilters({ search: "", tab: "PENDING", channel: "ALL", page: 1, pageSize: 10 })
-        }
-        tabCounts={tabCounts}
-        totalResults={filtered.length}
-      />
+      {query.isError && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-400/20 bg-rose-400/[0.06] px-4 py-3 text-xs text-rose-200">
+          <span>
+            {response ? "Could not refresh payment requests" : "Could not load payment requests"}:{" "}
+            {normalizeApiError(query.error).message}
+          </span>
+          <button
+            type="button"
+            onClick={() => void query.refetch()}
+            className="font-semibold underline underline-offset-2"
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
-      <BuyRequestTable requests={pageItems} onReview={setReviewing} />
-
-      <DataTablePagination
-        meta={{
-          page: currentPage,
-          limit: filters.pageSize,
-          total: filtered.length,
-          totalPages: pageCount,
-        }}
-        onPageChange={(page) => updateFilters({ page })}
-        onLimitChange={(pageSize) => updateFilters({ pageSize, page: 1 })}
-      />
+      {query.isLoading && !response ? (
+        <div className="flex min-h-64 items-center justify-center rounded-2xl border border-[#362168] bg-[#1F1142]">
+          <span className="inline-flex items-center gap-2 text-xs text-slate-400">
+            <LoaderCircle className="h-4 w-4 animate-spin text-[#6DF8FB]" />
+            Loading payment requests…
+          </span>
+        </div>
+      ) : !query.isError || response ? (
+        <>
+          <BuyRequestTable requests={requests} onReview={setReviewing} />
+          <DataTablePagination
+            meta={tableMeta}
+            onPageChange={(nextPage) => updateQuery({ page: nextPage })}
+            onLimitChange={(limit) => updateQuery({ limit })}
+          />
+        </>
+      ) : null}
 
       <BuyRequestReviewModal
         request={reviewing}
-        onClose={() => setReviewing(null)}
-        onApprove={handleApprove}
-        onReject={handleReject}
+        isSaving={reviewState.isLoading}
+        onClose={() => {
+          if (!reviewState.isLoading) setReviewing(null);
+        }}
+        onReview={(request, status, note) => void handleReview(request, status, note)}
       />
-
-      {isPaymentOpen && (
-        <PaymentDetailsModal
-          details={paymentDetails}
-          onClose={() => setIsPaymentOpen(false)}
-          onSave={handleSavePayment}
-        />
-      )}
     </div>
   );
 };

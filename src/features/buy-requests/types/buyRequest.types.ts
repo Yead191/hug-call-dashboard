@@ -1,45 +1,12 @@
-export type PaymentChannel = "BKASH" | "NAGAD" | "ROCKET" | "UPAY";
-export type BuyRequestStatus = "pending" | "approved" | "rejected";
+import type {
+  PaymentAdminRequest,
+  PaymentStatus,
+} from "@/api/buyRequestsApi";
+
+export type BuyRequest = PaymentAdminRequest;
+export type BuyRequestStatus = PaymentStatus;
 export type BuyRequestTab = "ALL" | "PENDING" | "APPROVED" | "REJECTED";
-
-export interface BuyRequest {
-  id: string;
-  reference: string;
-  userId: string;
-  userCode: string;
-  userName: string;
-  packageId: string;
-  packageName: string;
-  diamonds: number;
-  priceBdt: number;
-  channel: PaymentChannel;
-  senderNumber: string;
-  transactionId: string;
-  status: BuyRequestStatus;
-  submittedAt: string;
-  reviewedAt?: string;
-  rejectReason?: string;
-}
-
-export interface PaymentChannelDetails {
-  channel: PaymentChannel;
-  receiveNumber: string;
-  amountSignal: string;
-  paymentSignal: string;
-  warningOne: string;
-  warningTwo: string;
-  statusNote: string;
-}
-
-export interface BuyRequestFilterState {
-  search: string;
-  tab: BuyRequestTab;
-  channel: PaymentChannel | "ALL";
-  page: number;
-  pageSize: number;
-}
-
-export const CHANNELS: PaymentChannel[] = ["BKASH", "NAGAD", "ROCKET", "UPAY"];
+export type PaymentChannel = "BKASH" | "NAGAD" | "ROCKET" | "UPAY";
 
 export const CHANNEL_LABEL: Record<PaymentChannel, string> = {
   BKASH: "bKash",
@@ -47,6 +14,32 @@ export const CHANNEL_LABEL: Record<PaymentChannel, string> = {
   ROCKET: "Rocket",
   UPAY: "Upay",
 };
+
+export function getPaymentUserName(request: BuyRequest): string {
+  return typeof request.user === "string" ? request.user : request.user.name ?? "Unknown user";
+}
+
+export function getPaymentUserId(request: BuyRequest): string {
+  return typeof request.user === "string" ? "" : request.user._id ?? "";
+}
+
+export function getPaymentPackageName(request: BuyRequest): string {
+  if (typeof request.package === "string") return request.package;
+  return request.package.name ?? "Diamond package";
+}
+
+export function paymentStatusForTab(tab: BuyRequestTab): PaymentStatus | undefined {
+  switch (tab) {
+    case "PENDING":
+      return "pending";
+    case "APPROVED":
+      return "success";
+    case "REJECTED":
+      return "failed";
+    default:
+      return undefined;
+  }
+}
 
 export function formatBdt(amount: number): string {
   return `৳${Math.round(amount).toLocaleString("en-US")}`;

@@ -1,207 +1,237 @@
 import React, { useCallback, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ArrowDownToLine } from "lucide-react";
+import { LoaderCircle, RefreshCw, Search, X } from "lucide-react";
 import { toast } from "sonner";
+import { normalizeApiError } from "@/api/apiError";
+import {
+  AdminWithdrawalRequest,
+  AdminWithdrawalStatus,
+  useGetWithdrawalsQuery,
+  useReviewWithdrawalMutation,
+} from "@/api/withdrawalsApi";
 import { DataTablePagination } from "@/components/common/DataTablePagination";
 import {
-  getWithdrawalSettings,
-  getWithdrawals,
-  markWithdrawalPaid,
-  rejectWithdrawal,
-  saveWithdrawalSettings,
-} from "../../mock/mockWithdrawals";
-import {
-  PaymentChannel,
-  WithdrawalFilterState,
-  WithdrawalRequest,
-  WithdrawalSettings,
-  WithdrawalTab,
-  formatBdt,
-} from "../../types/withdrawal.types";
-import {
-  WithdrawalDetailsModal,
-  WithdrawalFilterBar,
   WithdrawalReviewModal,
   WithdrawalStatsCards,
   WithdrawalTable,
 } from "../../components";
+import type { WithdrawalTab } from "../../components/WithdrawalStatsCards";
 
-const TABS: WithdrawalTab[] = ["ALL", "PENDING", "PAID", "REJECTED"];
-const CHANNELS: Array<PaymentChannel | "ALL"> = ["ALL", "BKASH", "NAGAD", "ROCKET", "UPAY"];
+const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
+const DEFAULT_PAGE_SIZE = 20;
+const TABS: WithdrawalTab[] = ["PENDING", "APPROVED", "REJECTED", "ALL"];
 
 function isTab(value: string | null): value is WithdrawalTab {
   return TABS.includes(value as WithdrawalTab);
 }
 
-function isChannel(value: string | null): value is PaymentChannel | "ALL" {
-  return CHANNELS.includes(value as PaymentChannel | "ALL");
+function positiveInteger(value: string | null, fallback: number): number {
+  const parsed = Number(value);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
+}
+
+function statusForTab(tab: WithdrawalTab): AdminWithdrawalStatus | undefined {
+  return tab === "ALL" ? undefined : tab.toLowerCase() as AdminWithdrawalStatus;
 }
 
 export const WithdrawalListPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [requests, setRequests] = useState<WithdrawalRequest[]>(() => getWithdrawals());
-  const [settings, setSettings] = useState<WithdrawalSettings>(() => getWithdrawalSettings());
-  const [reviewing, setReviewing] = useState<WithdrawalRequest | null>(null);
-  const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+  const [userDraft, setUserDraft] = useState(searchParams.get("user") ?? "");
+  const [reviewing, setReviewing] = useState<AdminWithdrawalRequest | null>(null);
 
-  const filters: WithdrawalFilterState = useMemo(() => {
-    const pageSize = Number(searchParams.get("pageSize")) || 10;
-    return {
-      search: searchParams.get("search") || "",
-      tab: isTab(searchParams.get("tab")) ? (searchParams.get("tab") as WithdrawalTab) : "PENDING",
-      channel: isChannel(searchParams.get("channel"))
-        ? (searchParams.get("channel") as PaymentChannel | "ALL")
-        : "ALL",
-      page: Number(searchParams.get("page")) || 1,
-      pageSize: [10, 20, 50, 100].includes(pageSize) ? pageSize : 10,
-    };
-  }, [searchParams]);
+  const selectedTab = isTab(searchParams.get("tab"))
+    ? (searchParams.get("tab") as WithdrawalTab)
+    : "PENDING";
+  const page = positiveInteger(searchParams.get("page"), 1);
+  const requestedLimit = positiveInteger(searchParams.get("limit"), DEFAULT_PAGE_SIZE);
+  const limit = PAGE_SIZE_OPTIONS.includes(requestedLimit) ? requestedLimit : DEFAULT_PAGE_SIZE;
+  const userId = searchParams.get("user")?.trim() ?? "";
 
-  const updateFilters = useCallback(
-    (patch: Partial<WithdrawalFilterState>) => {
-      setSearchParams((prev) => {
-        const next = new URLSearchParams(prev);
-        Object.entries(patch).forEach(([key, value]) => {
-          if (
-            value === undefined ||
-            value === "" ||
-            (key === "tab" && value === "PENDING") ||
-            (key === "channel" && value === "ALL") ||
-            (key === "page" && Number(value) <= 1) ||
-            (key === "pageSize" && Number(value) === 10)
-          ) {
-            next.delete(key);
-          } else {
-            next.set(key, String(value));
-          }
-        });
+  const query = useGetWithdrawalsQuery({
+    status: statusForTab(selectedTab),
+    user: userId || undefined,
+    page,
+    limit,
+  });
+  const [reviewWithdrawal, reviewState] = useReviewWithdrawalMutation();
+  const response = query.currentData;
+
+  const updateQuery = useCallback(
+    (patch: { tab?: WithdrawalTab; page?: number; limit?: number; user?: string }) => {
+      setSearchParams((current) => {
+        const next = new URLSearchParams(current);
+        if (patch.tab !== undefined) {
+          if (patch.tab === "PENDING") next.delete("tab");
+          else next.set("tab", patch.tab);
+          next.delete("page");
+        }
+        if (patch.page !== undefined) {
+          if (patch.page <= 1) next.delete("page");
+          else next.set("page", String(patch.page));
+        }
+        if (patch.limit !== undefined) {
+          if (patch.limit === DEFAULT_PAGE_SIZE) next.delete("limit");
+          else next.set("limit", String(patch.limit));
+          next.delete("page");
+        }
+        if (patch.user !== undefined) {
+          const value = patch.user.trim();
+          if (value) next.set("user", value);
+          else next.delete("user");
+          next.delete("page");
+        }
         return next;
       });
     },
     [setSearchParams]
   );
 
-  const tabCounts = useMemo(
+  const tableMeta = useMemo(
     () => ({
-      ALL: requests.length,
-      PENDING: requests.filter((request) => request.status === "pending").length,
-      PAID: requests.filter((request) => request.status === "paid").length,
-      REJECTED: requests.filter((request) => request.status === "rejected").length,
+      page: response?.pagination.page ?? page,
+      limit: response?.pagination.limit ?? limit,
+      total: response?.pagination.total ?? 0,
+      totalPages: response?.pagination.totalPage ?? 1,
     }),
-    [requests]
+    [limit, page, response]
   );
 
-  const filtered = useMemo(() => {
-    const query = filters.search.trim().toLowerCase();
-    return requests
-      .filter((request) => {
-        if (filters.tab === "PENDING" && request.status !== "pending") return false;
-        if (filters.tab === "PAID" && request.status !== "paid") return false;
-        if (filters.tab === "REJECTED" && request.status !== "rejected") return false;
-        if (filters.channel !== "ALL" && request.channel !== filters.channel) return false;
-        if (!query) return true;
-        return (
-          request.requesterName.toLowerCase().includes(query) ||
-          request.requesterCode.toLowerCase().includes(query) ||
-          request.reference.toLowerCase().includes(query) ||
-          request.accountNumber.includes(query)
-        );
-      })
-      .sort((a, b) => new Date(b.requestedAt).getTime() - new Date(a.requestedAt).getTime());
-  }, [requests, filters]);
-
-  const pageCount = Math.max(1, Math.ceil(filtered.length / filters.pageSize));
-  const currentPage = Math.min(filters.page, pageCount);
-  const pageItems = filtered.slice(
-    (currentPage - 1) * filters.pageSize,
-    currentPage * filters.pageSize
-  );
-
-  const handlePaid = (request: WithdrawalRequest) => {
-    const updated = markWithdrawalPaid(request.id);
-    setRequests(getWithdrawals());
-    setReviewing(null);
-    toast.success(
-      `${formatBdt(updated.amountBdt)} marked paid to ${updated.requesterName} (${updated.requesterCode}).`
-    );
-  };
-
-  const handleReject = (request: WithdrawalRequest, reason: string) => {
-    const updated = rejectWithdrawal(request.id, reason);
-    setRequests(getWithdrawals());
-    setReviewing(null);
-    toast.success(`${updated.reference} rejected. Diamonds stay with ${updated.requesterName}.`);
-  };
-
-  const handleSaveSettings = (next: WithdrawalSettings) => {
-    setSettings(saveWithdrawalSettings(next));
-    setIsDetailsOpen(false);
-    toast.success("Withdrawal details updated.");
+  const handleReview = async (
+    request: AdminWithdrawalRequest,
+    status: "approved" | "rejected",
+    fields: { payoutTransactionId?: string; note?: string }
+  ) => {
+    try {
+      await reviewWithdrawal({
+        id: request._id,
+        status,
+        ...(fields.payoutTransactionId?.trim()
+          ? { payoutTransactionId: fields.payoutTransactionId.trim() }
+          : {}),
+        ...(fields.note?.trim() ? { note: fields.note.trim() } : {}),
+      }).unwrap();
+      setReviewing(null);
+      toast.success(
+        status === "approved"
+          ? "Withdrawal approved"
+          : "Withdrawal rejected and coins returned"
+      );
+    } catch (error) {
+      const normalized = normalizeApiError(error);
+      toast.error(normalized.message);
+      if (normalized.status === 409 || normalized.errorType === "WITHDRAWAL_ALREADY_REVIEWED") {
+        setReviewing(null);
+        void query.refetch();
+      }
+    }
   };
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">Withdrawals</h1>
-          <p className="text-xs sm:text-sm text-slate-400">
-            {settings.diamondsAmount.toLocaleString("en-US")} diamonds = {formatBdt(settings.takaAmount)}.{" "}
-            {settings.exchangeNote}
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="mb-1 text-[11px] font-medium text-slate-500">
+            Dashboard <span className="px-1 text-slate-700">/</span>{" "}
+            <span className="text-slate-300">Finance</span>
+          </p>
+          <h1 className="text-2xl font-bold tracking-tight text-white">Withdrawal requests</h1>
+          <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-400">
+            Review coin withdrawals. The requested amount is paid in full; rejected requests return coins.
           </p>
         </div>
         <button
           type="button"
-          onClick={() => setIsDetailsOpen(true)}
-          className="inline-flex items-center gap-1.5 px-5 py-2.5 text-xs sm:text-sm font-bold text-[#130538] bg-[#6DF8FB] hover:bg-[#6DF8FB]/90 rounded-full shadow-[0_0_15px_rgba(109,248,251,0.3)] transition-all cursor-pointer shrink-0"
+          onClick={() => void query.refetch()}
+          disabled={query.isFetching}
+          className="inline-flex h-10 items-center justify-center gap-2 self-start rounded-xl border border-[#362168] bg-[#1F1142] px-3.5 text-xs font-semibold text-slate-300 transition-colors hover:border-[#6DF8FB]/40 hover:text-white disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto"
         >
-          <ArrowDownToLine className="w-4 h-4" />
-          Payout details
+          <RefreshCw className={`h-3.5 w-3.5 ${query.isFetching ? "animate-spin" : ""}`} />
+          Refresh
         </button>
-      </div>
+      </header>
 
       <WithdrawalStatsCards
-        requests={requests}
-        selectedTab={filters.tab}
-        onSelectTab={(tab) => updateFilters({ tab, page: 1 })}
+        selectedTab={selectedTab}
+        total={response?.pagination.total ?? 0}
+        onSelectTab={(tab) => updateQuery({ tab })}
       />
 
-      <WithdrawalFilterBar
-        filters={filters}
-        onChange={updateFilters}
-        onReset={() =>
-          updateFilters({ search: "", tab: "PENDING", channel: "ALL", page: 1, pageSize: 10 })
-        }
-        tabCounts={tabCounts}
-        totalResults={filtered.length}
-      />
+      <section className="flex flex-col gap-3 rounded-2xl border border-[#362168] bg-[#1F1142] p-4 sm:flex-row sm:items-end">
+        <label className="min-w-0 flex-1 space-y-1.5">
+          <span className="text-[11px] font-semibold text-slate-400">Filter by user ID</span>
+          <input
+            value={userDraft}
+            onChange={(event) => setUserDraft(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") updateQuery({ user: userDraft });
+            }}
+            placeholder="Paste a user ID"
+            className="h-10 w-full rounded-xl border border-[#362168] bg-[#130538] px-3.5 text-xs text-white outline-none placeholder:text-slate-500 focus:border-[#6DF8FB]/60"
+          />
+        </label>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => updateQuery({ user: userDraft })}
+            className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#6DF8FB] px-4 text-xs font-bold text-[#130538] hover:bg-[#6DF8FB]/90"
+          >
+            <Search className="h-3.5 w-3.5" />
+            Apply
+          </button>
+          {userId && (
+            <button
+              type="button"
+              onClick={() => {
+                setUserDraft("");
+                updateQuery({ user: "" });
+              }}
+              className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#362168] bg-[#130538] px-3 text-xs font-semibold text-slate-300 hover:text-white"
+            >
+              <X className="h-3.5 w-3.5" />
+              Clear
+            </button>
+          )}
+        </div>
+      </section>
 
-      <WithdrawalTable requests={pageItems} onReview={setReviewing} />
+      {query.isError && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-400/20 bg-rose-400/[0.06] px-4 py-3 text-xs text-rose-200">
+          <span>
+            {response ? "Could not refresh withdrawal requests" : "Could not load withdrawal requests"}:{" "}
+            {normalizeApiError(query.error).message}
+          </span>
+          <button type="button" onClick={() => void query.refetch()} className="font-semibold underline underline-offset-2">
+            Retry
+          </button>
+        </div>
+      )}
 
-      <DataTablePagination
-        meta={{
-          page: currentPage,
-          limit: filters.pageSize,
-          total: filtered.length,
-          totalPages: pageCount,
-        }}
-        onPageChange={(page) => updateFilters({ page })}
-        onLimitChange={(pageSize) => updateFilters({ pageSize, page: 1 })}
-      />
+      {query.isLoading && !response ? (
+        <div className="flex min-h-64 items-center justify-center rounded-2xl border border-[#362168] bg-[#1F1142]">
+          <span className="inline-flex items-center gap-2 text-xs text-slate-400">
+            <LoaderCircle className="h-4 w-4 animate-spin text-[#6DF8FB]" />
+            Loading withdrawal requests…
+          </span>
+        </div>
+      ) : !query.isError || response ? (
+        <>
+          <WithdrawalTable requests={response?.data ?? []} onReview={setReviewing} />
+          <DataTablePagination
+            meta={tableMeta}
+            onPageChange={(nextPage) => updateQuery({ page: nextPage })}
+            onLimitChange={(nextLimit) => updateQuery({ limit: nextLimit })}
+          />
+        </>
+      ) : null}
 
       <WithdrawalReviewModal
         request={reviewing}
-        onClose={() => setReviewing(null)}
-        onPaid={handlePaid}
-        onReject={handleReject}
+        isSaving={reviewState.isLoading}
+        onClose={() => {
+          if (!reviewState.isLoading) setReviewing(null);
+        }}
+        onReview={(request, status, fields) => void handleReview(request, status, fields)}
       />
-
-      {isDetailsOpen && (
-        <WithdrawalDetailsModal
-          settings={settings}
-          onClose={() => setIsDetailsOpen(false)}
-          onSave={handleSaveSettings}
-        />
-      )}
     </div>
   );
 };

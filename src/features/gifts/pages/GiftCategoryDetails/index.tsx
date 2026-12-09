@@ -5,7 +5,7 @@ import {
   ArrowLeft,
   CheckCircle2,
   Clock3,
-  Coins,
+  Gem,
   Eye,
   EyeOff,
   Gift as GiftIcon,
@@ -311,6 +311,8 @@ function GiftSlotCard({
   onToggle: () => void;
 }) {
   const imageUrl = getGiftAssetUrl(gift.emoji);
+  const commissionPercent =
+    gift.adminCommissionPercent ?? gift.effectiveCommissionPercent;
 
   return (
     <article className={`rounded-2xl border border-[#362168] bg-[#1F1142] p-4 transition-colors ${
@@ -324,7 +326,11 @@ function GiftSlotCard({
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-white">{gift.name}</p>
             <span className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-amber-400/15 bg-amber-400/[0.06] px-2 py-1 text-[10px] font-semibold text-amber-100">
-              <Coins className="h-3 w-3" /> {formatGiftPrice(gift.price)}
+              <Gem className="h-3 w-3" /> {formatGiftPrice(gift.price)} diamonds
+            </span>
+            <span className="mt-1 block text-[10px] font-medium text-slate-400">
+              {commissionPercent}% commission
+              {gift.adminCommissionPercent == null ? " (default)" : ""}
             </span>
           </div>
         </div>

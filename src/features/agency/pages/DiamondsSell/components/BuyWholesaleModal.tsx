@@ -21,7 +21,7 @@ import {
   PaymentChannel,
   CHANNEL_LABEL,
 } from "@/features/buy-requests/types/buyRequest.types";
-import { getPaymentDetails } from "@/features/buy-requests/mock/mockBuyRequests";
+import { getWholesalePaymentDetails } from "../mock/mockWholesalePaymentDetails";
 import { buyWholesaleDiamonds } from "../mock/mockAgencyDiamonds";
 
 const CHANNELS: { id: PaymentChannel; label: string; logo: string }[] = [
@@ -53,7 +53,7 @@ export const BuyWholesaleModal: React.FC<BuyWholesaleModalProps> = ({
   onSuccess,
 }) => {
   const activePackages = getDiamondPackages().filter((p) => p.status === "active");
-  const paymentDetails = getPaymentDetails();
+  const paymentDetails = getWholesalePaymentDetails();
 
   const [selectedPkgId, setSelectedPkgId] = useState<string>(
     preselectedPackageId || activePackages[0]?.id || ""

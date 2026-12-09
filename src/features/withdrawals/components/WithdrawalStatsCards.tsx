@@ -1,98 +1,57 @@
 import React from "react";
-import { Clock, CheckCircle2, XCircle } from "lucide-react";
-import { WithdrawalRequest, WithdrawalTab, formatBdt } from "../types/withdrawal.types";
+import { CheckCircle2, Clock, ListFilter, XCircle } from "lucide-react";
+import type { AdminWithdrawalStatus } from "@/api/withdrawalsApi";
+
+export type WithdrawalTab = "ALL" | Uppercase<AdminWithdrawalStatus>;
 
 interface WithdrawalStatsCardsProps {
-  requests: WithdrawalRequest[];
   selectedTab: WithdrawalTab;
+  total: number;
   onSelectTab: (tab: WithdrawalTab) => void;
 }
 
+const TABS: Array<{
+  value: WithdrawalTab;
+  label: string;
+  icon: React.ElementType;
+  iconClass: string;
+}> = [
+  { value: "PENDING", label: "Pending", icon: Clock, iconClass: "text-amber-300" },
+  { value: "APPROVED", label: "Approved", icon: CheckCircle2, iconClass: "text-emerald-300" },
+  { value: "REJECTED", label: "Rejected", icon: XCircle, iconClass: "text-rose-300" },
+  { value: "ALL", label: "All", icon: ListFilter, iconClass: "text-slate-300" },
+];
+
 export const WithdrawalStatsCards: React.FC<WithdrawalStatsCardsProps> = ({
-  requests,
   selectedTab,
+  total,
   onSelectTab,
-}) => {
-  const pending = requests.filter((request) => request.status === "pending").length;
-  const paid = requests.filter((request) => request.status === "paid");
-  const rejected = requests.filter((request) => request.status === "rejected").length;
-  const takaSent = paid.reduce((total, request) => total + request.amountBdt, 0);
-
-  const filters: Array<{
-    tab: WithdrawalTab;
-    label: string;
-    value: string;
-    subtext: string;
-    icon: React.ElementType;
-    iconColor: string;
-    iconBg: string;
-  }> = [
-    {
-      tab: "PENDING",
-      label: "Waiting payout",
-      value: String(pending),
-      subtext: "Money not sent yet",
-      icon: Clock,
-      iconColor: "text-amber-300",
-      iconBg: "bg-amber-600/20 border-amber-500/30",
-    },
-    {
-      tab: "PAID",
-      label: "Paid",
-      value: String(paid.length),
-      subtext: "Transfer confirmed",
-      icon: CheckCircle2,
-      iconColor: "text-emerald-400",
-      iconBg: "bg-emerald-600/20 border-emerald-500/30",
-    },
-    {
-      tab: "REJECTED",
-      label: "Rejected",
-      value: String(rejected),
-      subtext: "Diamonds stay with them",
-      icon: XCircle,
-      iconColor: "text-rose-300",
-      iconBg: "bg-rose-600/20 border-rose-500/30",
-    },
-  ];
-
-  return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      {filters.map((stat) => {
-        const Icon = stat.icon;
-        const selected = selectedTab === stat.tab;
+}) => (
+  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-wrap gap-2">
+      {TABS.map(({ value, label, icon: Icon, iconClass }) => {
+        const selected = selectedTab === value;
         return (
           <button
-            key={stat.tab}
+            key={value}
             type="button"
-            onClick={() => onSelectTab(stat.tab)}
-            className={`rounded-2xl bg-[#1F1142] border p-5 shadow-lg flex items-center justify-between text-left transition-all cursor-pointer ${
+            aria-pressed={selected}
+            onClick={() => onSelectTab(value)}
+            className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-colors ${
               selected
-                ? "border-[#6DF8FB] ring-1 ring-[#6DF8FB]/30"
-                : "border-[#362168] hover:border-[#6DF8FB]/40"
+                ? "border-[#6DF8FB]/40 bg-[#6DF8FB]/10 text-[#9dfbfc]"
+                : "border-[#362168] bg-[#1F1142] text-slate-300 hover:border-[#6DF8FB]/30 hover:text-white"
             }`}
           >
-            <div className="space-y-1">
-              <span className="text-xs font-medium text-slate-400">{stat.label}</span>
-              <div className="text-2xl font-bold text-white tracking-tight">{stat.value}</div>
-              <p className="text-[11px] text-slate-400">{stat.subtext}</p>
-            </div>
-            <div
-              className={`w-12 h-12 rounded-xl flex items-center justify-center border shrink-0 ${stat.iconBg} ${stat.iconColor}`}
-            >
-              <Icon className="w-6 h-6" />
-            </div>
+            <Icon className={`h-4 w-4 ${iconClass}`} />
+            {label}
           </button>
         );
       })}
-
-      <div className="rounded-2xl bg-[#1F1142] border border-[#362168] p-5 shadow-lg flex items-center justify-between">
-        <div className="space-y-1">
-          <span className="block text-xs font-medium text-slate-400">Taka sent</span>
-          <div className="text-xl font-bold text-white tracking-tight">{formatBdt(takaSent)}</div>
-          <p className="text-[11px] text-slate-400">From confirmed payouts</p>
-        </div>
-      </div>
     </div>
-  );
-};
+    <p className="text-xs text-slate-400">
+      {selectedTab === "ALL" ? "All requests" : `${selectedTab.toLowerCase()} requests`}:{" "}
+      <strong className="font-semibold text-white">{total.toLocaleString("en-US")}</strong>
+    </p>
+  </div>
+);

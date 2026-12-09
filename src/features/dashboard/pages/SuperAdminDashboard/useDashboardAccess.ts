@@ -12,6 +12,8 @@ export function useDashboardAccess() {
   const packages = hasPermission("diamond_packages:view");
   const buyRequests = hasPermission("buy_requests:view");
   const agencies = hasPermission("agencies:view");
+  const withdrawals = hasPermission("withdrawals:view");
+  const commissions = hasPermission("commissions:view");
   const diamonds = packages || buyRequests;
 
   return {
@@ -20,6 +22,8 @@ export function useDashboardAccess() {
     packages,
     buyRequests,
     agencies,
+    withdrawals,
+    commissions,
     diamonds,
     kpis: users || hosts || diamonds || agencies,
   };

@@ -25,6 +25,8 @@ export interface Gift {
   emoji: string;
   svga: string;
   price: number;
+  adminCommissionPercent: number | null;
+  effectiveCommissionPercent: number;
   sortOrder: number;
   isActive: boolean;
   createdAt: string;
@@ -42,6 +44,7 @@ export interface GiftInput {
   category?: string;
   name?: string;
   price?: number;
+  adminCommissionPercent?: number | null;
   sortOrder?: number;
   isActive?: boolean;
   giftEmoji?: File;
@@ -56,6 +59,12 @@ export interface GiftPage {
     total: number;
     totalPage: number;
   };
+}
+
+export interface GiftSettings {
+  defaultAdminCommissionPercent: number;
+  updatedBy?: { _id: string; name: string } | null;
+  updatedAt?: string;
 }
 
 export type GiftCatalogueCategory = Pick<
@@ -86,10 +95,19 @@ interface GiftCatalogueResponse {
   data: GiftCatalogueCategory[];
 }
 
+interface GiftSettingsResponse {
+  data: GiftSettings;
+}
+
 function toFormData(values: GiftCategoryInput | GiftInput): FormData {
   const formData = new FormData();
   Object.entries(values).forEach(([key, value]) => {
-    if (value === undefined || value === null || value === "") return;
+    if (value === undefined || value === "") return;
+    if (key === "adminCommissionPercent" && value === null) {
+      formData.append(key, "null");
+      return;
+    }
+    if (value === null) return;
     if (typeof File !== "undefined" && value instanceof File) {
       formData.append(key, value);
     } else {
@@ -101,6 +119,25 @@ function toFormData(values: GiftCategoryInput | GiftInput): FormData {
 
 export const giftsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
+    getGiftSettings: builder.query<GiftSettings, void>({
+      query: () => "/gifts/settings",
+      transformResponse: (response: GiftSettingsResponse) => response.data,
+      providesTags: [API_TAGS.Settings],
+    }),
+
+    updateGiftSettings: builder.mutation<
+      GiftSettings,
+      Pick<GiftSettings, "defaultAdminCommissionPercent">
+    >({
+      query: (body) => ({
+        url: "/gifts/settings",
+        method: "PATCH",
+        body,
+      }),
+      transformResponse: (response: GiftSettingsResponse) => response.data,
+      invalidatesTags: [API_TAGS.Settings, { type: API_TAGS.Gift, id: "LIST" }],
+    }),
+
     getGiftCategories: builder.query<GiftCategory[], { isActive?: boolean } | void>({
       query: (params) => ({
         url: "/gift-categories/admin",
@@ -224,6 +261,8 @@ export const giftsApi = baseApi.injectEndpoints({
 });
 
 export const {
+  useGetGiftSettingsQuery,
+  useUpdateGiftSettingsMutation,
   useGetGiftCategoriesQuery,
   useCreateGiftCategoryMutation,
   useUpdateGiftCategoryMutation,

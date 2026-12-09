@@ -1,4 +1,5 @@
 import { baseApi } from "./baseApi";
+import { API_TAGS } from "./apiTags";
 import { ApiResponse } from "./api.types";
 
 export interface DashboardOverview {
@@ -7,6 +8,12 @@ export interface DashboardOverview {
   totalAgencies: number;
   totalCoinsPurchased: number;
   totalPurchaseAmount: number;
+  totalDiamondsPurchased?: number;
+  totalGiftCommission?: number;
+  totalGiftCommissionAmount?: number;
+  totalOtherCommission?: number;
+  totalOtherCommissionAmount?: number;
+  totalWithdrawnAmount?: number;
 }
 
 export type MonthlyMetric = "revenue" | "coins" | "users";
@@ -43,6 +50,7 @@ export const dashboardApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getDashboardOverview: builder.query<ApiResponse<DashboardOverview>, void>({
       query: () => "/dashboard/overview",
+      providesTags: [API_TAGS.Dashboard],
     }),
     getDashboardMonthlyOverview: builder.query<
       ApiResponse<MonthlyOverview>,
@@ -52,12 +60,14 @@ export const dashboardApi = baseApi.injectEndpoints({
         url: "/dashboard/overview/monthly",
         params: { year, metric },
       }),
+      providesTags: [API_TAGS.Dashboard],
     }),
     getDashboardPendingActions: builder.query<
       ApiResponse<PendingActions>,
       void
     >({
       query: () => "/dashboard/overview/pending-actions",
+      providesTags: [API_TAGS.Dashboard],
     }),
   }),
 });

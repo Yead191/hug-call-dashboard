@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Clock3,
   Coins,
+  Gem,
   Gamepad2,
   Gift,
   Globe2,
@@ -27,6 +28,7 @@ import {
   useGetDashboardUserDetailsQuery,
   useGetDashboardUserModerationHistoryQuery,
 } from "@/api/usersApi";
+import { useAuth } from "@/hooks/useAuth";
 import type {
   DashboardUserProfile,
   UserActivityCategory,
@@ -35,6 +37,7 @@ import type {
 } from "@/api/usersApi";
 import type { UserModerationAction } from "../../components/UserModerationDialog";
 import { UserModerationDialog } from "../../components/UserModerationDialog";
+import { WalletCreditDialog } from "../../components/WalletCreditDialog";
 import {
   Select,
   SelectContent,
@@ -55,7 +58,7 @@ const ACTIVITY_LIMIT = 20;
 const categories: { value: UserActivityCategory | "all"; label: string }[] = [
   { value: "all", label: "All activity" },
   { value: "purchase", label: "Purchases" },
-  { value: "wallet", label: "Coins & gifts" },
+  { value: "wallet", label: "Wallet" },
   { value: "call", label: "Calls" },
   { value: "live", label: "Live & party" },
   { value: "support", label: "Support" },
@@ -86,7 +89,18 @@ function getActivityValue(data: Record<string, unknown>, key: string): string | 
 
 function getActivityNumber(data: Record<string, unknown>, key: string): number {
   const value = data[key];
-  return typeof value === "number" && Number.isFinite(value) ? value : 0;
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "string" && value.trim()) {
+    const parsed = Number(value);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  return 0;
+}
+
+function getActivityCurrency(data: Record<string, unknown>): "coins" | "diamonds" {
+  return getActivityValue(data, "currency")?.toUpperCase() === "DIAMOND"
+    ? "diamonds"
+    : "coins";
 }
 
 function describeActivity(activity: UserActivityItem): string {
@@ -97,27 +111,61 @@ function describeActivity(activity: UserActivityItem): string {
   const emoji = getActivityValue(data, "giftEmoji");
   const quantity = getActivityValue(data, "quantity") ?? "1";
   const status = getActivityValue(data, "status");
+  const currency = getActivityCurrency(data);
+  const currencyAmount = formatNumber(
+    getActivityNumber(data, currency === "diamonds" ? "diamonds" : "coins") ||
+      getActivityNumber(data, "amount")
+  );
 
   switch (activity.type) {
+    case "DIAMOND_PURCHASE": {
+      const diamonds =
+        getActivityNumber(data, "diamonds") || getActivityNumber(data, "quantity");
+      const amount = formatNumber(getActivityNumber(data, "amount"));
+      return `Bought ${formatNumber(diamonds)} diamonds for ৳${amount}${status ? ` (${status.toLowerCase()})` : ""}`;
+    }
     case "PURCHASE": {
       const amount = formatNumber(getActivityNumber(data, "amount"));
       const purchasedCoins = formatNumber(getActivityNumber(data, "coins"));
       return `Bought ${purchasedCoins} coins for ৳${amount}${status ? ` (${status.toLowerCase()})` : ""}`;
     }
-    case "GIFT_SENT":
-      return `Sent ${emoji ? `${emoji} ` : ""}${giftName} ×${quantity} (${coins} coins) to ${who}`;
+    case "GIFT_SENT": {
+      const diamonds = getActivityNumber(data, "diamonds");
+      const adminCommission = getActivityNumber(data, "adminCommission");
+      const giftValue =
+        diamonds > 0
+          ? `${formatNumber(diamonds)} diamonds spent${
+              getActivityNumber(data, "coins") > 0
+                ? ` · ${formatNumber(getActivityNumber(data, "coins"))} coins received`
+                : ""
+            }${
+              adminCommission > 0
+                ? ` · ${formatNumber(adminCommission)} diamonds admin commission`
+                : ""
+            }`
+          : `${currencyAmount} ${currency}`;
+      return `Sent ${emoji ? `${emoji} ` : ""}${giftName} ×${quantity} (${giftValue}) to ${who}`;
+    }
     case "GIFT_RECEIVED":
-      return `Received ${emoji ? `${emoji} ` : ""}${giftName} (${coins} coins) from ${who}`;
+      return `Received ${emoji ? `${emoji} ` : ""}${giftName} (${currencyAmount} ${currency}) from ${who}`;
     case "PARTY_SHARE_SENT":
-      return `Shared ${coins} coins with ${who}`;
+      return `Shared ${currencyAmount} ${currency} with ${who}`;
     case "PARTY_SHARE_RECEIVED":
-      return `Received ${coins} coins from ${who}`;
+      return `Received ${currencyAmount} ${currency} from ${who}`;
     case "ADMIN_CREDIT":
-      return `Admin added ${coins} coins`;
+      return `Admin added ${currencyAmount} ${currency}`;
     case "GAME_BET":
-      return `Bet ${coins} coins in a game`;
+      return `Bet ${currencyAmount} ${currency} in a game`;
     case "GAME_WIN":
-      return `Won ${coins} coins in a game`;
+      return `Won ${currencyAmount} ${currency} in a game`;
+    case "WITHDRAWAL": {
+      const amount = getActivityNumber(data, "amount");
+      return `Requested withdrawal of ${coins} coins${amount > 0 ? ` (৳${formatNumber(amount)})` : ""}${
+        status ? ` · ${status.toLowerCase()}` : ""
+      }`;
+    }
+    case "WITHDRAWAL_REFUND":
+      return `Received ${coins} coins back from a rejected withdrawal`;
     case "CALL": {
       const direction = getActivityValue(data, "direction") === "OUTGOING" ? "to" : "from";
       const callType = getActivityValue(data, "callType") ?? "Call";
@@ -173,7 +221,14 @@ function describeActivity(activity: UserActivityItem): string {
 }
 
 function getActivityIcon(type: string) {
-  if (type === "PURCHASE" || type === "ADMIN_CREDIT") return Wallet;
+  if (
+    type === "PURCHASE" ||
+    type === "DIAMOND_PURCHASE" ||
+    type === "ADMIN_CREDIT" ||
+    type.startsWith("WITHDRAWAL")
+  ) {
+    return Wallet;
+  }
   if (type.startsWith("GIFT") || type.startsWith("PARTY_SHARE")) return Gift;
   if (type === "CALL") return Phone;
   if (type === "LIVE" || type === "PARTY_ROOM") return Video;
@@ -269,10 +324,21 @@ function StatCard({
 function buildStats(stats: UserDetailsStats, user: DashboardUserProfile) {
   return [
     { label: "Coin balance", value: formatNumber(user.coins), icon: Coins },
+    { label: "Diamond balance", value: formatNumber(user.diamonds), icon: Gem },
     {
       label: "Coins spent",
       value: formatNumber(user.totalCoinsSpent),
       icon: Wallet,
+    },
+    {
+      label: "Diamonds spent",
+      value: formatNumber(user.totalDiamondsSpent),
+      icon: Gem,
+    },
+    {
+      label: "Diamonds purchased",
+      value: formatNumber(user.totalDiamondsPurchased),
+      icon: Gem,
     },
     {
       label: "Coins received",
@@ -280,15 +346,21 @@ function buildStats(stats: UserDetailsStats, user: DashboardUserProfile) {
       icon: Gift,
     },
     {
-      label: "Successful purchases",
+      label: "Coin purchases",
       value: formatNumber(stats.purchases?.successCount),
       detail: `${formatNumber(stats.purchases?.coins)} coins · ৳${formatNumber(stats.purchases?.amount)}`,
       icon: Wallet,
     },
     {
+      label: "Diamond purchases",
+      value: formatNumber(stats.diamondPurchases?.count),
+      detail: `${formatNumber(stats.diamondPurchases?.diamonds)} diamonds`,
+      icon: Gem,
+    },
+    {
       label: "Gifts sent",
       value: formatNumber(stats.gifts?.sentCount),
-      detail: `${formatNumber(stats.gifts?.coinsSent)} coins`,
+      detail: `${formatNumber(stats.gifts?.diamondsSent)} diamonds · ${formatNumber(stats.gifts?.coinsSent)} coins received`,
       icon: Gift,
     },
     {
@@ -306,8 +378,14 @@ function buildStats(stats: UserDetailsStats, user: DashboardUserProfile) {
     {
       label: "Admin credits",
       value: formatNumber(stats.adminCredits?.count),
-      detail: `${formatNumber(stats.adminCredits?.coins)} coins`,
+      detail: `${formatNumber(stats.adminCredits?.diamonds)} diamonds · ${formatNumber(stats.adminCredits?.coins)} coins`,
       icon: Coins,
+    },
+    {
+      label: "Withdrawals",
+      value: formatNumber(stats.withdrawals?.count),
+      detail: `${formatNumber(stats.withdrawals?.coins)} coins · ${formatNumber(stats.withdrawals?.rejectedCount)} rejected`,
+      icon: Wallet,
     },
     {
       label: "Calls",
@@ -356,6 +434,7 @@ function buildStats(stats: UserDetailsStats, user: DashboardUserProfile) {
 }
 
 export const UserDetailsPage = () => {
+  const { role } = useAuth();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [category, setCategory] = useState<UserActivityCategory | "all">("all");
@@ -363,6 +442,7 @@ export const UserDetailsPage = () => {
   const [activePanel, setActivePanel] = useState<"activity" | "moderation">("activity");
   const [moderationPage, setModerationPage] = useState(1);
   const [moderationAction, setModerationAction] = useState<UserModerationAction | null>(null);
+  const [creditDialogOpen, setCreditDialogOpen] = useState(false);
 
   const detailsQuery = useGetDashboardUserDetailsQuery(id ?? "", { skip: !id });
   const activityQuery = useGetDashboardUserActivityQuery(
@@ -577,6 +657,35 @@ export const UserDetailsPage = () => {
                 Unban
               </button>
             </>
+          )}
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-4 rounded-2xl border border-[#362168] bg-[#1F1142] p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-xs font-semibold text-white">Wallet balances</p>
+          <p className="mt-1 text-[11px] text-slate-400">
+            Diamonds are spent on gifts and games; coins are withdrawable earnings.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/20 bg-amber-400/[0.06] px-3 py-2 text-xs font-semibold text-amber-200">
+            <Gem className="h-3.5 w-3.5" />
+            {formatNumber(user.diamonds)} diamonds
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#362168] bg-[#130538]/60 px-3 py-2 text-xs font-semibold text-slate-200">
+            <Coins className="h-3.5 w-3.5 text-[#6DF8FB]" />
+            {formatNumber(user.coins)} coins
+          </span>
+          {role === "SUPER_ADMIN" && (
+            <button
+              type="button"
+              onClick={() => setCreditDialogOpen(true)}
+              className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#6DF8FB] px-3 text-xs font-bold text-[#130538] hover:bg-[#6DF8FB]/90"
+            >
+              <Wallet className="h-3.5 w-3.5" />
+              Credit wallet
+            </button>
           )}
         </div>
       </section>
@@ -846,6 +955,15 @@ export const UserDetailsPage = () => {
         <p className="text-[10px] text-slate-500">
           Host application submitted {formatUserDate(user.hostAppliedAt, true)}
         </p>
+      )}
+
+      {role === "SUPER_ADMIN" && (
+        <WalletCreditDialog
+          userId={user._id}
+          userName={user.name}
+          open={creditDialogOpen}
+          onClose={() => setCreditDialogOpen(false)}
+        />
       )}
 
       {moderationAction && (

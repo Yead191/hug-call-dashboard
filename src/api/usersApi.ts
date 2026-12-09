@@ -5,7 +5,7 @@ import type { ApiResponse } from "./api.types";
 export type DashboardUserStatus = "all" | "active" | "banned" | "suspended" | "unverified";
 export type DashboardUserRole = "USER" | "HOST" | "AGENCY";
 export type DashboardUserGender = "MALE" | "FEMALE";
-export type DashboardUserSortBy = "createdAt" | "name" | "coins" | "level";
+export type DashboardUserSortBy = "createdAt" | "name" | "coins" | "diamonds" | "level";
 export type BanType = "PERMANENT" | "TEMPORARY";
 export type UserActivityCategory =
   | "purchase"
@@ -37,6 +37,7 @@ export interface DashboardUser {
   host?: boolean;
   hostStatus?: string | null;
   coins?: number | null;
+  diamonds?: number | null;
   totalFollowers?: number | null;
   createdAt: string;
 }
@@ -50,6 +51,8 @@ export interface DashboardUserProfile extends DashboardUser {
   hostAppliedAt?: string | null;
   totalCoinsSpent?: number | null;
   totalCoinsReceived?: number | null;
+  totalDiamondsSpent?: number | null;
+  totalDiamondsPurchased?: number | null;
   totalFollowing?: number | null;
   totalFriends?: number | null;
 }
@@ -137,8 +140,13 @@ export interface UserDetailsStats {
     pendingCount?: number;
     failedCount?: number;
   };
+  diamondPurchases?: {
+    count?: number;
+    diamonds?: number;
+  };
   gifts?: {
     sentCount?: number;
+    diamondsSent?: number;
     coinsSent?: number;
     receivedCount?: number;
     coinsReceived?: number;
@@ -150,6 +158,12 @@ export interface UserDetailsStats {
   adminCredits?: {
     count?: number;
     coins?: number;
+    diamonds?: number;
+  };
+  withdrawals?: {
+    count?: number;
+    coins?: number;
+    rejectedCount?: number;
   };
   calls?: {
     total?: number;
@@ -196,6 +210,18 @@ export interface DashboardUserDetails {
     total: number;
     items: UserActivityItem[];
   };
+}
+
+export interface WalletCreditInput {
+  userId: string;
+  amount: number;
+  currency?: "DIAMOND" | "COIN";
+  note: string;
+  idempotencyKey: string;
+}
+
+export interface WalletCreditResult {
+  balance: number;
 }
 
 export interface UserActivityPage {
@@ -255,6 +281,20 @@ export const usersApi = baseApi.injectEndpoints({
     getDashboardUserDetails: builder.query<ApiResponse<DashboardUserDetails>, string>({
       query: (id) => `/dashboard/users/${encodeURIComponent(id)}`,
       providesTags: (_result, _error, id) => [{ type: API_TAGS.User, id }],
+    }),
+
+    creditUserWallet: builder.mutation<ApiResponse<WalletCreditResult>, WalletCreditInput>({
+      query: (body) => ({
+        url: "/wallet/admin/credit",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: (_result, _error, { userId }) => [
+        { type: API_TAGS.User, id: userId },
+        { type: API_TAGS.User, id: "LIST" },
+        { type: API_TAGS.User, id: "STATUS_COUNTS" },
+        API_TAGS.Dashboard,
+      ],
     }),
 
     getDashboardUserActivity: builder.query<
@@ -338,6 +378,7 @@ export const {
   useGetDashboardUsersInfiniteQuery,
   useGetDashboardUserStatusCountsQuery,
   useGetDashboardUserDetailsQuery,
+  useCreditUserWalletMutation,
   useGetDashboardUserActivityQuery,
   useBanDashboardUserMutation,
   useSuspendDashboardUserMutation,

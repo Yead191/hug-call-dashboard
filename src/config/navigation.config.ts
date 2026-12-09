@@ -84,6 +84,14 @@ export const NAVIGATION_ITEMS: NavItemConfig[] = [
     allowedRoles: ["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"],
     requiredPermissions: ["verification:view"],
   },
+  {
+    title: "Host Verification",
+    path: ROUTES.HOST_VERIFICATION,
+    icon: UserCheck,
+    group: "MEMBERSHIP",
+    allowedRoles: ["SUPER_ADMIN", "SUB_ADMIN"],
+    requiredPermissions: ["verification:view"],
+  },
 
   // Streaming & Social
   {

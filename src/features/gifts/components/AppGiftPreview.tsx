@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Coins, Gift as GiftIcon, Sparkles } from "lucide-react";
+import { Gem, Gift as GiftIcon } from "lucide-react";
 import type { GiftCatalogueCategory } from "@/api/giftsApi";
 import { formatGiftPrice, getGiftAssetUrl } from "../utils";
 
@@ -87,7 +87,7 @@ export function AppGiftPreview({ categories }: AppGiftPreviewProps) {
                 </div>
                 <p className="mt-3 truncate text-xs font-semibold text-white">{gift.name}</p>
                 <span className="mt-2 inline-flex items-center gap-1 rounded-full border border-amber-400/15 bg-amber-400/[0.06] px-2.5 py-1 text-[10px] font-semibold text-amber-100">
-                  <Coins className="h-3 w-3" />
+                  <Gem className="h-3 w-3" />
                   {formatGiftPrice(gift.price)}
                 </span>
               </article>

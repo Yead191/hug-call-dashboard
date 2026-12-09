@@ -1,111 +1,116 @@
 import React from "react";
 import { Inbox } from "lucide-react";
+import type { AdminWithdrawalRequest } from "@/api/withdrawalsApi";
 import { formatDateTime } from "@/lib/date";
-import { DiamondAmount } from "@/components/common/DiamondAmount";
-import {
-  CHANNEL_LABEL,
-  ROLE_LABEL,
-  WithdrawalRequest,
-  formatBdt,
-} from "../types/withdrawal.types";
+import { formatBdt } from "../types/withdrawal.types";
 
 interface WithdrawalTableProps {
-  requests: WithdrawalRequest[];
-  onReview: (request: WithdrawalRequest) => void;
+  requests: AdminWithdrawalRequest[];
+  onReview: (request: AdminWithdrawalRequest) => void;
 }
 
-const STATUS_STYLE: Record<WithdrawalRequest["status"], string> = {
-  pending: "bg-amber-500/15 text-amber-300 border-amber-500/30",
-  paid: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
-  rejected: "bg-rose-500/15 text-rose-300 border-rose-500/30",
+const STATUS_STYLE: Record<AdminWithdrawalRequest["status"], string> = {
+  pending: "border-amber-400/20 bg-amber-400/10 text-amber-200",
+  approved: "border-emerald-400/20 bg-emerald-400/10 text-emerald-200",
+  rejected: "border-rose-400/20 bg-rose-400/10 text-rose-200",
 };
 
-const STATUS_LABEL: Record<WithdrawalRequest["status"], string> = {
-  pending: "Waiting",
-  paid: "Paid",
-  rejected: "Rejected",
-};
+function formatMethod(method: string): string {
+  switch (method.toLowerCase()) {
+    case "bkash":
+      return "bKash";
+    case "nagad":
+      return "Nagad";
+    case "rocket":
+      return "Rocket";
+    case "upay":
+      return "Upay";
+    default:
+      return method
+        .split(/[\s_-]+/)
+        .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+        .join(" ");
+  }
+}
 
-export const WithdrawalTable: React.FC<WithdrawalTableProps> = ({ requests, onReview }) => {
-  return (
-    <div className="rounded-2xl border border-[#362168] bg-[#1F1142] overflow-hidden shadow-xl">
-      <div className="overflow-x-auto min-h-[380px]">
-        <table className="w-full text-left text-xs sm:text-sm border-collapse">
-          <thead>
-            <tr className="border-b border-[#362168] bg-[#2A1A50]/70 text-[11px] font-semibold uppercase tracking-wider text-slate-300">
-              <th className="py-3.5 px-4">Requester</th>
-              <th className="py-3.5 px-4">Payout</th>
-              <th className="py-3.5 px-4">Method</th>
-              <th className="py-3.5 px-4">Account</th>
-              <th className="py-3.5 px-4">Requested</th>
-              <th className="py-3.5 px-4">Status</th>
-              <th className="py-3.5 px-4 text-right"> </th>
+export const WithdrawalTable: React.FC<WithdrawalTableProps> = ({ requests, onReview }) => (
+  <div className="overflow-hidden rounded-2xl border border-[#362168] bg-[#1F1142] shadow-xl">
+    <div className="min-h-[320px] overflow-x-auto">
+      <table className="w-full min-w-[900px] border-collapse text-left text-xs">
+        <thead>
+          <tr className="border-b border-[#362168] bg-[#2A1A50]/70 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+            <th className="px-4 py-3.5">User</th>
+            <th className="px-4 py-3.5 text-right">Coins</th>
+            <th className="px-4 py-3.5 text-right">Amount to send</th>
+            <th className="px-4 py-3.5">Method</th>
+            <th className="px-4 py-3.5">Account number</th>
+            <th className="px-4 py-3.5">Requested</th>
+            <th className="px-4 py-3.5">Status</th>
+            <th className="px-4 py-3.5 text-right"> </th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-[#362168]/60">
+          {requests.length === 0 ? (
+            <tr>
+              <td colSpan={8} className="py-16 text-center">
+                <div className="flex flex-col items-center gap-2">
+                  <Inbox className="h-10 w-10 text-slate-500" />
+                  <p className="text-base font-bold text-slate-300">No withdrawal requests</p>
+                  <p className="text-xs text-slate-400">Choose another status or user filter.</p>
+                </div>
+              </td>
             </tr>
-          </thead>
-          <tbody className="divide-y divide-[#362168]/60">
-            {requests.length === 0 ? (
-              <tr>
-                <td colSpan={7} className="py-16 text-center">
-                  <div className="flex flex-col items-center gap-2">
-                    <Inbox className="w-10 h-10 text-slate-500" />
-                    <p className="text-base font-bold text-slate-300">No payouts in this view</p>
-                    <p className="text-xs text-slate-400">Try another status or channel.</p>
-                  </div>
+          ) : (
+            requests.map((request) => (
+              <tr
+                key={request._id}
+                onClick={() => onReview(request)}
+                className="group cursor-pointer transition-colors hover:bg-[#2A1A50]/40"
+              >
+                <td className="px-4 py-3.5">
+                  <p className="font-semibold text-white group-hover:text-[#6DF8FB]">
+                    {request.user.name}
+                  </p>
+                  <p className="mt-1 text-[10px] text-slate-400">
+                    {request.user.role}
+                    {request.user.contact ? ` · ${request.user.contact}` : ""}
+                  </p>
+                </td>
+                <td className="px-4 py-3.5 text-right font-medium tabular-nums text-slate-200">
+                  {request.coins.toLocaleString("en-US")}
+                </td>
+                <td className="px-4 py-3.5 text-right font-bold tabular-nums text-white">
+                  {formatBdt(request.amount)}
+                </td>
+                <td className="px-4 py-3.5 text-slate-200">{formatMethod(request.method)}</td>
+                <td className="px-4 py-3.5 font-mono text-slate-200">{request.accountNumber}</td>
+                <td className="whitespace-nowrap px-4 py-3.5 text-slate-300">
+                  {formatDateTime(request.createdAt, "dd MMM, HH:mm")}
+                </td>
+                <td className="px-4 py-3.5">
+                  <span
+                    className={`inline-flex rounded-full border px-2.5 py-1 text-[10px] font-semibold ${STATUS_STYLE[request.status]}`}
+                  >
+                    {request.status}
+                  </span>
+                </td>
+                <td className="px-4 py-3.5 text-right">
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onReview(request);
+                    }}
+                    className="rounded-full bg-[#6DF8FB] px-3 py-1.5 text-[10px] font-bold text-[#130538] hover:bg-[#6DF8FB]/90"
+                  >
+                    {request.status === "pending" ? "Review" : "View"}
+                  </button>
                 </td>
               </tr>
-            ) : (
-              requests.map((request) => (
-                <tr
-                  key={request.id}
-                  onClick={() => onReview(request)}
-                  className="hover:bg-[#2A1A50]/40 transition-colors cursor-pointer group"
-                >
-                  <td className="py-4 px-4">
-                    <div className="font-bold text-white group-hover:text-[#6DF8FB] transition-colors">
-                      {request.requesterName}
-                    </div>
-                    <div className="mt-1 text-[11px] text-slate-400">
-                      <span className="font-semibold text-slate-300">{ROLE_LABEL[request.role]}</span>
-                      <span className="mx-1.5 text-slate-600">·</span>
-                      <span className="font-mono">{request.requesterCode}</span>
-                    </div>
-                  </td>
-                  <td className="py-4 px-4">
-                    <div className="font-bold text-white">{formatBdt(request.amountBdt)}</div>
-                    <div className="mt-1">
-                      <DiamondAmount amount={request.diamonds} size="sm" showExact />
-                    </div>
-                  </td>
-                  <td className="py-4 px-4 text-slate-200">{CHANNEL_LABEL[request.channel]}</td>
-                  <td className="py-4 px-4 font-mono text-slate-200">{request.accountNumber}</td>
-                  <td className="py-4 px-4 text-slate-300 whitespace-nowrap">
-                    {formatDateTime(request.requestedAt, "dd MMM, HH:mm")}
-                  </td>
-                  <td className="py-4 px-4">
-                    <span
-                      className={`inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${STATUS_STYLE[request.status]}`}
-                    >
-                      {STATUS_LABEL[request.status]}
-                    </span>
-                  </td>
-                  <td className="py-4 px-4 text-right">
-                    <button
-                      type="button"
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        onReview(request);
-                      }}
-                      className="px-3 py-1.5 rounded-full text-[11px] font-bold text-[#130538] bg-[#6DF8FB] hover:bg-[#6DF8FB]/90 cursor-pointer"
-                    >
-                      Review
-                    </button>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+            ))
+          )}
+        </tbody>
+      </table>
     </div>
-  );
-};
+  </div>
+);

@@ -46,6 +46,7 @@ const sortOptions: DashboardUserListFilters["sortBy"][] = [
   "createdAt",
   "name",
   "coins",
+  "diamonds",
   "level",
 ];
 
@@ -177,6 +178,7 @@ export function UserFilterBar({
               <SelectItem value="createdAt">Date joined</SelectItem>
               <SelectItem value="name">Name</SelectItem>
               <SelectItem value="coins">Coin balance</SelectItem>
+              <SelectItem value="diamonds">Diamond balance</SelectItem>
               <SelectItem value="level">Level</SelectItem>
             </SelectContent>
           </Select>

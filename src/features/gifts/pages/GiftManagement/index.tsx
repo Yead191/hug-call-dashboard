@@ -33,6 +33,7 @@ import { useNavigate } from "react-router-dom";
 import { getGiftAssetUrl } from "../../utils";
 import { AppGiftPreview } from "../../components/AppGiftPreview";
 import { CategoryFormDialog } from "../../components/CategoryFormDialog";
+import { GiftCommissionSettings } from "../../components/GiftCommissionSettings";
 
 type GiftManagementTab = "categories" | "preview";
 type CategoryStatusFilter = "all" | "active" | "hidden";
@@ -215,6 +216,8 @@ export function GiftManagementPage() {
           detail="Maximum 6 gifts per category"
         />
       </section>
+
+      <GiftCommissionSettings />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="inline-flex w-fit rounded-xl border border-[#362168] bg-[#1F1142] p-1">
