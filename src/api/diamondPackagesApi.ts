@@ -39,6 +39,11 @@ export const diamondPackagesApi = baseApi.injectEndpoints({
         ...(result?.data.map(({ _id }) => ({ type: API_TAGS.CoinPackage, id: _id })) ?? []),
       ],
     }),
+    getCoinPackage: builder.query<CoinPackage, string>({
+      query: (id) => `/package/${encodeURIComponent(id)}`,
+      transformResponse: (response: ApiResponse<CoinPackage>) => response.data,
+      providesTags: (_result, _error, id) => [{ type: API_TAGS.CoinPackage, id }],
+    }),
     createCoinPackage: builder.mutation<CoinPackage, CoinPackageInput>({
       query: (body) => ({ url: "/package", method: "POST", body }),
       transformResponse: (response: ApiResponse<CoinPackage>) => response.data,
@@ -75,6 +80,7 @@ export const diamondPackagesApi = baseApi.injectEndpoints({
 export const {
   useGetDiamondPackagesQuery,
   useGetCoinPackagesQuery,
+  useGetCoinPackageQuery,
   useCreateCoinPackageMutation,
   useUpdateCoinPackageMutation,
   useDeleteCoinPackageMutation,

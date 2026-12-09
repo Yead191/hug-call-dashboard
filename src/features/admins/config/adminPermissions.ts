@@ -14,7 +14,7 @@ export const PERMISSION_OPTIONS: AdminPermissionOption[] = [
   { key: ROUTES.GAMES, label: "Games" },
   { key: ROUTES.GIFTS, label: "Gifts" },
   { key: ROUTES.PUSH_NOTIFICATIONS, label: "Push Notifications" },
-  { key: ROUTES.DIAMOND_PACKAGES, label: "Coin Packages" },
+  { key: ROUTES.DIAMOND_PACKAGES, label: "Diamond Packages" },
   { key: ROUTES.BUY_REQUESTS, label: "Buy Requests" },
   { key: ROUTES.WITHDRAWALS, label: "Withdrawals" },
   { key: ROUTES.REPORTS, label: "Reports" },

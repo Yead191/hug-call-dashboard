@@ -42,8 +42,8 @@ export const BuyRequestStatsCards: React.FC<BuyRequestStatsCardsProps> = ({
       iconBg: "bg-emerald-600/20 border-emerald-500/30",
     },
     {
-      tab: "REJECTED",
-      label: "Rejected",
+      tab: "FAILED",
+      label: "Failed",
       icon: XCircle,
       iconColor: "text-rose-300",
       iconBg: "bg-rose-600/20 border-rose-500/30",

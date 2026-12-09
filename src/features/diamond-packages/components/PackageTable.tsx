@@ -30,8 +30,8 @@ export function PackageTable({
         <table className="w-full min-w-[790px] border-collapse text-left text-xs">
           <thead>
             <tr className="border-b border-[#362168] bg-[#130538]/70 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500">
-              <th className="px-5 py-4">Coin package</th>
-              <th className="px-4 py-4 text-right">Price</th>
+              <th className="px-5 py-4">Diamond package</th>
+              <th className="px-4 py-4 text-right">Amount due</th>
               <th className="px-4 py-4">Discount</th>
               <th className="px-4 py-4">Store status</th>
               <th className="px-4 py-4">Created</th>
@@ -56,16 +56,23 @@ export function PackageTable({
                 <tr key={pkg._id} className="transition-colors hover:bg-white/[0.025]">
                   <td className="px-5 py-4">
                     <p className="text-sm font-bold tabular-nums text-white">
-                      {new Intl.NumberFormat("en-US").format(pkg.quantity)} coins
+                      {new Intl.NumberFormat("en-US").format(pkg.quantity)} diamonds
                     </p>
                     <p className="mt-1 font-mono text-[10px] text-slate-500">
                       ID · {pkg._id.slice(-8)}
                     </p>
                   </td>
                   <td className="px-4 py-4 text-right">
-                    <span className="font-semibold tabular-nums text-white">
-                      {formatCoinPackagePrice(pkg.price)}
-                    </span>
+                    <p className="font-semibold tabular-nums text-white">
+                      {formatCoinPackagePrice(
+                        pkg.price * (1 - (pkg.disCountPercentage ?? 0) / 100)
+                      )}
+                    </p>
+                    {(pkg.disCountPercentage ?? 0) > 0 && (
+                      <p className="mt-1 text-[10px] tabular-nums text-slate-500 line-through">
+                        {formatCoinPackagePrice(pkg.price)}
+                      </p>
+                    )}
                   </td>
                   <td className="px-4 py-4">
                     {pkg.disCountPercentage != null && pkg.disCountPercentage > 0 ? (
@@ -81,7 +88,7 @@ export function PackageTable({
                       type="button"
                       role="switch"
                       aria-checked={pkg.isActive}
-                      aria-label={`${pkg.isActive ? "Hide" : "Show"} ${pkg.quantity} coin package`}
+                      aria-label={`${pkg.isActive ? "Hide" : "Show"} ${pkg.quantity} diamond package`}
                       disabled={Boolean(togglingId)}
                       onClick={() => onToggleStatus(pkg)}
                       className="inline-flex items-center gap-2 rounded-lg px-1 py-1 disabled:cursor-not-allowed disabled:opacity-60"
@@ -116,7 +123,7 @@ export function PackageTable({
                       <DropdownMenu.Trigger asChild>
                         <button
                           type="button"
-                          aria-label={`Actions for ${pkg.quantity} coin package`}
+                          aria-label={`Actions for ${pkg.quantity} diamond package`}
                           className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#362168] bg-[#130538] text-slate-300 transition-colors hover:border-[#6DF8FB]/40 hover:text-[#6DF8FB]"
                         >
                           <MoreHorizontal className="h-4 w-4" />

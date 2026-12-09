@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { LoaderCircle, RefreshCw, Search, X } from "lucide-react";
 import { toast } from "sonner";
@@ -46,6 +46,10 @@ export const WithdrawalListPage: React.FC = () => {
   const requestedLimit = positiveInteger(searchParams.get("limit"), DEFAULT_PAGE_SIZE);
   const limit = PAGE_SIZE_OPTIONS.includes(requestedLimit) ? requestedLimit : DEFAULT_PAGE_SIZE;
   const userId = searchParams.get("user")?.trim() ?? "";
+
+  useEffect(() => {
+    setUserDraft(userId);
+  }, [userId]);
 
   const query = useGetWithdrawalsQuery({
     status: statusForTab(selectedTab),

@@ -8,6 +8,8 @@ import {
   BuyRequestStatus,
   formatBdt,
   getPaymentPackageName,
+  getPaymentMethodLabel,
+  getPaymentMethodPhone,
   getPaymentUserName,
 } from "../types/buyRequest.types";
 
@@ -25,7 +27,7 @@ export const BuyRequestReviewModal: React.FC<BuyRequestReviewModalProps> = ({
   onReview,
 }) => {
   const [note, setNote] = useState("");
-  const [copied, setCopied] = useState<"phone" | "transaction" | null>(null);
+  const [copied, setCopied] = useState<"paidTo" | "paidFrom" | "transaction" | null>(null);
 
   useEffect(() => {
     setNote("");
@@ -35,7 +37,7 @@ export const BuyRequestReviewModal: React.FC<BuyRequestReviewModalProps> = ({
   if (!request) return null;
 
   const pending = request.paymentStatus === "pending";
-  const copyValue = async (value: string, key: "phone" | "transaction") => {
+  const copyValue = async (value: string, key: "paidTo" | "paidFrom" | "transaction") => {
     try {
       await navigator.clipboard.writeText(value);
       setCopied(key);
@@ -46,7 +48,11 @@ export const BuyRequestReviewModal: React.FC<BuyRequestReviewModalProps> = ({
     }
   };
 
-  const userEmail = typeof request.user === "string" ? "" : request.user.email;
+  const user =
+    typeof request.user === "string"
+      ? { email: "", contact: "" }
+      : request.user;
+  const paymentMethodPhone = getPaymentMethodPhone(request.paymentMethod);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
@@ -84,6 +90,12 @@ export const BuyRequestReviewModal: React.FC<BuyRequestReviewModalProps> = ({
               Payment details
             </h4>
             <div className="text-2xl font-bold text-white">{formatBdt(request.amount)}</div>
+            <p className="text-[11px] text-slate-400">
+              Package price {formatBdt(request.packagePrice)}
+              {request.disCountPercentage > 0
+                ? ` · ${request.disCountPercentage}% discount`
+                : ""}
+            </p>
             <CopyRow
               label="Transaction ID"
               value={request.transactionId}
@@ -91,13 +103,19 @@ export const BuyRequestReviewModal: React.FC<BuyRequestReviewModalProps> = ({
               onCopy={() => void copyValue(request.transactionId, "transaction")}
             />
             <CopyRow
-              label="Payment received phone"
+              label={`Paid to · ${getPaymentMethodLabel(request.paymentMethod)}`}
+              value={paymentMethodPhone}
+              copied={copied === "paidTo"}
+              onCopy={() => void copyValue(paymentMethodPhone, "paidTo")}
+            />
+            <CopyRow
+              label="Paid from"
               value={request.paymentReceivedPhoneNumber}
-              copied={copied === "phone"}
-              onCopy={() => void copyValue(request.paymentReceivedPhoneNumber, "phone")}
+              copied={copied === "paidFrom"}
+              onCopy={() => void copyValue(request.paymentReceivedPhoneNumber, "paidFrom")}
             />
             <p className="text-[11px] text-slate-500">
-              Submitted {formatDateTime(request.createdAt, "dd MMM yyyy, HH:mm")}
+              Submitted {formatDateTime(request.paymentDate, "dd MMM yyyy, HH:mm")}
             </p>
           </section>
 
@@ -107,7 +125,8 @@ export const BuyRequestReviewModal: React.FC<BuyRequestReviewModalProps> = ({
             </h4>
             <div>
               <p className="font-bold text-white">{getPaymentUserName(request)}</p>
-              {userEmail && <p className="mt-0.5 text-xs text-slate-400">{userEmail}</p>}
+              {user.email && <p className="mt-0.5 text-xs text-slate-400">{user.email}</p>}
+              {user.contact && <p className="mt-0.5 text-xs text-slate-400">{user.contact}</p>}
             </div>
             <p className="text-sm text-slate-300">{getPaymentPackageName(request)}</p>
             <DiamondAmount amount={request.quantity} size="lg" showExact />
@@ -129,6 +148,9 @@ export const BuyRequestReviewModal: React.FC<BuyRequestReviewModalProps> = ({
                 placeholder="e.g. bKash transaction verified"
                 className="w-full resize-none rounded-xl border border-[#362168] bg-[#130538] px-3.5 py-2.5 text-sm text-white outline-none placeholder:text-slate-500 focus:border-[#6DF8FB]/60"
               />
+              <span className="block text-right text-[10px] text-slate-500">
+                {note.length}/500
+              </span>
             </label>
             <div className="flex flex-col-reverse justify-end gap-2 border-t border-[#362168] pt-4 sm:flex-row">
               <button
@@ -157,6 +179,9 @@ export const BuyRequestReviewModal: React.FC<BuyRequestReviewModalProps> = ({
                 ? ` · ${formatDateTime(request.reviewedAt, "dd MMM yyyy, HH:mm")}`
                 : ""}
             </p>
+            {request.reviewedBy?.name && (
+              <p className="mt-1 text-slate-400">Reviewed by {request.reviewedBy.name}</p>
+            )}
             {request.reviewNote && <p className="mt-1 text-slate-400">{request.reviewNote}</p>}
           </div>
         )}
@@ -181,8 +206,9 @@ function CopyRow({
       <p className="text-[11px] text-slate-500">{label}</p>
       <button
         type="button"
+        disabled={!value}
         onClick={onCopy}
-        className="mt-1 inline-flex items-center gap-2 break-all text-left font-mono text-sm text-white hover:text-[#6DF8FB]"
+        className="mt-1 inline-flex items-center gap-2 break-all text-left font-mono text-sm text-white hover:text-[#6DF8FB] disabled:cursor-not-allowed disabled:text-slate-500"
       >
         {value || "—"}
         {copied ? <Check className="h-3.5 w-3.5 shrink-0 text-emerald-400" /> : <Copy className="h-3.5 w-3.5 shrink-0 text-slate-500" />}

@@ -24,7 +24,7 @@ export interface AdminWithdrawalRequest {
   reviewedBy?: { _id: string; name: string } | null;
   reviewedAt?: string | null;
   payoutTransactionId?: string | null;
-  note?: string | null;
+  reviewNote?: string | null;
   createdAt: string;
 }
 

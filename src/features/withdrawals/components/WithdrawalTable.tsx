@@ -36,23 +36,24 @@ function formatMethod(method: string): string {
 export const WithdrawalTable: React.FC<WithdrawalTableProps> = ({ requests, onReview }) => (
   <div className="overflow-hidden rounded-2xl border border-[#362168] bg-[#1F1142] shadow-xl">
     <div className="min-h-[320px] overflow-x-auto">
-      <table className="w-full min-w-[900px] border-collapse text-left text-xs">
+      <table className="w-full min-w-[1450px] border-collapse text-left text-xs">
         <thead>
           <tr className="border-b border-[#362168] bg-[#2A1A50]/70 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
             <th className="px-4 py-3.5">User</th>
             <th className="px-4 py-3.5 text-right">Coins</th>
-            <th className="px-4 py-3.5 text-right">Amount to send</th>
-            <th className="px-4 py-3.5">Method</th>
-            <th className="px-4 py-3.5">Account number</th>
-            <th className="px-4 py-3.5">Requested</th>
+            <th className="px-4 py-3.5 text-right">Taka to send</th>
+            <th className="px-4 py-3.5">Send to</th>
+            <th className="px-4 py-3.5">Date</th>
             <th className="px-4 py-3.5">Status</th>
+            <th className="px-4 py-3.5">Reviewed by</th>
+            <th className="px-4 py-3.5">Payout TrxID</th>
             <th className="px-4 py-3.5 text-right"> </th>
           </tr>
         </thead>
         <tbody className="divide-y divide-[#362168]/60">
           {requests.length === 0 ? (
             <tr>
-              <td colSpan={8} className="py-16 text-center">
+              <td colSpan={9} className="py-16 text-center">
                 <div className="flex flex-col items-center gap-2">
                   <Inbox className="h-10 w-10 text-slate-500" />
                   <p className="text-base font-bold text-slate-300">No withdrawal requests</p>
@@ -73,7 +74,10 @@ export const WithdrawalTable: React.FC<WithdrawalTableProps> = ({ requests, onRe
                   </p>
                   <p className="mt-1 text-[10px] text-slate-400">
                     {request.user.role}
-                    {request.user.contact ? ` · ${request.user.contact}` : ""}
+                    {request.user.email ? ` · ${request.user.email}` : ""}
+                  </p>
+                  <p className="mt-1 font-mono text-[10px] text-slate-600">
+                    {request.user._id}
                   </p>
                 </td>
                 <td className="px-4 py-3.5 text-right font-medium tabular-nums text-slate-200">
@@ -82,16 +86,38 @@ export const WithdrawalTable: React.FC<WithdrawalTableProps> = ({ requests, onRe
                 <td className="px-4 py-3.5 text-right font-bold tabular-nums text-white">
                   {formatBdt(request.amount)}
                 </td>
-                <td className="px-4 py-3.5 text-slate-200">{formatMethod(request.method)}</td>
-                <td className="px-4 py-3.5 font-mono text-slate-200">{request.accountNumber}</td>
+                <td className="px-4 py-3.5">
+                  <p className="font-medium text-slate-200">{formatMethod(request.method)}</p>
+                  <p className="mt-1 font-mono text-[10px] text-slate-400">
+                    {request.accountNumber}
+                  </p>
+                </td>
                 <td className="whitespace-nowrap px-4 py-3.5 text-slate-300">
-                  {formatDateTime(request.createdAt, "dd MMM, HH:mm")}
+                  {formatDateTime(request.createdAt, "dd MMM yyyy, HH:mm")}
                 </td>
                 <td className="px-4 py-3.5">
-                  <span
-                    className={`inline-flex rounded-full border px-2.5 py-1 text-[10px] font-semibold ${STATUS_STYLE[request.status]}`}
-                  >
+                  <span className={`inline-flex rounded-full border px-2.5 py-1 text-[10px] font-semibold ${STATUS_STYLE[request.status]}`}>
                     {request.status}
+                  </span>
+                </td>
+                <td className="max-w-[200px] px-4 py-3.5">
+                  <p className="truncate font-medium text-slate-200">
+                    {request.reviewedBy?.name ?? "—"}
+                  </p>
+                  {request.reviewedAt && (
+                    <p className="mt-1 text-[10px] text-slate-500">
+                      {formatDateTime(request.reviewedAt, "dd MMM yyyy, HH:mm")}
+                    </p>
+                  )}
+                  {request.reviewNote && (
+                    <p className="mt-1 truncate text-[10px] text-slate-400" title={request.reviewNote}>
+                      {request.reviewNote}
+                    </p>
+                  )}
+                </td>
+                <td className="max-w-[200px] px-4 py-3.5 font-mono text-[11px] text-slate-300">
+                  <span className="block truncate" title={request.payoutTransactionId ?? undefined}>
+                    {request.payoutTransactionId || "—"}
                   </span>
                 </td>
                 <td className="px-4 py-3.5 text-right">

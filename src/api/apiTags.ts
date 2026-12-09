@@ -16,6 +16,7 @@ export const API_TAGS = {
   GiftCategory: "GiftCategory",
   Gift: "Gift",
   BuyRequest: "BuyRequest",
+  PaymentMethod: "PaymentMethod",
   Withdrawal: "Withdrawal",
   Transaction: "Transaction",
   Report: "Report",

@@ -85,6 +85,16 @@ export function formatCoinPackagePrice(amount: number): string {
   return `৳${new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(amount)}`;
 }
 
+export function hasStandardDiamondRate(priceBdt: number, diamonds: number): boolean {
+  return (
+    Number.isFinite(priceBdt) &&
+    Number.isFinite(diamonds) &&
+    priceBdt > 0 &&
+    diamonds >= 1 &&
+    Math.abs(diamonds - priceBdt * 100) < 0.000001
+  );
+}
+
 export function getSalePriceBdt(
   priceBdt: number,
   discountType: DiscountType,

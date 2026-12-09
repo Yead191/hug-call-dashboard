@@ -50,7 +50,10 @@ export const ROLE_LABEL: Record<WithdrawalRole, string> = {
 };
 
 export function formatBdt(amount: number): string {
-  return `৳${Math.round(amount).toLocaleString("en-US")}`;
+  if (!Number.isFinite(amount)) return "৳—";
+  return `৳${new Intl.NumberFormat("en-US", {
+    maximumFractionDigits: 2,
+  }).format(amount)}`;
 }
 
 export function takaForDiamonds(diamonds: number, settings: WithdrawalSettings): number {

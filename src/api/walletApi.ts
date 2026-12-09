@@ -10,9 +10,14 @@ export interface WalletSettings {
 
 export interface WithdrawalMinimumSettings {
   minCoins: number;
-  updatedBy?: { _id: string; name: string } | null;
+  methods: string[];
+  updatedBy?: { _id: string; name: string } | string | null;
   updatedAt?: string;
 }
+
+export type WithdrawalSettingsUpdate =
+  | { minCoins: number; methods?: string[] }
+  | { methods: string[]; minCoins?: number };
 
 type WalletSettingsResponse = ApiResponse<WalletSettings>;
 type WithdrawalMinimumResponse = ApiResponse<WithdrawalMinimumSettings>;
@@ -43,7 +48,7 @@ export const walletApi = baseApi.injectEndpoints({
     }),
     updateWithdrawalMinimumSettings: builder.mutation<
       WithdrawalMinimumSettings,
-      Pick<WithdrawalMinimumSettings, "minCoins">
+      WithdrawalSettingsUpdate
     >({
       query: (body) => ({
         url: "/withdrawals/settings",

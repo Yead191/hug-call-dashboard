@@ -32,11 +32,11 @@ export function PackageDeleteDialog({
               </span>
               <div>
                 <Dialog.Title className="text-base font-bold text-white">
-                  Delete coin package?
+                  Delete diamond package?
                 </Dialog.Title>
                 <Dialog.Description className="mt-1 text-xs leading-relaxed text-slate-400">
                   {packageToDelete
-                    ? `${new Intl.NumberFormat("en-US").format(packageToDelete.quantity)} coins · ${packageToDelete._id.slice(-8)}`
+                    ? `${new Intl.NumberFormat("en-US").format(packageToDelete.quantity)} diamonds · ${packageToDelete._id.slice(-8)}`
                     : "Choose whether to permanently delete or hide this package."}
                   {" "}This removes the package for good. Hide it instead?
                 </Dialog.Description>

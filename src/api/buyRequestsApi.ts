@@ -10,6 +10,7 @@ export interface PaymentUserRef {
   email?: string;
   contact?: string;
   profile?: string | null;
+  role?: string;
 }
 
 export interface PaymentPackageRef {
@@ -17,18 +18,31 @@ export interface PaymentPackageRef {
   name?: string;
   quantity?: number;
   price?: number;
+  disCountPercentage?: number;
+  isActive?: boolean;
+}
+
+export interface PaymentMethodRef {
+  _id?: string;
+  name?: string;
+  label?: string;
+  phoneNumber?: string;
+  isActive?: boolean;
 }
 
 export interface PaymentAdminRequest {
   _id: string;
   user: PaymentUserRef | string;
   package: PaymentPackageRef | string;
+  paymentMethod: PaymentMethodRef | string;
+  packagePrice: number;
+  disCountPercentage: number;
   amount: number;
   quantity: number;
   transactionId: string;
   paymentReceivedPhoneNumber: string;
   paymentStatus: PaymentStatus;
-  createdAt: string;
+  paymentDate: string;
   reviewedBy?: { _id: string; name: string } | null;
   reviewedAt?: string | null;
   reviewNote?: string | null;
@@ -48,6 +62,9 @@ export interface PaymentAdminPage {
 
 export interface PaymentAdminQuery {
   paymentStatus?: PaymentStatus;
+  searchTerm?: string;
+  user?: string;
+  paymentMethod?: string;
   page: number;
   limit: number;
 }

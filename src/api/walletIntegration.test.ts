@@ -60,7 +60,7 @@ describe("Wallet API integration", () => {
         return jsonResponse({ balance: 1500 });
       }
       if (url.pathname.endsWith("/withdrawals/settings")) {
-        return jsonResponse({ minCoins: 5000 });
+        return jsonResponse({ minCoins: 5000, methods: ["bkash", "nagad"] });
       }
       return jsonResponse({ commissionPercent: 25 });
     }) as typeof fetch;
@@ -73,6 +73,13 @@ describe("Wallet API integration", () => {
       .unwrap();
     await store
       .dispatch(walletApi.endpoints.updateWithdrawalMinimumSettings.initiate({ minCoins: 5000 }))
+      .unwrap();
+    await store
+      .dispatch(
+        walletApi.endpoints.updateWithdrawalMinimumSettings.initiate({
+          methods: ["bkash", "nagad", "cellfin"],
+        })
+      )
       .unwrap();
     await store
       .dispatch(
@@ -89,11 +96,13 @@ describe("Wallet API integration", () => {
     expect(calls.map(({ path, method }) => [path, method])).toEqual([
       ["/api/v1/wallet/settings", "PATCH"],
       ["/api/v1/withdrawals/settings", "PATCH"],
+      ["/api/v1/withdrawals/settings", "PATCH"],
       ["/api/v1/wallet/admin/credit", "POST"],
     ]);
     expect(calls[0].body).toEqual({ commissionPercent: 25 });
     expect(calls[1].body).toEqual({ minCoins: 5000 });
-    expect(calls[2]).toMatchObject({
+    expect(calls[2].body).toEqual({ methods: ["bkash", "nagad", "cellfin"] });
+    expect(calls[3]).toMatchObject({
       authorization: "Bearer test-access",
       body: {
         userId: "user-1",
@@ -132,6 +141,9 @@ describe("Wallet API integration", () => {
     const payments = store.dispatch(
       buyRequestsApi.endpoints.getBuyRequests.initiate({
         paymentStatus: "pending",
+        searchTerm: "BKX9",
+        user: "user-1",
+        paymentMethod: "method-1",
         page: 1,
         limit: 10,
       })
@@ -171,6 +183,9 @@ describe("Wallet API integration", () => {
 
     expect(calls[0].url.pathname).toBe("/api/v1/payment/admin");
     expect(calls[0].url.searchParams.get("paymentStatus")).toBe("pending");
+    expect(calls[0].url.searchParams.get("searchTerm")).toBe("BKX9");
+    expect(calls[0].url.searchParams.get("user")).toBe("user-1");
+    expect(calls[0].url.searchParams.get("paymentMethod")).toBe("method-1");
     expect(calls[0].url.searchParams.get("limit")).toBe("10");
     expect(calls[1]).toMatchObject({
       method: "PATCH",

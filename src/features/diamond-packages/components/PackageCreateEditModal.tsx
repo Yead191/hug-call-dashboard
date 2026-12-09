@@ -6,7 +6,10 @@ import type {
   CoinPackage,
   CoinPackageInput,
 } from "../types/diamondPackage.types";
-import { formatCoinPackagePrice } from "../types/diamondPackage.types";
+import {
+  formatCoinPackagePrice,
+  hasStandardDiamondRate,
+} from "../types/diamondPackage.types";
 import { normalizeApiError } from "@/api/apiError";
 
 interface PackageCreateEditModalProps {
@@ -20,6 +23,7 @@ interface FormErrors {
   quantity?: string;
   price?: string;
   disCountPercentage?: string;
+  rate?: string;
   form?: string;
 }
 
@@ -98,23 +102,30 @@ function PackageForm({
     quantity !== "" &&
     price !== "" &&
     Number.isFinite(quantityValue) &&
-    quantityValue >= 0 &&
+    Number.isInteger(quantityValue) &&
+    quantityValue >= 1 &&
     Number.isFinite(priceValue) &&
     priceValue >= 0;
-  const originalPrice =
-    previewReady &&
-    discountValue != null &&
-    discountValue > 0 &&
-    discountValue < 100
-      ? priceValue / (1 - discountValue / 100)
+  const payablePrice =
+    previewReady && discountValue != null && discountValue > 0
+      ? priceValue * (1 - discountValue / 100)
+      : priceValue;
+  const rateError =
+    previewReady && !hasStandardDiamondRate(priceValue, quantityValue)
+      ? "Keep the standard rate: 100 taka for every 10,000 diamonds."
       : undefined;
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const nextErrors: FormErrors = {};
 
-    if (quantity.trim() === "" || !Number.isFinite(quantityValue) || quantityValue < 0) {
-      nextErrors.quantity = "Enter a quantity of 0 or more.";
+    if (
+      quantity.trim() === "" ||
+      !Number.isFinite(quantityValue) ||
+      !Number.isInteger(quantityValue) ||
+      quantityValue < 1
+    ) {
+      nextErrors.quantity = "Enter a whole number of at least 1 diamond.";
     }
     if (price.trim() === "" || !Number.isFinite(priceValue) || priceValue < 0) {
       nextErrors.price = "Enter a price of 0 or more.";
@@ -125,6 +136,7 @@ function PackageForm({
     ) {
       nextErrors.disCountPercentage = "Discount must be between 0 and 100.";
     }
+    if (rateError) nextErrors.rate = rateError;
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
       return;
@@ -161,10 +173,10 @@ function PackageForm({
               </span>
               <div>
                 <Dialog.Title className="text-lg font-bold text-white">
-                  {isEdit ? "Edit coin package" : "Create coin package"}
+                  {isEdit ? "Edit diamond package" : "Create diamond package"}
                 </Dialog.Title>
                 <Dialog.Description className="mt-1 text-xs text-slate-400">
-                  Configure the exact quantity, final price, discount and app-store visibility.
+                  Configure diamonds, package price, discount and app-store visibility.
                 </Dialog.Description>
               </div>
             </div>
@@ -182,22 +194,30 @@ function PackageForm({
           <form onSubmit={(event) => void submit(event)} className="mt-5 grid gap-6 lg:grid-cols-5">
             <div className="space-y-4 lg:col-span-3">
               <label className="block space-y-1.5">
-                <span className="text-xs font-semibold text-slate-300">Coins <span className="text-rose-300">*</span></span>
+                <span className="text-xs font-semibold text-slate-300">Diamonds <span className="text-rose-300">*</span></span>
                 <input
                   type="number"
-                  min={0}
-                  step="any"
+                  min={1}
+                  step={1}
                   value={quantity}
                   onChange={(event) => {
                     setQuantity(event.target.value);
-                    setErrors((current) => ({ ...current, quantity: undefined, form: undefined }));
+                    setErrors((current) => ({
+                      ...current,
+                      quantity: undefined,
+                      rate: undefined,
+                      form: undefined,
+                    }));
                   }}
                   aria-invalid={Boolean(errors.quantity)}
                   className={inputClass}
-                  placeholder="1000"
+                  placeholder="10000"
                   required
                 />
                 {errors.quantity && <span className="block text-[11px] text-rose-300">{errors.quantity}</span>}
+                {(errors.rate || rateError) && (
+                  <span className="block text-[11px] text-rose-300">{errors.rate || rateError}</span>
+                )}
               </label>
 
               <label className="block space-y-1.5">
@@ -209,15 +229,22 @@ function PackageForm({
                   value={price}
                   onChange={(event) => {
                     setPrice(event.target.value);
-                    setErrors((current) => ({ ...current, price: undefined, form: undefined }));
+                    setErrors((current) => ({
+                      ...current,
+                      price: undefined,
+                      rate: undefined,
+                      form: undefined,
+                    }));
                   }}
                   aria-invalid={Boolean(errors.price)}
                   className={inputClass}
-                  placeholder="99"
+                  placeholder="100"
                   required
                 />
                 {errors.price && <span className="block text-[11px] text-rose-300">{errors.price}</span>}
-                <span className="block text-[10px] text-slate-500">The configured price is sent to the app.</span>
+                <span className="block text-[10px] text-slate-500">
+                  Standard rate: 100 taka = 10,000 diamonds. Discount is applied to this price.
+                </span>
               </label>
 
               <label className="block space-y-1.5">
@@ -287,17 +314,15 @@ function PackageForm({
                   <p className="mt-4 text-xl font-bold text-white">
                     {previewReady ? new Intl.NumberFormat("en-US").format(quantityValue) : "—"}
                   </p>
-                  <p className="text-xs font-medium text-slate-400">coins</p>
+                  <p className="text-xs font-medium text-slate-400">diamonds</p>
                   <p className="mt-4 text-2xl font-bold text-[#6DF8FB]">
-                    {previewReady ? formatCoinPackagePrice(priceValue) : "৳—"}
+                    {previewReady ? formatCoinPackagePrice(payablePrice) : "৳—"}
                   </p>
                   {discountValue != null && discountValue > 0 && (
                     <div className="mt-1 flex items-center gap-2 text-xs">
-                      {originalPrice != null && (
-                        <span className="text-slate-500 line-through">
-                          {formatCoinPackagePrice(originalPrice)}
-                        </span>
-                      )}
+                      <span className="text-slate-500 line-through">
+                        {formatCoinPackagePrice(priceValue)}
+                      </span>
                       <span className="rounded-full border border-amber-400/20 bg-amber-400/10 px-2 py-0.5 font-semibold text-amber-200">
                         {discountValue}% off
                       </span>
@@ -312,7 +337,7 @@ function PackageForm({
                   </span>
                 </div>
                 <p className="mt-3 text-[10px] leading-relaxed text-slate-500">
-                  Discount preview estimates the original price from the configured final price.
+                  The shown price reflects the configured discount.
                 </p>
               </div>
             </aside>

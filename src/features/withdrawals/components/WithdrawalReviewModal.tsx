@@ -31,11 +31,13 @@ export const WithdrawalReviewModal: React.FC<WithdrawalReviewModalProps> = ({
   const [payoutTransactionId, setPayoutTransactionId] = useState("");
   const [note, setNote] = useState("");
   const [copied, setCopied] = useState(false);
+  const [noteError, setNoteError] = useState("");
 
   useEffect(() => {
     setPayoutTransactionId("");
     setNote("");
     setCopied(false);
+    setNoteError("");
   }, [request?._id]);
 
   if (!request) return null;
@@ -50,6 +52,13 @@ export const WithdrawalReviewModal: React.FC<WithdrawalReviewModalProps> = ({
     } catch {
       toast.error("Could not copy to clipboard.");
     }
+  };
+  const reject = () => {
+    if (!note.trim()) {
+      setNoteError("Enter a reason so the user knows why this request was rejected.");
+      return;
+    }
+    onReview(request, "rejected", { note: note.trim() });
   };
 
   return (
@@ -133,12 +142,15 @@ export const WithdrawalReviewModal: React.FC<WithdrawalReviewModalProps> = ({
                     ? ` · ${formatDateTime(request.reviewedAt, "dd MMM yyyy, HH:mm")}`
                     : ""}
                 </p>
+                {request.reviewedBy?.name && (
+                  <p className="text-slate-400">Reviewed by {request.reviewedBy.name}</p>
+                )}
                 {request.payoutTransactionId && (
                   <p className="break-all font-mono text-slate-400">
                     Payout ref: {request.payoutTransactionId}
                   </p>
                 )}
-                {request.note && <p className="text-slate-400">{request.note}</p>}
+                {request.reviewNote && <p className="text-slate-400">{request.reviewNote}</p>}
               </div>
             )}
           </section>
@@ -148,30 +160,44 @@ export const WithdrawalReviewModal: React.FC<WithdrawalReviewModalProps> = ({
           <div className="mt-5 space-y-3">
             <label className="block space-y-1.5">
               <span className="text-xs font-semibold text-slate-300">
-                Payout transaction ID <span className="text-slate-500">(optional)</span>
+                Payout transaction ID <span className="text-slate-500">(optional, max 100)</span>
               </span>
               <input
                 value={payoutTransactionId}
                 maxLength={100}
                 onChange={(event) => setPayoutTransactionId(event.target.value)}
+                placeholder="Reference from the payout provider"
                 className="h-10 w-full rounded-xl border border-[#362168] bg-[#130538] px-3.5 text-sm text-white outline-none focus:border-[#6DF8FB]/60"
               />
+              <span className="block text-right text-[10px] text-slate-500">
+                {payoutTransactionId.length}/100
+              </span>
             </label>
             <label className="block space-y-1.5">
-              <span className="text-xs font-semibold text-slate-300">Review note (optional)</span>
+              <span className="text-xs font-semibold text-slate-300">
+                Review note / rejection reason{" "}
+                <span className="text-slate-500">(required to reject)</span>
+              </span>
               <textarea
                 value={note}
                 maxLength={500}
                 rows={3}
-                onChange={(event) => setNote(event.target.value)}
-                className="w-full resize-none rounded-xl border border-[#362168] bg-[#130538] px-3.5 py-2.5 text-sm text-white outline-none focus:border-[#6DF8FB]/60"
+                onChange={(event) => {
+                  setNote(event.target.value);
+                  if (event.target.value.trim()) setNoteError("");
+                }}
+                placeholder="Required when rejecting a withdrawal"
+                aria-invalid={Boolean(noteError)}
+                className="w-full resize-none rounded-xl border border-[#362168] bg-[#130538] px-3.5 py-2.5 text-sm text-white outline-none focus:border-[#6DF8FB]/60 aria-[invalid=true]:border-rose-400/60"
               />
+              <span className="block text-right text-[10px] text-slate-500">{note.length}/500</span>
+              {noteError && <span role="alert" className="block text-[11px] text-rose-300">{noteError}</span>}
             </label>
             <div className="flex flex-col-reverse justify-end gap-2 border-t border-[#362168] pt-4 sm:flex-row">
               <button
                 type="button"
                 disabled={isSaving}
-                onClick={() => onReview(request, "rejected", { note: note.trim() })}
+                onClick={reject}
                 className="rounded-full border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs font-bold text-rose-200 hover:bg-rose-500/20 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isSaving ? "Saving…" : "Reject & return coins"}

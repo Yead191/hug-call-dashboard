@@ -74,10 +74,10 @@ export const DiamondPackageListPage = () => {
     try {
       if (packageToEdit) {
         await updatePackage({ id: packageToEdit._id, ...input }).unwrap();
-        toast.success("Coin package updated.");
+        toast.success("Diamond package updated.");
       } else {
         await createPackage(input).unwrap();
-        toast.success("Coin package created.");
+        toast.success("Diamond package created.");
       }
       setPackageToEdit(null);
       setIsCreateOpen(false);
@@ -147,14 +147,14 @@ export const DiamondPackageListPage = () => {
             <span className="text-slate-300">Finance</span>
           </p>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-white">Coin Packages</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-white">Diamond Packages</h1>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#6DF8FB]/20 bg-[#6DF8FB]/10 px-2.5 py-1 text-[10px] font-bold text-[#9dfbfc]">
               <Gem className="h-3 w-3" />
               BDT STORE
             </span>
           </div>
           <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-400">
-            Manage the exact coin quantity, customer price, discount and in-app visibility.
+            Manage the diamond quantity, package price, discount and in-app visibility.
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
@@ -241,7 +241,7 @@ export const DiamondPackageListPage = () => {
         <div className="flex min-h-56 items-center justify-center rounded-2xl border border-[#362168] bg-[#1F1142]">
           <span className="inline-flex items-center gap-2 text-xs text-slate-400">
             <LoaderCircle className="h-4 w-4 animate-spin text-[#6DF8FB]" />
-            Loading coin packages…
+            Loading diamond packages…
           </span>
         </div>
       ) : packages ? (

@@ -42,6 +42,7 @@ const REAL_API_PATHS = [
   "/push-notifications",
   "/gift-categories",
   "/gifts",
+  "/payment-method",
   "/payment",
   "/withdrawals",
   "/wallet",

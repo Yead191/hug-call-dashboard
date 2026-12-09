@@ -121,7 +121,7 @@ export const NAVIGATION_ITEMS: NavItemConfig[] = [
 
   // Financial Workflows
   {
-    title: "Coin Packages",
+    title: "Diamond Packages",
     path: ROUTES.DIAMOND_PACKAGES,
     icon: Gem,
     group: "FINANCE",
