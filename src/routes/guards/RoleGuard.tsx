@@ -1,5 +1,5 @@
 import React from "react";
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { Permission, Role } from "@/types/permission.types";
 import { ROUTES } from "../routePaths";
@@ -10,9 +10,11 @@ export interface RoleGuardProps {
 }
 
 export const RoleGuard: React.FC<RoleGuardProps> = ({ allowedRoles, permission }) => {
-  const { hasRole, hasPermission } = useAuth();
+  const { hasRole, hasPermission, hasAdminPageAccess } = useAuth();
+  const { pathname } = useLocation();
+  const hasRoleAccess = hasRole(allowedRoles) || hasAdminPageAccess(pathname);
 
-  if (!hasRole(allowedRoles) || (permission && !hasPermission(permission))) {
+  if (!hasRoleAccess || (permission && !hasPermission(permission))) {
     return <Navigate to={ROUTES.FORBIDDEN} replace />;
   }
 

@@ -1,7 +1,7 @@
 import React from "react";
 import { Search, RotateCcw } from "lucide-react";
 import { AdminFilterState } from "../types/admin.types";
-import { PERMISSION_OPTIONS } from "../mock/mockAdmins";
+import { PERMISSION_OPTIONS } from "../config/adminPermissions";
 import {
   Select,
   SelectContent,

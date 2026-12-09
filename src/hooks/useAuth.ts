@@ -8,6 +8,7 @@ import {
   hasAnyPermission as checkAnyPermission,
   hasAllPermissions as checkAllPermissions,
   hasRole as checkRole,
+  hasAdminPageAccess as checkAdminPageAccess,
 } from "@/lib/permissions";
 import { Permission, Role } from "@/types/permission.types";
 
@@ -42,6 +43,11 @@ export function useAuth() {
     [user]
   );
 
+  const hasAdminPageAccess = useCallback(
+    (pathname: string) => checkAdminPageAccess(user, pathname),
+    [user]
+  );
+
   return {
     user,
     role: user?.role,
@@ -55,5 +61,6 @@ export function useAuth() {
     hasAnyPermission,
     hasAllPermissions,
     hasRole,
+    hasAdminPageAccess,
   };
 }

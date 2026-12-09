@@ -13,7 +13,8 @@ import { WalletEconomicsSettings } from "./WalletEconomicsSettings";
 import { useAuth } from "@/hooks/useAuth";
 
 export const PlatformSettingsPage: React.FC = () => {
-  const { role } = useAuth();
+  const { hasPermission } = useAuth();
+  const canManageSettings = hasPermission("settings:manage");
   const { data: response, isLoading } = useGetSettingsQuery();
   const [updateSettings, { isLoading: isSaving }] = useUpdateSettingsMutation();
 
@@ -37,9 +38,9 @@ export const PlatformSettingsPage: React.FC = () => {
   return (
     <div className="space-y-6 max-w-4xl">
       <PageHeader
-        title={role === "SUPER_ADMIN" ? "Platform & Security Settings" : "Wallet Economics"}
+        title={canManageSettings ? "Platform & Security Settings" : "Wallet Economics"}
         description={
-          role === "SUPER_ADMIN"
+          canManageSettings
             ? "Global system configuration and wallet economics."
             : "Configure wallet commission and minimum withdrawal thresholds."
         }
@@ -47,7 +48,7 @@ export const PlatformSettingsPage: React.FC = () => {
 
       <WalletEconomicsSettings />
 
-      {role === "SUPER_ADMIN" && (
+      {canManageSettings && (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         {/* Core Configuration Card */}
         <div className="rounded-2xl bg-[#1F1142] border border-[#362168] p-6 shadow-xl space-y-6">

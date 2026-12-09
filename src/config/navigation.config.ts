@@ -170,6 +170,22 @@ export const NAVIGATION_ITEMS: NavItemConfig[] = [
     requiredPermissions: ["reports:view"],
   },
   {
+    title: "Ban List",
+    path: ROUTES.BANS,
+    icon: ShieldCheck,
+    group: "SAFETY & MODERATION",
+    allowedRoles: ["SUPER_ADMIN", "SUB_ADMIN"],
+    requiredPermissions: ["bans:view"],
+  },
+  {
+    title: "Suspensions",
+    path: ROUTES.SUSPENSIONS,
+    icon: UserCheck,
+    group: "SAFETY & MODERATION",
+    allowedRoles: ["SUPER_ADMIN", "SUB_ADMIN"],
+    requiredPermissions: ["suspensions:view"],
+  },
+  {
     title: "Support Tickets",
     path: ROUTES.SUPPORT_TICKETS,
     icon: HelpCircle,
@@ -226,6 +242,14 @@ export const NAVIGATION_ITEMS: NavItemConfig[] = [
     icon: Settings,
     group: "SYSTEM",
     allowedRoles: ["SUPER_ADMIN"],
+  },
+  {
+    title: "Audit Logs",
+    path: ROUTES.AUDIT_LOGS,
+    icon: FileText,
+    group: "SYSTEM",
+    allowedRoles: ["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"],
+    requiredPermissions: ["audit_logs:view"],
   },
   {
     title: "Account Settings",

@@ -131,8 +131,8 @@ function changedFields(original: SettingsDraft, draft: SettingsDraft): Partial<S
 
 export const GameSettingsPage: React.FC = () => {
   const { gameType } = useParams<{ gameType: string }>();
-  const { role } = useAuth();
-  const canEdit = role === "SUPER_ADMIN";
+  const { hasPermission } = useAuth();
+  const canEdit = hasPermission("games:manage");
   const {
     data: response,
     isLoading,

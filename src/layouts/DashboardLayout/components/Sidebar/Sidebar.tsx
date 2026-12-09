@@ -18,7 +18,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   className,
   onItemClick,
 }) => {
-  const { user, hasRole, hasAnyPermission, logout } = useAuth();
+  const { user, hasRole, hasAnyPermission, hasAdminPageAccess, logout } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -29,7 +29,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   // Filter items accessible to the current user
   const accessibleItems = NAVIGATION_ITEMS.filter((item) => {
-    if (item.allowedRoles && !hasRole(item.allowedRoles)) {
+    if (
+      item.allowedRoles &&
+      !hasRole(item.allowedRoles) &&
+      !hasAdminPageAccess(item.path)
+    ) {
       return false;
     }
     if (item.requiredPermissions && !hasAnyPermission(item.requiredPermissions)) {

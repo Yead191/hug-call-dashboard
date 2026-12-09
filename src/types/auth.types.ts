@@ -1,5 +1,6 @@
 import { APP_CONFIG } from "@/config/app.config";
-import { Role, Permission } from "./permission.types";
+import { Role } from "./permission.types";
+import { UserPermission } from "./pagePermission.types";
 import { getImageUrl } from "@/lib/getImageUrl";
 
 /**
@@ -48,7 +49,7 @@ export interface UserProfileDto {
   media?: unknown[];
   relation?: UserProfileRelation;
   // Optional forward-compatible RBAC/agency extensions if added by backend
-  permissions?: Permission[];
+  permissions?: UserPermission[];
   agencyId?: string;
   agencyName?: string;
 }
@@ -64,7 +65,7 @@ export interface User {
   profilePath?: string;
   role: Role;
   apiRole?: ApiRole | Role;
-  permissions?: Permission[];
+  permissions?: UserPermission[];
   agencyId?: string;
   agencyName?: string;
   emailVerified?: boolean;

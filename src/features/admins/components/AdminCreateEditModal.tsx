@@ -8,6 +8,7 @@ import {
   CreateAdminInput,
   UpdateAdminInput,
 } from "../types/admin.types";
+import { PERMISSION_OPTIONS } from "../config/adminPermissions";
 import { AdminPermissionSelector } from "./AdminPermissionSelector";
 import {
   Select,
@@ -41,8 +42,10 @@ const AdminFormContent: React.FC<{
   const [phone, setPhone] = useState(adminToEdit?.phone ?? "");
   const [profile, setprofile] = useState(adminToEdit?.profile ?? "");
   const [permissions, setPermissions] = useState<AdminPermissionKey[]>(
-    adminToEdit?.permissions ?? ["user_management", "host_management", "reports_moderation"]
+    adminToEdit?.permissions ?? ["/users", "/hosts", "/reports"]
   );
+  const allPermissions = PERMISSION_OPTIONS.map((option) => option.key);
+  const effectivePermissions = role === "SUPER_ADMIN" ? allPermissions : permissions;
 
   const [showPassword, setShowPassword] = useState(false);
   const [avatarError, setAvatarError] = useState("");
@@ -126,7 +129,7 @@ const AdminFormContent: React.FC<{
           status,
           department,
           phone,
-          permissions,
+          permissions: effectivePermissions,
           profile: profile || undefined,
         },
         true
@@ -141,7 +144,7 @@ const AdminFormContent: React.FC<{
           status,
           department,
           phone,
-          permissions,
+          permissions: effectivePermissions,
           profile: profile || undefined,
         },
         false
@@ -379,27 +382,18 @@ const AdminFormContent: React.FC<{
           {/* Permissions Matrix */}
           <div className="p-4 rounded-2xl bg-[#130538] border border-[#362168] space-y-2">
             <AdminPermissionSelector
-              selectedPermissions={
-                role === "SUPER_ADMIN"
-                  ? [
-                      "user_management",
-                      "host_management",
-                      "reports_moderation",
-                      "finance",
-                      "host_verification",
-                      "streams_rooms",
-                      "buy_requests",
-                      "agency_management",
-                      "security_audit",
-                    ]
-                  : permissions
-              }
+              selectedPermissions={effectivePermissions}
               onChange={setPermissions}
               readOnly={role === "SUPER_ADMIN"}
             />
             {role === "SUPER_ADMIN" && (
               <p className="text-[11px] text-purple-300 italic pt-1">
                 * Super Admins inherit all platform permissions by default.
+              </p>
+            )}
+            {role === "ADMIN" && (
+              <p className="text-[11px] text-slate-500 pt-1">
+                Each selected page grants full access, including its details and actions.
               </p>
             )}
           </div>

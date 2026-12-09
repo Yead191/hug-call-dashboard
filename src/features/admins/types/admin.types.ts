@@ -1,22 +1,15 @@
+import { AdminPageRoute } from "@/types/pagePermission.types";
+
 export type AdminRole = "SUPER_ADMIN" | "ADMIN";
 export type AdminStatus = "ACTIVE" | "INACTIVE" | "SUSPENDED";
 
-export type AdminPermissionKey =
-  | "user_management"
-  | "host_management"
-  | "reports_moderation"
-  | "finance"
-  | "host_verification"
-  | "streams_rooms"
-  | "buy_requests"
-  | "agency_management"
-  | "security_audit";
+export type AdminPermissionKey = AdminPageRoute;
 
 export interface AdminPermissionOption {
   key: AdminPermissionKey;
   label: string;
   description: string;
-  category: "Core" | "Moderation" | "Financial" | "Operations";
+  category: "Overview" | "Management" | "Broadcasting" | "Finance" | "Safety & Support" | "System";
 }
 
 export interface AdminActivityLog {

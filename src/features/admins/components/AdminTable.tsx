@@ -14,7 +14,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import { AdminEntity, AdminPermissionKey } from "../types/admin.types";
-import { PERMISSION_OPTIONS } from "../mock/mockAdmins";
+import { PERMISSION_OPTIONS } from "../config/adminPermissions";
 import { formatDate } from "@/lib/date";
 
 interface AdminTableProps {
@@ -62,7 +62,7 @@ export const AdminTable: React.FC<AdminTableProps> = ({
             <tr className="border-b border-[#362168] bg-[#2A1A50]/70 text-xs font-semibold uppercase tracking-wider text-slate-300">
               <th className="py-3.5 px-4">Administrator</th>
               <th className="py-3.5 px-4">Role</th>
-              <th className="py-3.5 px-4">Assigned Permissions</th>
+              <th className="py-3.5 px-4">Assigned Pages</th>
               <th className="py-3.5 px-4">Status</th>
               <th className="py-3.5 px-4">2FA</th>
               <th className="py-3.5 px-4">Last Activity</th>
@@ -146,7 +146,7 @@ export const AdminTable: React.FC<AdminTableProps> = ({
                     <td className="py-4 px-4 max-w-xs">
                       {isSuper ? (
                         <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-[#6DF8FB]/15 text-[#6DF8FB] border border-[#6DF8FB]/30">
-                          Full Platform Access (All Modules)
+                          Full Platform Access (All Pages)
                         </span>
                       ) : (
                         <div className="flex flex-wrap gap-1.5 items-center">

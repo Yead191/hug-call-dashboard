@@ -4,6 +4,7 @@ import { normalizeApiError } from "@/api/apiError";
 export interface SupportAdminIdentity {
   id: string;
   role: string;
+  canManageAllTickets?: boolean;
 }
 
 export function getSupportTicketActions(
@@ -11,11 +12,11 @@ export function getSupportTicketActions(
   admin: SupportAdminIdentity
 ) {
   const resolved = ticket.status === "RESOLVED";
-  const canWork =
-    admin.role === "SUPER_ADMIN" || ticket.assignedTo?._id === admin.id;
+  const canManageAllTickets = admin.role === "SUPER_ADMIN" || admin.canManageAllTickets === true;
+  const canWork = canManageAllTickets || ticket.assignedTo?._id === admin.id;
 
   return {
-    canAssign: admin.role === "SUPER_ADMIN" && !resolved,
+    canAssign: canManageAllTickets && !resolved,
     canStart: canWork && ticket.status === "PENDING",
     canResolve: canWork && !resolved,
     canNote: canWork && !resolved,

@@ -1,34 +1,53 @@
-import { AdminPermissionKey } from "@/features/admins/types/admin.types";
 import { Permission } from "@/types/permission.types";
+import { AdminPageRoute, ADMIN_PAGE_PERMISSION_ROUTES } from "@/types/pagePermission.types";
+import { ROUTES } from "@/routes/routePaths";
 
-/**
- * Each checkbox on the administrator form is one area.
- * Checking it opens that area's pages, including the detail screens inside them.
- */
-export const PAGE_GRANTS: Record<AdminPermissionKey, readonly Permission[]> = {
-  user_management: ["users:view", "users:update", "users:suspend", "users:ban", "bans:view", "bans:manage", "suspensions:view", "suspensions:manage"],
-  host_management: ["hosts:view", "hosts:update", "hosts:verify"],
-  reports_moderation: ["reports:view", "reports:resolve"],
-  finance: ["withdrawals:view", "withdrawals:approve", "withdrawals:reject"],
-  host_verification: ["verification:view", "verification:review"],
-  streams_rooms: [
-    "live_streams:view",
-    "live_streams:moderate",
-    "party_rooms:view",
-    "party_rooms:moderate",
-    "games:view",
-  ],
-  buy_requests: ["buy_requests:view", "buy_requests:approve", "buy_requests:reject"],
-  agency_management: ["agencies:view", "agencies:create", "agencies:update", "agencies:suspend"],
-  security_audit: ["audit_logs:view"],
+export const PAGE_GRANTS: Partial<Record<AdminPageRoute, readonly Permission[]>> = {
+  [ROUTES.DASHBOARD]: ["dashboard:view"],
+  [ROUTES.ADMINS]: ["admins:view", "admins:create", "admins:update", "admins:delete"],
+  [ROUTES.AGENCIES]: ["agencies:view", "agencies:create", "agencies:update", "agencies:suspend"],
+  [ROUTES.USERS]: ["users:view", "users:update", "users:suspend", "users:ban"],
+  [ROUTES.HOSTS]: ["hosts:view", "hosts:update", "hosts:verify"],
+  [ROUTES.VERIFICATION]: ["verification:view", "verification:review"],
+  [ROUTES.HOST_VERIFICATION]: ["verification:view", "verification:review"],
+  [ROUTES.LIVE_STREAMS]: ["live_streams:view", "live_streams:moderate"],
+  [ROUTES.PARTY_ROOMS]: ["party_rooms:view", "party_rooms:moderate"],
+  [ROUTES.GAMES]: ["games:view", "games:manage"],
+  [ROUTES.GIFTS]: ["gifts:view", "gifts:manage"],
+  [ROUTES.PUSH_NOTIFICATIONS]: ["notifications:view"],
+  [ROUTES.DIAMOND_PACKAGES]: ["diamond_packages:view", "diamond_packages:manage"],
+  [ROUTES.BUY_REQUESTS]: ["buy_requests:view", "buy_requests:approve", "buy_requests:reject"],
+  [ROUTES.WITHDRAWALS]: ["withdrawals:view", "withdrawals:approve", "withdrawals:reject"],
+  [ROUTES.REPORTS]: ["reports:view", "reports:resolve"],
+  [ROUTES.BANS]: ["bans:view", "bans:manage"],
+  [ROUTES.SUSPENSIONS]: ["suspensions:view", "suspensions:manage"],
+  [ROUTES.SUPPORT_TICKETS]: ["support:view", "support:reply"],
+  [ROUTES.AUDIT_LOGS]: ["audit_logs:view"],
+  [ROUTES.SETTINGS]: ["settings:view", "settings:manage"],
 };
 
-export function permissionsForPageGrants(grants: readonly AdminPermissionKey[]): Permission[] {
-  const granted = new Set<Permission>(["dashboard:view"]);
+const REPORT_ROUTE_ALIASES = [ROUTES.MODERATION_REPORTS, ROUTES.SAFETY_REPORTS];
+
+export function isAdminPageRoute(value: string): value is AdminPageRoute {
+  return (ADMIN_PAGE_PERMISSION_ROUTES as readonly string[]).includes(value);
+}
+
+export function getAdminPageRouteForPath(pathname: string): AdminPageRoute | undefined {
+  if (REPORT_ROUTE_ALIASES.some((route) => pathname === route || pathname.startsWith(`${route}/`))) {
+    return ROUTES.REPORTS;
+  }
+
+  return [...ADMIN_PAGE_PERMISSION_ROUTES]
+    .sort((left, right) => right.length - left.length)
+    .find((route) => pathname === route || pathname.startsWith(`${route}/`));
+}
+
+export function permissionsForPageGrants(grants: readonly AdminPageRoute[]): Permission[] {
+  const permissions = new Set<Permission>();
   for (const grant of grants) {
     for (const permission of PAGE_GRANTS[grant] ?? []) {
-      granted.add(permission);
+      permissions.add(permission);
     }
   }
-  return [...granted];
+  return [...permissions];
 }

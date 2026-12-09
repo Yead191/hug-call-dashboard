@@ -2,7 +2,7 @@ import React from "react";
 import { ShieldCheck, Edit3 } from "lucide-react";
 import { AdminEntity } from "../../../types/admin.types";
 import { AdminPermissionSelector } from "../../../components/AdminPermissionSelector";
-import { PERMISSION_OPTIONS } from "../../../mock/mockAdmins";
+import { PERMISSION_OPTIONS } from "../../../config/adminPermissions";
 
 interface AdminPermissionsCardProps {
   admin: AdminEntity;
@@ -27,16 +27,16 @@ export const AdminPermissionsCard: React.FC<AdminPermissionsCardProps> = ({
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-white">Granted Permissions & Access Control</h3>
+            <h3 className="text-base font-bold text-white">Granted Page Access</h3>
             <p className="text-xs text-slate-400">
-              Active operational privileges assigned to this operator.
+              Each selected page includes its details and available actions.
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
           <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#130538] border border-[#362168] text-[#6DF8FB]">
-            {grantedCount} of {totalCount} Modules ({percentage}%)
+            {grantedCount} of {totalCount} pages ({percentage}%)
           </span>
           <button
             type="button"

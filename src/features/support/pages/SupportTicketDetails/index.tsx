@@ -184,7 +184,7 @@ function ticketNotesFromPages(
 export default function SupportTicketDetailsPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, hasAdminPageAccess } = useAuth();
   const ticketQuery = useGetSupportTicketQuery(id ?? "", { skip: !id });
   const [triggerNotes, notesQuery] = useLazyGetSupportTicketNotesQuery();
   const [addNote, addNoteMutation] = useAddSupportTicketNoteMutation();
@@ -212,12 +212,13 @@ export default function SupportTicketDetailsPage() {
   const ticket = ticketQuery.data;
   const adminId = user?.id ?? "";
   const role = user?.role ?? "";
+  const canManageAllTickets = hasAdminPageAccess(ROUTES.SUPPORT_TICKETS);
   const actions = useMemo(
     () =>
       ticket
-        ? getSupportTicketActions(ticket, { id: adminId, role })
+        ? getSupportTicketActions(ticket, { id: adminId, role, canManageAllTickets })
         : { canAssign: false, canStart: false, canResolve: false, canNote: false },
-    [adminId, role, ticket]
+    [adminId, canManageAllTickets, role, ticket]
   );
   const currentNotes = notesQuery.currentData?.data ?? EMPTY_NOTES;
   const notesHistory =

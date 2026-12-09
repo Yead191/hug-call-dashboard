@@ -59,4 +59,19 @@ describe("support ticket action permissions", () => {
       canNote: false,
     });
   });
+
+  it("allows an explicitly page-granted admin to work across support tickets", () => {
+    expect(
+      getSupportTicketActions(ticket, {
+        id: "admin-1",
+        role: "ADMIN",
+        canManageAllTickets: true,
+      })
+    ).toEqual({
+      canAssign: true,
+      canStart: true,
+      canResolve: true,
+      canNote: true,
+    });
+  });
 });

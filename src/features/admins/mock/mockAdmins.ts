@@ -1,68 +1,11 @@
 import {
   AdminEntity,
-  AdminPermissionOption,
   AdminActivityLog,
   CreateAdminInput,
   UpdateAdminInput,
   AdminStatus,
 } from "../types/admin.types";
-
-export const PERMISSION_OPTIONS: AdminPermissionOption[] = [
-  {
-    key: "user_management",
-    label: "User Management",
-    description: "Manage platform users, profiles, account suspensions, and bans",
-    category: "Core",
-  },
-  {
-    key: "host_management",
-    label: "Host Management",
-    description: "Oversee streaming hosts, earnings tiers, and performance records",
-    category: "Core",
-  },
-  {
-    key: "reports_moderation",
-    label: "Reports & Moderation",
-    description: "Handle harassment reports, content flags, and moderation queue",
-    category: "Moderation",
-  },
-  {
-    key: "finance",
-    label: "Finance",
-    description: "Approve withdrawal requests, manage payments, and audit ledgers",
-    category: "Financial",
-  },
-  {
-    key: "host_verification",
-    label: "Host Verification",
-    description: "Review KYC verification submissions, ID documents, and selfie checks",
-    category: "Operations",
-  },
-  {
-    key: "streams_rooms",
-    label: "Live Streams & Party Rooms",
-    description: "Monitor live broadcasts, audio rooms, and enforce safety policies",
-    category: "Moderation",
-  },
-  {
-    key: "buy_requests",
-    label: "Buy Requests",
-    description: "Review diamond purchase requests and credit the buyer",
-    category: "Financial",
-  },
-  {
-    key: "agency_management",
-    label: "Agency Oversight",
-    description: "Approve agency registrations, monitor commission cuts, and agency lists",
-    category: "Operations",
-  },
-  {
-    key: "security_audit",
-    label: "Security & Audit Logs",
-    description: "Inspect privileged action trails, IP access histories, and security logs",
-    category: "Core",
-  },
-];
+import { PERMISSION_OPTIONS } from "../config/adminPermissions";
 
 export const INITIAL_ADMINS: AdminEntity[] = [
   {
@@ -75,17 +18,7 @@ export const INITIAL_ADMINS: AdminEntity[] = [
     profile:
       "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
     phone: "+880 1711 000111",
-    permissions: [
-      "user_management",
-      "host_management",
-      "reports_moderation",
-      "finance",
-      "host_verification",
-      "streams_rooms",
-      "buy_requests",
-      "agency_management",
-      "security_audit",
-    ],
+    permissions: PERMISSION_OPTIONS.map((option) => option.key),
     createdAt: "2025-01-10T08:00:00Z",
     lastLoginAt: "2026-11-15T10:15:00Z",
     lastLoginIp: "103.114.98.12 (Dhaka, BD)",
@@ -119,7 +52,7 @@ export const INITIAL_ADMINS: AdminEntity[] = [
     profile:
       "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80",
     phone: "+880 1913 333444",
-    permissions: ["finance", "buy_requests", "user_management"],
+    permissions: ["/buy-requests", "/withdrawals", "/users"],
     createdAt: "2025-03-01T12:00:00Z",
     lastLoginAt: "2026-11-14T17:20:00Z",
     lastLoginIp: "103.114.98.88 (Dhaka, BD)",
@@ -136,7 +69,7 @@ export const INITIAL_ADMINS: AdminEntity[] = [
     profile:
       "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80",
     phone: "+880 1614 444555",
-    permissions: ["reports_moderation", "user_management", "streams_rooms"],
+    permissions: ["/reports", "/users", "/live-streams"],
     createdAt: "2025-04-12T09:00:00Z",
     lastLoginAt: "2026-11-15T08:05:00Z",
     lastLoginIp: "103.114.99.15 (Dhaka, BD)",
@@ -153,7 +86,7 @@ export const INITIAL_ADMINS: AdminEntity[] = [
     profile:
       "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop&q=80",
     phone: "+880 1715 555666",
-    permissions: ["agency_management", "host_management"],
+    permissions: ["/agencies", "/hosts"],
     createdAt: "2025-06-20T14:15:00Z",
     lastLoginAt: "2026-11-02T11:20:00Z",
     lastLoginIp: "182.160.100.2 (Sylhet, BD)",
@@ -170,7 +103,7 @@ export const INITIAL_ADMINS: AdminEntity[] = [
     profile:
       "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80",
     phone: "+880 1516 666777",
-    permissions: ["streams_rooms", "reports_moderation"],
+    permissions: ["/live-streams", "/reports"],
     createdAt: "2025-08-01T16:00:00Z",
     lastLoginAt: "2026-10-25T03:10:00Z",
     lastLoginIp: "103.114.98.40 (Dhaka, BD)",

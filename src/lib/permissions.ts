@@ -1,5 +1,7 @@
 import { Permission, Role } from "@/types/permission.types";
 import { User } from "@/types/auth.types";
+import { AdminPageRoute } from "@/types/pagePermission.types";
+import { getAdminPageRouteForPath, isAdminPageRoute, permissionsForPageGrants } from "./pageGrants";
 
 /**
  * Default role-to-permission policies.
@@ -31,6 +33,8 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<Role, readonly Permission[]> = {
     "party_rooms:moderate",
     "games:view",
     "games:manage",
+    "gifts:view",
+    "gifts:manage",
     "diamond_packages:view",
     "diamond_packages:manage",
     "buy_requests:view",
@@ -86,6 +90,8 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<Role, readonly Permission[]> = {
     "party_rooms:moderate",
     "games:view",
     "games:manage",
+    "gifts:view",
+    "gifts:manage",
     "buy_requests:view",
     "buy_requests:approve",
     "buy_requests:reject",
@@ -124,30 +130,53 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<Role, readonly Permission[]> = {
 export function getUserEffectivePermissions(user: User | null | undefined): Set<Permission> {
   if (!user) return new Set();
 
+  const assignedPermissions = user.permissions ?? [];
+  const pageGrants = assignedPermissions.filter(isAdminPageRoute);
+  const explicitPermissions = assignedPermissions.filter(
+    (permission): permission is Permission => !isAdminPageRoute(permission)
+  );
+  const expandedPagePermissions =
+    user.role === "ADMIN" || user.role === "SUB_ADMIN"
+      ? permissionsForPageGrants(pageGrants)
+      : [];
+  const operatorPermissions = explicitPermissions.filter(
+    (permission) =>
+      user.role === "SUPER_ADMIN" ||
+      (permission !== "diamond_packages:view" && permission !== "diamond_packages:manage")
+  );
+
   if (user.role === "ADMIN") {
-    const granted = new Set<Permission>(["dashboard:view", ...(user.permissions ?? [])]);
-    // Package catalog is super-admin only, even if an old session still lists it.
-    granted.delete("diamond_packages:view");
-    granted.delete("diamond_packages:manage");
-    return granted;
+    return new Set<Permission>([
+      "dashboard:view",
+      ...operatorPermissions,
+      ...expandedPagePermissions,
+    ]);
   }
 
   if (user.role === "SUB_ADMIN") {
     const base =
-      user.permissions && user.permissions.length > 0
-        ? ["dashboard:view" as Permission, ...user.permissions]
+      assignedPermissions.length > 0
+        ? ["dashboard:view" as Permission, ...operatorPermissions, ...expandedPagePermissions]
         : ROLE_DEFAULT_PERMISSIONS.SUB_ADMIN;
-    const granted = new Set<Permission>(base);
-    granted.delete("diamond_packages:view");
-    granted.delete("diamond_packages:manage");
-    return granted;
+    return new Set<Permission>(base);
   }
 
-  const permissions = new Set<Permission>(ROLE_DEFAULT_PERMISSIONS[user.role] ?? []);
-  for (const permission of user.permissions ?? []) {
-    permissions.add(permission);
+  const effectivePermissions = new Set<Permission>(
+    ROLE_DEFAULT_PERMISSIONS[user.role] ?? []
+  );
+  for (const permission of operatorPermissions) {
+    effectivePermissions.add(permission);
   }
-  return permissions;
+  return effectivePermissions;
+}
+
+export function hasAdminPageAccess(
+  user: User | null | undefined,
+  pathname: string
+): boolean {
+  if (!user || (user.role !== "ADMIN" && user.role !== "SUB_ADMIN")) return false;
+  const pageRoute: AdminPageRoute | undefined = getAdminPageRouteForPath(pathname);
+  return Boolean(pageRoute && user.permissions?.includes(pageRoute));
 }
 
 /**

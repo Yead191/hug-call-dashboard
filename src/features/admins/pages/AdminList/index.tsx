@@ -155,8 +155,7 @@ export const AdminListPage: React.FC = () => {
             </h1>
           </div>
           <p className="text-xs sm:text-sm text-slate-400">
-            Manage privileged operator accounts, delegate operational roles, and enforce granular
-            module permissions.
+            Manage administrator accounts and grant access to specific dashboard pages.
           </p>
         </div>
 

@@ -4,9 +4,11 @@ import {
   hasAnyPermission,
   hasAllPermissions,
   hasRole,
+  hasAdminPageAccess,
   getUserEffectivePermissions,
 } from "./permissions";
 import { User } from "@/types/auth.types";
+import { ROUTES } from "@/routes/routePaths";
 
 const mockSuperAdmin: User = {
   id: "usr-super-1",
@@ -85,6 +87,38 @@ describe("RBAC Permissions", () => {
     expect(hasPermission(limitedAdmin, "reports:view")).toBe(true);
     expect(hasPermission(limitedAdmin, "withdrawals:view")).toBe(false);
     expect(hasPermission(limitedAdmin, "hosts:view")).toBe(false);
+  });
+
+  it("expands selected page routes to full page permissions and nested access", () => {
+    const pageAdmin: User = {
+      ...mockAdmin,
+      permissions: [ROUTES.GAMES],
+    };
+
+    expect(hasPermission(pageAdmin, "games:view")).toBe(true);
+    expect(hasPermission(pageAdmin, "games:manage")).toBe(true);
+    expect(hasAdminPageAccess(pageAdmin, "/games/rounds/round-1")).toBe(true);
+    expect(hasAdminPageAccess(pageAdmin, ROUTES.USERS)).toBe(false);
+  });
+
+  it("does not apply administrator page grants to agency accounts", () => {
+    const agencyWithPageGrant: User = {
+      ...mockAgency,
+      permissions: [ROUTES.USERS],
+    };
+
+    expect(hasAdminPageAccess(agencyWithPageGrant, ROUTES.USERS)).toBe(false);
+    expect(hasPermission(agencyWithPageGrant, "users:view")).toBe(false);
+  });
+
+  it("maps report aliases to the Reports page grant", () => {
+    const reportsAdmin: User = {
+      ...mockAdmin,
+      permissions: [ROUTES.REPORTS],
+    };
+
+    expect(hasAdminPageAccess(reportsAdmin, ROUTES.SAFETY_REPORTS)).toBe(true);
+    expect(hasPermission(reportsAdmin, "reports:resolve")).toBe(true);
   });
 
   it("checks hasAnyPermission correctly", () => {
