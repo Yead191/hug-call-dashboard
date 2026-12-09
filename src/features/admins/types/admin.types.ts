@@ -8,8 +8,6 @@ export type AdminPermissionKey = AdminPageRoute;
 export interface AdminPermissionOption {
   key: AdminPermissionKey;
   label: string;
-  description: string;
-  category: "Overview" | "Management" | "Broadcasting" | "Finance" | "Safety & Support" | "System";
 }
 
 export interface AdminActivityLog {

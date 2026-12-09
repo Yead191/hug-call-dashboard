@@ -21,12 +21,9 @@ export const AdminPermissionSelector: React.FC<AdminPermissionSelectorProps> = (
     const query = search.trim().toLowerCase();
     if (!query) return PERMISSION_OPTIONS;
     return PERMISSION_OPTIONS.filter((option) =>
-      `${option.label} ${option.description} ${option.key} ${option.category}`
-        .toLowerCase()
-        .includes(query)
+      `${option.label} ${option.key}`.toLowerCase().includes(query)
     );
   }, [search]);
-  const categories = [...new Set(matchingOptions.map((option) => option.category))];
   const selectedCount = PERMISSION_OPTIONS.filter((option) =>
     selectedPermissions.includes(option.key)
   ).length;
@@ -71,9 +68,6 @@ export const AdminPermissionSelector: React.FC<AdminPermissionSelectorProps> = (
             className={`block text-xs font-semibold ${isChecked ? "text-white" : "text-slate-300"}`}
           >
             {option.label}
-          </span>
-          <span className="mt-1 block text-[10px] leading-relaxed text-slate-500">
-            {option.description}
           </span>
           <span className="mt-1 block font-mono text-[10px] text-slate-600">{option.key}</span>
         </span>
@@ -123,23 +117,14 @@ export const AdminPermissionSelector: React.FC<AdminPermissionSelectorProps> = (
       </label>
 
       <div className="max-h-[42vh] space-y-5 overflow-y-auto pr-1">
-        {categories.length === 0 ? (
+        {matchingOptions.length === 0 ? (
           <p className="rounded-xl border border-[#362168] px-4 py-8 text-center text-xs text-slate-500">
             No pages match this search.
           </p>
         ) : (
-          categories.map((category) => (
-            <section key={category} className="space-y-2.5">
-              <h5 className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">
-                {category}
-              </h5>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {matchingOptions
-                  .filter((option) => option.category === category)
-                  .map(renderPermission)}
-              </div>
-            </section>
-          ))
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {matchingOptions.map(renderPermission)}
+          </div>
         )}
       </div>
     </div>
