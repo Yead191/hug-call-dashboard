@@ -56,7 +56,12 @@ export function RaceTrack({ options, plan, t, winner, myOptions = [] }: Props) {
                   {option.name}
                 </div>
               )}
-              <div style={{ transform: `scale(${position.scale})` }}>
+              <div
+                style={{
+                  transform: `scale(${position.scale})`,
+                  transformOrigin: "center bottom",
+                }}
+              >
                 <VehicleIcon
                   kind={option.key}
                   color={colorOf(option.key, option.color)}

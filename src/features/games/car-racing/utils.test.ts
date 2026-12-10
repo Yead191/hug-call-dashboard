@@ -52,7 +52,7 @@ describe("car racing vehicle assets", () => {
     expect(finishLeft.left).toBeGreaterThan(35);
     expect(finishRight.left).toBeLessThan(65);
     expect(finishRight.left - finishLeft.left).toBeGreaterThan(25);
-    expect(finishLeft.bottom).toBeLessThan(60);
+    expect(finishLeft.bottom).toBe(50);
     expect(finishLeft.scale).toBeLessThan(1);
     expect(raceTrackVehiclePosition(0, 4, 2).bottom).toBe(finishLeft.bottom);
   });

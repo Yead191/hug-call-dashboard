@@ -48,7 +48,7 @@ export const raceTrackVehiclePosition = (index: number, count: number, progress:
 
   return {
     left: 50 + (laneCenter - 50) * (1 - convergence),
-    bottom: 6 + raceProgress * 50,
+    bottom: 6 + perspective * 44,
     scale: 1 - perspective * 0.58,
   };
 };
