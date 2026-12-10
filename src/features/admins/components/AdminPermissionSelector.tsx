@@ -1,132 +1,91 @@
-import React, { useMemo, useState } from "react";
-import { Check, Search } from "lucide-react";
-import { AdminPermissionKey, AdminPermissionOption } from "../types/admin.types";
-import { PERMISSION_OPTIONS } from "../config/adminPermissions";
+import { Check } from "lucide-react";
+import type { AdminPermission, AdminPermissionOption } from "../types/admin.types";
 
 interface AdminPermissionSelectorProps {
-  selectedPermissions: AdminPermissionKey[];
-  onChange?: (permissions: AdminPermissionKey[]) => void;
-  readOnly?: boolean;
-  className?: string;
+  options: AdminPermissionOption[];
+  selectedPermissions: AdminPermission[];
+  onChange: (permissions: AdminPermission[]) => void;
 }
 
-export const AdminPermissionSelector: React.FC<AdminPermissionSelectorProps> = ({
+export function AdminPermissionSelector({
+  options,
   selectedPermissions,
   onChange,
-  readOnly = false,
-  className = "",
-}) => {
-  const [search, setSearch] = useState("");
-  const matchingOptions = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    if (!query) return PERMISSION_OPTIONS;
-    return PERMISSION_OPTIONS.filter((option) =>
-      `${option.label} ${option.key}`.toLowerCase().includes(query)
-    );
-  }, [search]);
-  const selectedCount = PERMISSION_OPTIONS.filter((option) =>
-    selectedPermissions.includes(option.key)
-  ).length;
-  const isDisabled = readOnly || !onChange;
+}: AdminPermissionSelectorProps) {
+  const allSelected = options.length > 0 && selectedPermissions.length === options.length;
 
-  const togglePermission = (key: AdminPermissionKey) => {
-    if (isDisabled || !onChange) return;
-    if (selectedPermissions.includes(key)) {
-      onChange(selectedPermissions.filter((permission) => permission !== key));
-    } else {
-      onChange([...selectedPermissions, key]);
-    }
-  };
-
-  const renderPermission = (option: AdminPermissionOption) => {
-    const isChecked = selectedPermissions.includes(option.key);
-    return (
-      <button
-        key={option.key}
-        type="button"
-        role="checkbox"
-        aria-checked={isChecked}
-        disabled={isDisabled}
-        onClick={() => togglePermission(option.key)}
-        className={`flex min-h-[68px] w-full items-start gap-3 rounded-xl border p-3 text-left transition-colors ${
-          isChecked
-            ? "border-[#6DF8FB]/25 bg-[#6DF8FB]/[0.06]"
-            : "border-[#362168] bg-[#1F1142]/60 hover:border-[#6DF8FB]/20 hover:bg-[#1F1142]"
-        } disabled:cursor-default`}
-      >
-        <span
-          className={`mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded border transition-colors ${
-            isChecked
-              ? "border-[#6DF8FB] bg-[#6DF8FB] text-[#130538]"
-              : "border-slate-600 bg-[#130538]"
-          }`}
-        >
-          {isChecked && <Check className="h-3 w-3 stroke-[3]" />}
-        </span>
-        <span className="min-w-0">
-          <span
-            className={`block text-xs font-semibold ${isChecked ? "text-white" : "text-slate-300"}`}
-          >
-            {option.label}
-          </span>
-          <span className="mt-1 block font-mono text-[10px] text-slate-600">{option.key}</span>
-        </span>
-      </button>
+  const toggle = (permission: AdminPermission) => {
+    onChange(
+      selectedPermissions.includes(permission)
+        ? selectedPermissions.filter((item) => item !== permission)
+        : [...selectedPermissions, permission]
     );
   };
 
   return (
-    <div className={`space-y-4 ${className}`}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <section className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h4 className="text-sm font-bold tracking-wide text-white">Page access</h4>
-          <p className="mt-0.5 text-[11px] text-slate-500">
-            {selectedCount} of {PERMISSION_OPTIONS.length} pages selected
+          <h4 className="text-sm font-semibold text-white">Page access</h4>
+          <p className="mt-1 text-xs text-slate-400">
+            {selectedPermissions.length} of {options.length} pages selected
           </p>
         </div>
-        {!isDisabled && (
-          <div className="flex items-center gap-3 text-xs">
-            <button
-              type="button"
-              onClick={() => onChange?.(PERMISSION_OPTIONS.map((option) => option.key))}
-              className="font-medium text-[#6DF8FB] transition-colors hover:underline"
-            >
-              Select all
-            </button>
-            <button
-              type="button"
-              onClick={() => onChange?.([])}
-              className="font-medium text-slate-400 transition-colors hover:text-white"
-            >
-              Clear
-            </button>
-          </div>
-        )}
+        <div className="flex items-center gap-3 text-xs">
+          <button
+            type="button"
+            disabled={options.length === 0 || allSelected}
+            onClick={() => onChange(options.map(({ key }) => key))}
+            className="font-medium text-cyan-200 hover:text-cyan-100 disabled:opacity-40"
+          >
+            Select all
+          </button>
+          <button
+            type="button"
+            disabled={selectedPermissions.length === 0}
+            onClick={() => onChange([])}
+            className="font-medium text-slate-400 hover:text-white disabled:opacity-40"
+          >
+            Clear
+          </button>
+        </div>
       </div>
 
-      <label className="relative block">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
-        <input
-          type="search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search pages"
-          aria-label="Search pages"
-          className="h-9 w-full rounded-lg border border-[#362168] bg-[#130538] pl-9 pr-3 text-xs text-white outline-none placeholder:text-slate-500 focus:border-[#6DF8FB]/50"
-        />
-      </label>
-
-      <div className="max-h-[42vh] space-y-5 overflow-y-auto pr-1">
-        {matchingOptions.length === 0 ? (
-          <p className="rounded-xl border border-[#362168] px-4 py-8 text-center text-xs text-slate-500">
-            No pages match this search.
-          </p>
-        ) : (
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {matchingOptions.map(renderPermission)}
-          </div>
-        )}
+      <div className="grid max-h-64 grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
+        {options.map((option) => {
+          const checked = selectedPermissions.includes(option.key);
+          return (
+            <button
+              key={option.key}
+              type="button"
+              role="checkbox"
+              aria-checked={checked}
+              onClick={() => toggle(option.key)}
+              className={`flex min-h-12 items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors ${
+                checked
+                  ? "border-cyan-300/30 bg-cyan-400/[0.08]"
+                  : "border-[#362168] bg-[#130538]/50 hover:border-cyan-300/20"
+              }`}
+            >
+              <span
+                className={`grid h-4 w-4 shrink-0 place-items-center rounded border ${
+                  checked
+                    ? "border-cyan-300 bg-cyan-300 text-[#130538]"
+                    : "border-slate-600 bg-[#130538]"
+                }`}
+              >
+                {checked && <Check className="h-3 w-3 stroke-[3]" />}
+              </span>
+              <span className="text-xs font-medium text-slate-200">{option.label}</span>
+            </button>
+          );
+        })}
       </div>
-    </div>
+      {!options.length && (
+        <p className="rounded-xl border border-amber-400/20 bg-amber-400/[0.06] p-3 text-xs text-amber-200">
+          Permission options are unavailable. Retry loading them before saving.
+        </p>
+      )}
+    </section>
   );
-};
+}

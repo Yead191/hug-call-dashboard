@@ -1,99 +1,52 @@
-import React from "react";
-import { X, Trash2, AlertTriangle } from "lucide-react";
-import { AdminEntity } from "../types/admin.types";
+import { useState } from "react";
+import { LoaderCircle, Trash2 } from "lucide-react";
+import { normalizeApiError } from "@/api/apiError";
+import type { AdminEntity } from "../types/admin.types";
+import { ConfirmShell } from "./AdminStatusChangeDialog";
 
-interface AdminDeleteConfirmDialogProps {
+interface Props {
   isOpen: boolean;
   onClose: () => void;
   admin: AdminEntity | null;
-  onConfirm: (adminId: string) => void;
+  onConfirm: (id: string) => Promise<void>;
 }
 
-export const AdminDeleteConfirmDialog: React.FC<AdminDeleteConfirmDialogProps> = ({
-  isOpen,
-  onClose,
-  admin,
-  onConfirm,
-}) => {
+export function AdminDeleteConfirmDialog({ isOpen, onClose, admin, onConfirm }: Props) {
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
   if (!isOpen || !admin) return null;
 
-  const isProtected = admin.id === "adm-01";
-
-  const handleConfirm = () => {
-    if (isProtected) return;
-    onConfirm(admin.id);
-    onClose();
+  const remove = async () => {
+    setSaving(true);
+    setError("");
+    try {
+      await onConfirm(admin._id);
+      onClose();
+    } catch (cause) {
+      setError(normalizeApiError(cause).message);
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div
-        className="fixed inset-0 bg-[#0c0326]/80 backdrop-blur-sm"
-        onClick={onClose}
-      />
-
-      <div className="relative w-full max-w-md rounded-3xl bg-[#1F1142] border border-[#362168] shadow-2xl p-6 space-y-5 z-10">
-        <div className="flex items-center justify-between border-b border-[#362168] pb-3">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-red-600/20 border border-red-500/30 flex items-center justify-center text-red-400">
-              <Trash2 className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-white">Delete Administrator</h3>
-              <p className="text-xs text-slate-400">{admin.fullName}</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-[#2A1A50]"
-          >
-            <X className="w-5 h-5" />
-          </button>
+    <ConfirmShell title="Delete sub admin" onClose={onClose} saving={saving}>
+      <div className="space-y-4">
+        <p className="text-sm leading-relaxed text-slate-300">
+          Delete <span className="font-semibold text-white">{admin.name}</span>? This cannot be undone.
+        </p>
+        <div className="rounded-xl border border-amber-300/15 bg-amber-300/[0.06] p-3 text-xs leading-relaxed text-amber-100/80">
+          Their open support tickets will be returned to the queue.
         </div>
-
-        {isProtected ? (
-          <div className="p-3.5 rounded-xl bg-red-500/15 border border-red-500/30 text-xs text-red-300 space-y-1">
-            <div className="font-bold flex items-center gap-1.5 text-red-200">
-              <AlertTriangle className="w-4 h-4 text-red-400" />
-              Action Blocked
-            </div>
-            <p>
-              The Primary Super Administrator account cannot be deleted under any circumstances.
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-3 text-xs text-slate-300">
-            <p>
-              Are you sure you want to permanently revoke privileges and delete administrator account{" "}
-              <span className="font-bold text-white">{admin.fullName}</span> (
-              <span className="text-[#6DF8FB]">{admin.email}</span>)?
-            </p>
-            <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300">
-              This will revoke all assigned permissions and terminate any active sessions immediately. This action cannot be undone.
-            </div>
-          </div>
-        )}
-
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#362168]">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 text-xs font-medium text-slate-300 hover:text-white bg-[#2A1A50] hover:bg-[#362168] rounded-full"
-          >
-            Cancel
-          </button>
-          {!isProtected && (
-            <button
-              type="button"
-              onClick={handleConfirm}
-              className="px-5 py-2 text-xs font-bold text-white bg-red-600 hover:bg-red-500 rounded-full transition-all cursor-pointer shadow-[0_0_12px_rgba(239,68,68,0.4)]"
-            >
-              Permanently Delete
-            </button>
-          )}
-        </div>
+        {error && <p role="alert" className="text-xs text-rose-300">{error}</p>}
       </div>
-    </div>
+      <div className="mt-5 flex justify-end gap-2 border-t border-[#362168] pt-4">
+        <button type="button" onClick={onClose} disabled={saving} className="rounded-xl border border-[#493274] px-4 py-2.5 text-xs font-semibold text-slate-300 hover:bg-white/5 disabled:opacity-50">Cancel</button>
+        <button type="button" onClick={() => void remove()} disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-rose-400 px-4 py-2.5 text-xs font-bold text-[#200414] hover:bg-rose-300 disabled:opacity-50">
+          {saving ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+          {saving ? "Deleting…" : "Delete account"}
+        </button>
+      </div>
+    </ConfirmShell>
   );
-};
+}

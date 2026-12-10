@@ -25,6 +25,7 @@ export type Permission =
   | "party_rooms:moderate"
   | "games:view"
   | "games:manage"
+  | "payment_methods:view"
   | "gifts:view"
   | "gifts:manage"
   | "diamond_packages:view"

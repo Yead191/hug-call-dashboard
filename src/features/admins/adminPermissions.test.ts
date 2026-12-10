@@ -1,21 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { NAVIGATION_ITEMS } from "@/config/navigation.config";
-import { ADMIN_PAGE_PERMISSION_ROUTES } from "@/types/pagePermission.types";
-import { PERMISSION_OPTIONS } from "./config/adminPermissions";
+import { ADMIN_PERMISSION_GRANTS, ADMIN_PERMISSION_ROUTES } from "@/lib/pageGrants";
+import { ADMIN_PERMISSION_KEYS } from "./config/adminPermissions";
 
-describe("administrator page access options", () => {
-  const permissionRoutes: string[] = PERMISSION_OPTIONS.map((option) => option.key);
-
-  it("uses each configured admin page route exactly once", () => {
-    expect(new Set(permissionRoutes).size).toBe(permissionRoutes.length);
-    expect([...permissionRoutes].sort()).toEqual([...ADMIN_PAGE_PERMISSION_ROUTES].sort());
+describe("sub-admin permission mapping", () => {
+  it("maps every backend permission to granular route access", () => {
+    expect(new Set(ADMIN_PERMISSION_KEYS).size).toBe(ADMIN_PERMISSION_KEYS.length);
+    for (const key of ADMIN_PERMISSION_KEYS) {
+      expect(ADMIN_PERMISSION_GRANTS[key].length).toBeGreaterThan(0);
+      expect(ADMIN_PERMISSION_ROUTES[key].length).toBeGreaterThan(0);
+    }
   });
 
-  it("includes every dashboard page available to a super admin", () => {
-    const superAdminPages = NAVIGATION_ITEMS.filter(
-      (item) => !item.allowedRoles || item.allowedRoles.includes("SUPER_ADMIN")
-    ).map((item) => item.path);
-
-    expect(superAdminPages.every((route) => permissionRoutes.includes(route))).toBe(true);
+  it("does not grant admin management to any sub-admin permission", () => {
+    const grantedRoutes = Object.values(ADMIN_PERMISSION_ROUTES).flat();
+    expect(grantedRoutes).not.toContain("/sub-admins");
   });
 });

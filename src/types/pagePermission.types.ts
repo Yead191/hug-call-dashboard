@@ -16,6 +16,7 @@ export const ADMIN_PAGE_PERMISSION_ROUTES = [
   ROUTES.PUSH_NOTIFICATIONS,
   ROUTES.GIFTS,
   ROUTES.BUY_REQUESTS,
+  ROUTES.PAYMENT_METHODS,
   ROUTES.WITHDRAWALS,
   ROUTES.REPORTS,
   ROUTES.SUPPORT_TICKETS,
@@ -26,4 +27,16 @@ export const ADMIN_PAGE_PERMISSION_ROUTES = [
 ] as const;
 
 export type AdminPageRoute = (typeof ADMIN_PAGE_PERMISSION_ROUTES)[number];
-export type UserPermission = Permission | AdminPageRoute;
+export type AdminPermission =
+  | "DASHBOARD"
+  | "USER_MANAGEMENT"
+  | "HOST_VERIFICATION"
+  | "PACKAGES_PAYMENTS"
+  | "PAYMENT_METHODS"
+  | "WITHDRAWALS"
+  | "GIFTS"
+  | "PUSH_NOTIFICATIONS"
+  | "PARTY_ROOMS"
+  | "GAMES"
+  | "SUPPORT";
+export type UserPermission = Permission | AdminPageRoute | AdminPermission;

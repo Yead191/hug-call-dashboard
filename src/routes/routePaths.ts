@@ -13,8 +13,8 @@ export const ROUTES = {
   DASHBOARD: "/dashboard",
 
   // Core Management
-  ADMINS: "/admins",
-  ADMIN_DETAILS: (id: string = ":id") => `/admins/${id}`,
+  ADMINS: "/sub-admins",
+  ADMIN_DETAILS: (id: string = ":id") => `/sub-admins/${id}`,
   AGENCIES: "/agencies",
   AGENCY_DETAILS: (id: string = ":id") => `/agencies/${id}`,
   USERS: "/users",
@@ -40,6 +40,7 @@ export const ROUTES = {
   GIFTS: "/gifts",
   GIFT_CATEGORY_DETAILS: (id: string = ":id") => `/gifts/categories/${id}`,
   BUY_REQUESTS: "/buy-requests",
+  PAYMENT_METHODS: "/payment-methods",
   BUY_REQUEST_DETAILS: (id: string = ":id") => `/buy-requests/${id}`,
   WITHDRAWALS: "/withdrawals",
   WITHDRAWAL_DETAILS: (id: string = ":id") => `/withdrawals/${id}`,

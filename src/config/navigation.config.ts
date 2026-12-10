@@ -30,6 +30,7 @@ export interface NavItemConfig {
   group?: string;
   allowedRoles?: Role[];
   requiredPermissions?: Permission[];
+  superAdminOnly?: boolean;
 }
 
 export const NAVIGATION_ITEMS: NavItemConfig[] = [
@@ -39,15 +40,17 @@ export const NAVIGATION_ITEMS: NavItemConfig[] = [
     path: ROUTES.DASHBOARD,
     icon: LayoutDashboard,
     group: "OVERVIEW",
+    requiredPermissions: ["dashboard:view"],
   },
 
   // Super Admin Management
   {
-    title: "Administrators",
+    title: "Sub Admins",
     path: ROUTES.ADMINS,
     icon: ShieldCheck,
     group: "MANAGEMENT",
     allowedRoles: ["SUPER_ADMIN"],
+    superAdminOnly: true,
     requiredPermissions: ["admins:view"],
   },
   {
@@ -81,7 +84,7 @@ export const NAVIGATION_ITEMS: NavItemConfig[] = [
     path: ROUTES.VERIFICATION,
     icon: UserCheck,
     group: "MEMBERSHIP",
-    allowedRoles: ["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"],
+    allowedRoles: ["SUPER_ADMIN", "ADMIN"],
     requiredPermissions: ["verification:view"],
   },
   {
@@ -129,11 +132,19 @@ export const NAVIGATION_ITEMS: NavItemConfig[] = [
     requiredPermissions: ["diamond_packages:view"],
   },
   {
+    title: "Payment Methods",
+    path: ROUTES.PAYMENT_METHODS,
+    icon: ShoppingBag,
+    group: "FINANCE",
+    allowedRoles: ["SUPER_ADMIN", "SUB_ADMIN"],
+    requiredPermissions: ["payment_methods:view"],
+  },
+  {
     title: "Push Notifications",
     path: ROUTES.PUSH_NOTIFICATIONS,
     icon: BellRing,
     group: "BROADCASTING",
-    allowedRoles: ["SUPER_ADMIN"],
+    allowedRoles: ["SUPER_ADMIN", "SUB_ADMIN"],
     requiredPermissions: ["notifications:view"],
   },
   {
@@ -142,6 +153,7 @@ export const NAVIGATION_ITEMS: NavItemConfig[] = [
     icon: Gift,
     group: "BROADCASTING",
     allowedRoles: ["SUPER_ADMIN", "SUB_ADMIN"],
+    requiredPermissions: ["gifts:view"],
   },
   {
     title: "Buy Requests",
@@ -256,6 +268,6 @@ export const NAVIGATION_ITEMS: NavItemConfig[] = [
     path: ROUTES.ACCOUNT_SETTINGS,
     icon: Settings,
     group: "SYSTEM",
-    allowedRoles: ["ADMIN", "SUB_ADMIN"],
+    allowedRoles: ["ADMIN"],
   },
 ];

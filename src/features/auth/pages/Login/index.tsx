@@ -12,6 +12,7 @@ import { loginSchema, LoginFormData } from "../../schemas/auth.schemas";
 import { ROUTES } from "@/routes/routePaths";
 import { AppLogo } from "@/components/common/AppLogo";
 import { isDashboardAllowedRole, mapProfileDtoToUser } from "@/types/auth.types";
+import { getFirstAllowedAdminRoute, hasAdminPageAccess } from "@/lib/permissions";
 
 export const LoginPage: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -37,8 +38,12 @@ export const LoginPage: React.FC = () => {
     },
   });
 
-  const getSafeDestination = (): string => {
+  const getSafeDestination = (user: ReturnType<typeof mapProfileDtoToUser>): string => {
     const from = (location.state as { from?: string })?.from;
+    if (user.role === "SUB_ADMIN") {
+      if (from && from.startsWith("/") && hasAdminPageAccess(user, from)) return from;
+      return getFirstAllowedAdminRoute(user) ?? ROUTES.DASHBOARD;
+    }
     return from && from.startsWith("/") && from !== ROUTES.LOGIN ? from : ROUTES.DASHBOARD;
   };
 
@@ -73,7 +78,7 @@ export const LoginPage: React.FC = () => {
       }
 
       if (profileRes.data.isBanned) {
-        throw new Error("Your account has been banned. Please contact system administration.");
+        throw new Error("Your account has been blocked. Contact the administrator.");
       }
 
       if (!isDashboardAllowedRole(profileRes.data.role)) {
@@ -82,7 +87,12 @@ export const LoginPage: React.FC = () => {
         );
       }
 
-      const mappedUser = mapProfileDtoToUser(profileRes.data);
+      const profileUser = mapProfileDtoToUser(profileRes.data);
+      const mappedUser = {
+        ...profileUser,
+        apiRole: profileRes.data.role ?? role,
+        permissions: profileRes.data.permissions ?? loginRes.data.permissions,
+      };
 
       dispatch(
         setCredentials({
@@ -97,12 +107,16 @@ export const LoginPage: React.FC = () => {
       toast.success(
         `Welcome back, ${mappedUser.fullName}! (${mappedUser.role.replace(/_/g, " ")})`
       );
-      navigate(getSafeDestination(), { replace: true });
+      navigate(getSafeDestination(mappedUser), { replace: true });
     } catch (err) {
       dispatch(logoutAction());
       const normalized = normalizeApiError(err);
-      setAuthError(normalized.message);
-      toast.error(normalized.message);
+      const message =
+        normalized.errorType === "USER_BANNED"
+          ? "Your account has been blocked. Contact the administrator."
+          : normalized.message;
+      setAuthError(message);
+      toast.error(message);
     } finally {
       setIsLoading(false);
     }

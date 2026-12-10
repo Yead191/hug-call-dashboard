@@ -50,7 +50,10 @@ describe("Payment methods API integration", () => {
         path: url.pathname,
         method: request.method,
         isActive: url.searchParams.get("isActive"),
-        body: request.method === "GET" ? null : await request.clone().json(),
+        body:
+          request.method === "GET" || request.method === "DELETE"
+            ? null
+            : await request.clone().json(),
       });
       return request.method === "GET"
         ? jsonResponse([

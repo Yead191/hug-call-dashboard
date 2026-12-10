@@ -1,71 +1,32 @@
-import { AdminPageRoute } from "@/types/pagePermission.types";
+import type { AdminPermission } from "@/types/pagePermission.types";
+import type { SubAdmin } from "@/api/adminApi";
 
-export type AdminRole = "SUPER_ADMIN" | "ADMIN";
-export type AdminStatus = "ACTIVE" | "INACTIVE" | "SUSPENDED";
-
-export type AdminPermissionKey = AdminPageRoute;
+export type { AdminPermission };
+export type AdminEntity = SubAdmin;
+export type AdminStatus = SubAdmin["status"];
+export type AdminPermissionKey = AdminPermission;
 
 export interface AdminPermissionOption {
-  key: AdminPermissionKey;
+  key: AdminPermission;
   label: string;
-}
-
-export interface AdminActivityLog {
-  id: string;
-  adminId: string;
-  action: string;
-  category: "USER" | "HOST" | "FINANCE" | "MODERATION" | "SECURITY";
-  description: string;
-  targetId?: string;
-  targetName?: string;
-  ipAddress: string;
-  timestamp: string;
-  status: "SUCCESS" | "FAILED" | "WARNING";
-}
-
-export interface AdminEntity {
-  id: string;
-  fullName: string;
-  email: string;
-  role: AdminRole;
-  status: AdminStatus;
-  profile: string;
-  phone?: string;
-  department: string;
-  permissions: AdminPermissionKey[];
-  createdAt: string;
-  lastLoginAt?: string;
-  lastLoginIp?: string;
-  twoFactorEnabled: boolean;
-  activityCount: number;
 }
 
 export interface AdminFilterState {
   search: string;
-  role: "ALL" | AdminRole;
-  status: "ALL" | AdminStatus;
-  permission: "ALL" | AdminPermissionKey;
+  status: "all" | AdminStatus;
+  permissions: AdminPermission[];
 }
 
 export interface CreateAdminInput {
-  fullName: string;
+  name: string;
   email: string;
   password: string;
-  role: AdminRole;
-  status: AdminStatus;
-  department: string;
-  phone?: string;
-  permissions: AdminPermissionKey[];
-  profile?: string;
+  permissions: AdminPermission[];
 }
 
 export interface UpdateAdminInput {
-  fullName: string;
-  email: string;
-  role: AdminRole;
-  status: AdminStatus;
-  department: string;
-  phone?: string;
-  permissions: AdminPermissionKey[];
-  profile?: string;
+  name?: string;
+  email?: string;
+  password?: string;
+  permissions: AdminPermission[];
 }

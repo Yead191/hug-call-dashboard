@@ -1,5 +1,5 @@
 import { Permission } from "@/types/permission.types";
-import { AdminPageRoute, ADMIN_PAGE_PERMISSION_ROUTES } from "@/types/pagePermission.types";
+import { AdminPageRoute, AdminPermission, ADMIN_PAGE_PERMISSION_ROUTES } from "@/types/pagePermission.types";
 import { ROUTES } from "@/routes/routePaths";
 
 export const PAGE_GRANTS: Partial<Record<AdminPageRoute, readonly Permission[]>> = {
@@ -17,6 +17,7 @@ export const PAGE_GRANTS: Partial<Record<AdminPageRoute, readonly Permission[]>>
   [ROUTES.PUSH_NOTIFICATIONS]: ["notifications:view"],
   [ROUTES.DIAMOND_PACKAGES]: ["diamond_packages:view", "diamond_packages:manage"],
   [ROUTES.BUY_REQUESTS]: ["buy_requests:view", "buy_requests:approve", "buy_requests:reject"],
+  [ROUTES.PAYMENT_METHODS]: ["payment_methods:view"],
   [ROUTES.WITHDRAWALS]: ["withdrawals:view", "withdrawals:approve", "withdrawals:reject"],
   [ROUTES.REPORTS]: ["reports:view", "reports:resolve"],
   [ROUTES.BANS]: ["bans:view", "bans:manage"],
@@ -24,6 +25,40 @@ export const PAGE_GRANTS: Partial<Record<AdminPageRoute, readonly Permission[]>>
   [ROUTES.SUPPORT_TICKETS]: ["support:view", "support:reply"],
   [ROUTES.AUDIT_LOGS]: ["audit_logs:view"],
   [ROUTES.SETTINGS]: ["settings:view", "settings:manage"],
+};
+
+export const ADMIN_PERMISSION_GRANTS: Record<AdminPermission, readonly Permission[]> = {
+  DASHBOARD: ["dashboard:view"],
+  USER_MANAGEMENT: ["users:view", "users:update", "users:suspend", "users:ban"],
+  HOST_VERIFICATION: ["verification:view", "verification:review"],
+  PACKAGES_PAYMENTS: [
+    "diamond_packages:view",
+    "diamond_packages:manage",
+    "buy_requests:view",
+    "buy_requests:approve",
+    "buy_requests:reject",
+  ],
+  PAYMENT_METHODS: ["payment_methods:view"],
+  WITHDRAWALS: ["withdrawals:view", "withdrawals:approve", "withdrawals:reject", "settings:view"],
+  GIFTS: ["gifts:view", "gifts:manage"],
+  PUSH_NOTIFICATIONS: ["notifications:view"],
+  PARTY_ROOMS: ["party_rooms:view", "party_rooms:moderate"],
+  GAMES: ["games:view", "games:manage"],
+  SUPPORT: ["support:view", "support:reply"],
+};
+
+export const ADMIN_PERMISSION_ROUTES: Record<AdminPermission, readonly AdminPageRoute[]> = {
+  DASHBOARD: [ROUTES.DASHBOARD],
+  USER_MANAGEMENT: [ROUTES.USERS],
+  HOST_VERIFICATION: [ROUTES.HOST_VERIFICATION],
+  PACKAGES_PAYMENTS: [ROUTES.DIAMOND_PACKAGES, ROUTES.BUY_REQUESTS],
+  PAYMENT_METHODS: [ROUTES.PAYMENT_METHODS],
+  WITHDRAWALS: [ROUTES.WITHDRAWALS, ROUTES.SETTINGS],
+  GIFTS: [ROUTES.GIFTS],
+  PUSH_NOTIFICATIONS: [ROUTES.PUSH_NOTIFICATIONS],
+  PARTY_ROOMS: [ROUTES.PARTY_ROOMS],
+  GAMES: [ROUTES.GAMES],
+  SUPPORT: [ROUTES.SUPPORT_TICKETS],
 };
 
 const REPORT_ROUTE_ALIASES = [ROUTES.MODERATION_REPORTS, ROUTES.SAFETY_REPORTS];

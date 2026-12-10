@@ -88,6 +88,30 @@ describe("Enterprise Auth API Integration", () => {
     expect(normalized.fieldErrors?.token).toEqual(["Refresh token is required!"]);
   });
 
+  it("does not refresh or log out after a page-permission 403", async () => {
+    const calls: string[] = [];
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const request = input instanceof Request ? input : new Request(input, init);
+      calls.push(new URL(request.url).pathname);
+      return jsonResponse({
+        success: false,
+        message: "You don't have access to this page",
+        errorType: "PERMISSION_DENIED",
+      }, 403);
+    }) as typeof fetch;
+
+    const store = createTestStore();
+    store.dispatch(setTokens({ accessToken: "access", refreshToken: "refresh" }));
+
+    await store.dispatch(
+      authApi.endpoints.getProfile.initiate(undefined, { subscribe: false })
+    );
+
+    expect(calls).toEqual(["/api/v1/user/profile"]);
+    expect(store.getState().auth.accessToken).toBe("access");
+    expect(store.getState().auth.refreshToken).toBe("refresh");
+  });
+
   it("calls /auth/admin-login without Bearer header and /user/profile with Bearer accessToken", async () => {
     const calls: Array<{
       url: string;

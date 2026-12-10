@@ -12,6 +12,7 @@ import { DashboardLayout } from "@/layouts/DashboardLayout";
 import { ProtectedRoute } from "./guards/ProtectedRoute";
 import { PublicOnlyRoute } from "./guards/PublicOnlyRoute";
 import { RoleGuard } from "./guards/RoleGuard";
+import { DashboardHomeRoute } from "./guards/DashboardHomeRoute";
 import { AdminListPage, AdminDetailsPage } from "@/features/admins";
 
 // Pages
@@ -22,7 +23,6 @@ const AgencyPendingPage = lazy(() => import("@/features/auth/pages/AgencyPending
 const ForgotPasswordPage = lazy(() => import("@/features/auth/pages/ForgotPassword"));
 const VerifyOtpPage = lazy(() => import("@/features/auth/pages/VerifyOtp"));
 const ResetPasswordPage = lazy(() => import("@/features/auth/pages/ResetPassword"));
-const DashboardRouter = lazy(() => import("@/features/dashboard/pages/DashboardRouter"));
 const PublicCarRacingPage = lazy(() => import("@/features/games/pages/PublicCarRacing"));
 
 const UserListPage = lazy(() => import("@/features/users"));
@@ -40,6 +40,7 @@ const AgencyDetailsPage = lazy(() =>
 const WithdrawalListPage = lazy(() => import("@/features/withdrawals/pages/WithdrawalList"));
 const ReportListPage = lazy(() => import("@/features/reports/pages/ReportList"));
 const BuyRequestListPage = lazy(() => import("@/features/buy-requests/pages/BuyRequestList"));
+const PaymentMethodsPage = lazy(() => import("@/features/buy-requests/pages/PaymentMethods"));
 const LiveStreamListPage = lazy(() => import("@/features/live-streams/pages/LiveStreamList"));
 const LiveStreamDetailsPage = lazy(() => import("@/features/live-streams/pages/LiveStreamDetails"));
 const DiamondPackageListPage = lazy(
@@ -126,13 +127,16 @@ export const router = createBrowserRouter([
         children: [
           // Root index redirects to /dashboard
           { index: true, element: <Navigate to={ROUTES.DASHBOARD} replace /> },
-          { path: ROUTES.DASHBOARD, element: <DashboardRouter /> },
+          {
+            element: guard(["SUPER_ADMIN", "SUB_ADMIN"]),
+            children: [{ path: ROUTES.DASHBOARD, element: <DashboardHomeRoute /> }],
+          },
 
           {
             element: guard("SUPER_ADMIN", "admins:view"),
             children: [
               { path: ROUTES.ADMINS, element: <AdminListPage /> },
-              { path: "/admins/:id", element: <AdminDetailsPage /> },
+              { path: ROUTES.ADMIN_DETAILS(), element: <AdminDetailsPage /> },
             ],
           },
           {
@@ -187,6 +191,10 @@ export const router = createBrowserRouter([
             children: [{ path: ROUTES.DIAMOND_PACKAGES, element: <DiamondPackageListPage /> }],
           },
           {
+            element: guard(["SUPER_ADMIN", "SUB_ADMIN"], "payment_methods:view"),
+            children: [{ path: ROUTES.PAYMENT_METHODS, element: <PaymentMethodsPage /> }],
+          },
+          {
             element: guard(["SUPER_ADMIN"], "notifications:view"),
             children: [
               { path: ROUTES.PUSH_NOTIFICATIONS, element: <PushCampaignListPage /> },
@@ -194,7 +202,7 @@ export const router = createBrowserRouter([
             ],
           },
           {
-            element: guard(["SUPER_ADMIN", "SUB_ADMIN"]),
+            element: guard(["SUPER_ADMIN", "SUB_ADMIN"], "gifts:view"),
             children: [
               { path: ROUTES.GIFTS, element: <GiftManagementPage /> },
               {
@@ -231,7 +239,7 @@ export const router = createBrowserRouter([
             children: [{ path: ROUTES.BANS, element: <BanListPage /> }],
           },
           {
-            element: guard(["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"], "verification:view"),
+            element: guard(["SUPER_ADMIN", "ADMIN"], "verification:view"),
             children: [{ path: ROUTES.VERIFICATION, element: <VerificationQueuePage /> }],
           },
           {

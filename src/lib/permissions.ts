@@ -1,7 +1,13 @@
 import { Permission, Role } from "@/types/permission.types";
 import { User } from "@/types/auth.types";
-import { AdminPageRoute } from "@/types/pagePermission.types";
-import { getAdminPageRouteForPath, isAdminPageRoute, permissionsForPageGrants } from "./pageGrants";
+import { AdminPageRoute, AdminPermission } from "@/types/pagePermission.types";
+import {
+  ADMIN_PERMISSION_GRANTS,
+  ADMIN_PERMISSION_ROUTES,
+  getAdminPageRouteForPath,
+  isAdminPageRoute,
+  permissionsForPageGrants,
+} from "./pageGrants";
 
 /**
  * Default role-to-permission policies.
@@ -70,44 +76,7 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<Role, readonly Permission[]> = {
   ],
   // Admins do not inherit a bundle. Super admin grants areas, and that list is the access.
   ADMIN: ["dashboard:view"],
-  // Sub-admins receive operational moderation & finance review defaults unless backend returns granular permissions.
-  SUB_ADMIN: [
-    "dashboard:view",
-    "agencies:view",
-    "agencies:update",
-    "users:view",
-    "users:update",
-    "users:suspend",
-    "users:ban",
-    "hosts:view",
-    "hosts:update",
-    "hosts:verify",
-    "verification:view",
-    "verification:review",
-    "live_streams:view",
-    "live_streams:moderate",
-    "party_rooms:view",
-    "party_rooms:moderate",
-    "games:view",
-    "games:manage",
-    "gifts:view",
-    "gifts:manage",
-    "buy_requests:view",
-    "buy_requests:approve",
-    "buy_requests:reject",
-    "withdrawals:view",
-    "withdrawals:approve",
-    "withdrawals:reject",
-    "reports:view",
-    "reports:resolve",
-    "bans:view",
-    "bans:manage",
-    "suspensions:view",
-    "suspensions:manage",
-    "audit_logs:view",
-    "notifications:view",
-    "settings:view",
-  ],
+  SUB_ADMIN: [],
   AGENCY: [
     "dashboard:view",
     "agency_hosts:view",
@@ -133,11 +102,15 @@ export function getUserEffectivePermissions(user: User | null | undefined): Set<
   const assignedPermissions = user.permissions ?? [];
   const pageGrants = assignedPermissions.filter(isAdminPageRoute);
   const explicitPermissions = assignedPermissions.filter(
-    (permission): permission is Permission => !isAdminPageRoute(permission)
+    (permission): permission is Permission =>
+      !isAdminPageRoute(permission) && !(permission in ADMIN_PERMISSION_GRANTS)
   );
+  const apiPageGrants = assignedPermissions
+    .filter((permission): permission is AdminPermission => permission in ADMIN_PERMISSION_GRANTS)
+    .flatMap((permission) => ADMIN_PERMISSION_GRANTS[permission]);
   const expandedPagePermissions =
     user.role === "ADMIN" || user.role === "SUB_ADMIN"
-      ? permissionsForPageGrants(pageGrants)
+      ? [...permissionsForPageGrants(pageGrants), ...apiPageGrants]
       : [];
   const operatorPermissions = explicitPermissions.filter(
     (permission) =>
@@ -154,11 +127,7 @@ export function getUserEffectivePermissions(user: User | null | undefined): Set<
   }
 
   if (user.role === "SUB_ADMIN") {
-    const base =
-      assignedPermissions.length > 0
-        ? ["dashboard:view" as Permission, ...operatorPermissions, ...expandedPagePermissions]
-        : ROLE_DEFAULT_PERMISSIONS.SUB_ADMIN;
-    return new Set<Permission>(base);
+    return new Set<Permission>([...operatorPermissions, ...expandedPagePermissions]);
   }
 
   const effectivePermissions = new Set<Permission>(
@@ -176,7 +145,40 @@ export function hasAdminPageAccess(
 ): boolean {
   if (!user || (user.role !== "ADMIN" && user.role !== "SUB_ADMIN")) return false;
   const pageRoute: AdminPageRoute | undefined = getAdminPageRouteForPath(pathname);
-  return Boolean(pageRoute && user.permissions?.includes(pageRoute));
+  if (!pageRoute) return false;
+  const assigned = user.permissions ?? [];
+  return assigned.includes(pageRoute) || assigned.some(
+    (permission) =>
+      permission in ADMIN_PERMISSION_ROUTES &&
+      ADMIN_PERMISSION_ROUTES[permission as AdminPermission].includes(pageRoute)
+  );
+}
+
+export function hasAdminPermission(
+  user: User | null | undefined,
+  permission: AdminPermission
+): boolean {
+  return Boolean(user && (
+    user.role === "SUPER_ADMIN" ||
+    (user.role === "SUB_ADMIN" && user.permissions?.includes(permission)) ||
+    (user.role === "ADMIN" && user.permissions?.includes(permission))
+  ));
+}
+
+export function getFirstAllowedAdminRoute(
+  user: User | null | undefined
+): AdminPageRoute | undefined {
+  if (!user) return undefined;
+  if (user.role === "SUPER_ADMIN") return "/dashboard";
+  if (user.role !== "SUB_ADMIN" && user.role !== "ADMIN") return undefined;
+  for (const permission of Object.keys(ADMIN_PERMISSION_ROUTES) as AdminPermission[]) {
+    if (hasAdminPermission(user, permission)) {
+      const routes = ADMIN_PERMISSION_ROUTES[permission];
+      if (routes.length) return routes[0];
+    }
+  }
+  const legacyPageRoute = user.permissions?.find(isAdminPageRoute);
+  return legacyPageRoute;
 }
 
 /**

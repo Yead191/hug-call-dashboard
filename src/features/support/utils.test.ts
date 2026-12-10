@@ -60,7 +60,7 @@ describe("support ticket action permissions", () => {
     });
   });
 
-  it("allows an explicitly page-granted admin to work across support tickets", () => {
+  it("does not grant super-admin-only actions based on a legacy flag", () => {
     expect(
       getSupportTicketActions(ticket, {
         id: "admin-1",
@@ -68,10 +68,10 @@ describe("support ticket action permissions", () => {
         canManageAllTickets: true,
       })
     ).toEqual({
-      canAssign: true,
-      canStart: true,
-      canResolve: true,
-      canNote: true,
+      canAssign: false,
+      canStart: false,
+      canResolve: false,
+      canNote: false,
     });
   });
 });

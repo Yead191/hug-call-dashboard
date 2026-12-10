@@ -10,6 +10,7 @@ import {
 import { useGetPaymentMethodsQuery } from "@/api/paymentMethodsApi";
 import { DataTablePagination } from "@/components/common/DataTablePagination";
 import { ROUTES } from "@/routes/routePaths";
+import { useAuth } from "@/hooks/useAuth";
 import {
   BuyRequest,
   BuyRequestTab,
@@ -36,12 +37,15 @@ function positiveInteger(value: string | null, fallback: number): number {
 }
 
 export const BuyRequestListPage: React.FC = () => {
+  const { hasAdminPermission } = useAuth();
+  const canManagePaymentMethods = hasAdminPermission("PAYMENT_METHODS");
   const [searchParams, setSearchParams] = useSearchParams();
   const [reviewing, setReviewing] = useState<BuyRequest | null>(null);
   const [searchDraft, setSearchDraft] = useState(searchParams.get("searchTerm") ?? "");
   const [userDraft, setUserDraft] = useState(searchParams.get("user") ?? "");
   const [methodDraft, setMethodDraft] = useState(searchParams.get("paymentMethod") ?? "");
-  const view = searchParams.get("view") === "methods" ? "methods" : "requests";
+  const requestedView = searchParams.get("view") === "methods" ? "methods" : "requests";
+  const view = requestedView === "methods" && canManagePaymentMethods ? "methods" : "requests";
   const selectedTab = isTab(searchParams.get("tab"))
     ? (searchParams.get("tab") as BuyRequestTab)
     : "PENDING";
@@ -195,7 +199,7 @@ export const BuyRequestListPage: React.FC = () => {
         aria-label="Diamond payment management"
         className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#362168] bg-[#1F1142] p-2"
       >
-        <button
+        {canManagePaymentMethods && <button
           type="button"
           aria-current={view === "requests" ? "page" : undefined}
           onClick={() => updateQuery({ view: "requests" })}
@@ -206,7 +210,7 @@ export const BuyRequestListPage: React.FC = () => {
           }`}
         >
           Buy requests
-        </button>
+        </button>}
         <button
           type="button"
           aria-current={view === "methods" ? "page" : undefined}

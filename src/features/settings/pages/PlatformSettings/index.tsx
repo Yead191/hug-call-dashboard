@@ -15,7 +15,9 @@ import { useAuth } from "@/hooks/useAuth";
 export const PlatformSettingsPage: React.FC = () => {
   const { hasPermission } = useAuth();
   const canManageSettings = hasPermission("settings:manage");
-  const { data: response, isLoading } = useGetSettingsQuery();
+  const { data: response, isLoading } = useGetSettingsQuery(undefined, {
+    skip: !canManageSettings,
+  });
   const [updateSettings, { isLoading: isSaving }] = useUpdateSettingsMutation();
 
   const { register, handleSubmit, reset } = useForm<PlatformSettingsData>();

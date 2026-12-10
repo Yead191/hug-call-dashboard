@@ -29,6 +29,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   // Filter items accessible to the current user
   const accessibleItems = NAVIGATION_ITEMS.filter((item) => {
+    if (item.superAdminOnly && user?.role !== "SUPER_ADMIN") return false;
     if (
       item.allowedRoles &&
       !hasRole(item.allowedRoles) &&

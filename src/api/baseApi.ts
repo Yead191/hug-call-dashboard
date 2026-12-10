@@ -10,9 +10,10 @@ import { logout, setTokens } from "@/features/auth/slice/authSlice";
 import { authStorage } from "@/services/auth/auth-storage";
 import { ApiResponse } from "./api.types";
 import { AuthMode, AuthTokensPayload } from "@/types/auth.types";
-import { ALL_API_TAGS } from "./apiTags";
+import { ALL_API_TAGS, API_TAGS } from "./apiTags";
 import { handleMockRequest } from "./mockDataStore";
 import { getPublicGameAccessToken } from "@/services/auth/public-game-token";
+import { toast } from "sonner";
 
 export interface CustomQueryArgs {
   url: string;
@@ -36,6 +37,7 @@ const REAL_API_PATHS = [
   "/auth/refresh-token",
   "/user/profile",
   "/user",
+  "/admins",
   "/dashboard/overview",
   "/dashboard/users",
   "/package",
@@ -95,6 +97,23 @@ interface RefreshAttemptResult {
   error?: FetchBaseQueryError;
 }
 
+function getSessionFailureMessage(
+  error?: FetchBaseQueryError,
+  payload?: ApiResponse<AuthTokensPayload>
+): string {
+  const errorData = error?.data as
+    | { message?: string; errorType?: string }
+    | undefined;
+  if (errorData?.errorType === "USER_BANNED") {
+    return "Your account has been blocked. Contact the administrator.";
+  }
+  return (
+    errorData?.message ||
+    payload?.message ||
+    "Session expired. Please sign in again."
+  );
+}
+
 let activeRefreshPromise: Promise<RefreshAttemptResult> | null = null;
 
 async function performTokenRefresh(
@@ -108,6 +127,9 @@ async function performTokenRefresh(
   if (!refreshToken && !APP_CONFIG.authWithCredentials) {
     api.dispatch(logout());
     authStorage.broadcastLogout();
+    toast.error("Session expired. Please sign in again.", {
+      id: "session-expired",
+    });
     return {
       ok: false,
       error: {
@@ -154,6 +176,9 @@ async function performTokenRefresh(
   setTimeout(() => {
     api.dispatch(baseApi.util.resetApiState());
   }, 0);
+  toast.error(getSessionFailureMessage(refreshResult.error, payload), {
+    id: "session-expired",
+  });
 
   if (refreshResult.error) {
     return { ok: false, error: refreshResult.error };
@@ -222,6 +247,14 @@ export const baseQueryWithReauth: BaseQueryFn<
   let result = normalizeFailurePayload(
     await rawFetchBaseQuery(fetchArgs, api, extraOptions)
   );
+
+  if (result.error?.status === 403 && !isPublicAuthPath(path)) {
+    const data = result.error.data as { message?: string } | undefined;
+    toast.error(data?.message || "You do not have access to this page.", {
+      id: "page-permission-denied",
+    });
+    api.dispatch(baseApi.util.invalidateTags([API_TAGS.Auth]));
+  }
 
   // Refresh only on 401 from protected endpoints (never on login or refresh itself)
   const isPublicPlayerGameRequest =

@@ -1,144 +1,104 @@
-import React, { useState } from "react";
-import { X, UserCheck, AlertTriangle } from "lucide-react";
-import { AdminEntity, AdminStatus } from "../types/admin.types";
+import { useState } from "react";
+import type { ReactNode } from "react";
+import { LoaderCircle, ShieldAlert, X } from "lucide-react";
+import { normalizeApiError } from "@/api/apiError";
+import type { AdminEntity } from "../types/admin.types";
 
-interface AdminStatusChangeDialogProps {
+interface Props {
   isOpen: boolean;
   onClose: () => void;
   admin: AdminEntity | null;
-  onConfirm: (adminId: string, status: AdminStatus, reason?: string) => void;
+  onConfirm: (id: string, status: AdminEntity["status"], reason?: string) => Promise<void>;
 }
 
-const AdminStatusContent: React.FC<{
-  admin: AdminEntity;
-  onClose: () => void;
-  onConfirm: (adminId: string, status: AdminStatus, reason?: string) => void;
-}> = ({ admin, onClose, onConfirm }) => {
-  const [selectedStatus, setSelectedStatus] = useState<AdminStatus>(admin.status);
+export function AdminStatusChangeDialog({ isOpen, onClose, admin, onConfirm }: Props) {
   const [reason, setReason] = useState("");
-  const isProtected = admin.id === "adm-01";
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+  if (!isOpen || !admin) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (isProtected && selectedStatus !== "ACTIVE") return;
-    onConfirm(admin.id, selectedStatus, reason);
-    onClose();
+  const isBlocking = admin.status === "active";
+  const submit = async () => {
+    if (isBlocking && reason.length > 500) {
+      setError("Reason must be 500 characters or fewer.");
+      return;
+    }
+    setSaving(true);
+    setError("");
+    try {
+      await onConfirm(admin._id, isBlocking ? "blocked" : "active", reason.trim() || undefined);
+      setReason("");
+      onClose();
+    } catch (cause) {
+      setError(normalizeApiError(cause).message);
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div
-        className="fixed inset-0 bg-[#0c0326]/80 backdrop-blur-sm"
-        onClick={onClose}
-      />
-
-      <div className="relative w-full max-w-md rounded-3xl bg-[#1F1142] border border-[#362168] shadow-2xl p-6 space-y-5 z-10">
-        <div className="flex items-center justify-between border-b border-[#362168] pb-3">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-purple-600/20 border border-purple-500/30 flex items-center justify-center text-[#6DF8FB]">
-              <UserCheck className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-white">Update Admin Status</h3>
-              <p className="text-xs text-slate-400">{admin.fullName}</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-[#2A1A50]"
-          >
-            <X className="w-5 h-5" />
-          </button>
+    <ConfirmShell
+      title={isBlocking ? "Block sub admin" : "Unblock sub admin"}
+      onClose={onClose}
+      saving={saving}
+    >
+      <div className="space-y-4">
+        <div className="flex items-start gap-3 rounded-xl border border-amber-300/15 bg-amber-300/[0.06] p-3.5">
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-200" />
+          <p className="text-xs leading-relaxed text-slate-300">
+            {isBlocking
+              ? <><span className="font-semibold text-white">{admin.name}</span> will lose access immediately and will not be able to sign in.</>
+              : <><span className="font-semibold text-white">{admin.name}</span> will be able to sign in and use their assigned pages again.</>}
+          </p>
         </div>
-
-        {isProtected && (
-          <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-2.5 text-xs text-amber-300">
-            <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-            <p>
-              This is the Primary Super Administrator. Status cannot be modified to Inactive or Suspended.
-            </p>
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <label className="text-xs font-bold text-slate-300">Account Status</label>
-            <div className="grid grid-cols-3 gap-2">
-              {(["ACTIVE", "INACTIVE", "SUSPENDED"] as AdminStatus[]).map((status) => {
-                const isSelected = selectedStatus === status;
-                return (
-                  <button
-                    key={status}
-                    type="button"
-                    disabled={isProtected && status !== "ACTIVE"}
-                    onClick={() => setSelectedStatus(status)}
-                    className={`py-2 px-3 text-xs font-bold rounded-xl border transition-all ${
-                      isSelected
-                        ? status === "ACTIVE"
-                          ? "bg-emerald-500/20 border-emerald-500 text-emerald-300 shadow-[0_0_10px_rgba(16,185,129,0.3)]"
-                          : status === "SUSPENDED"
-                          ? "bg-red-500/20 border-red-500 text-red-300 shadow-[0_0_10px_rgba(239,68,68,0.3)]"
-                          : "bg-slate-500/20 border-slate-400 text-slate-200"
-                        : "bg-[#130538] border-[#362168] text-slate-400 hover:text-slate-200"
-                    } ${isProtected && status !== "ACTIVE" ? "opacity-40 cursor-not-allowed" : "cursor-pointer"}`}
-                  >
-                    {status}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-300">
-              Reason / Status Audit Note <span className="text-slate-500">(Optional)</span>
-            </label>
+        {isBlocking && (
+          <label className="block space-y-1.5">
+            <span className="text-xs font-semibold text-slate-300">Reason <span className="font-normal text-slate-500">(optional)</span></span>
             <textarea
               rows={3}
+              maxLength={500}
               value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              placeholder="e.g. Account suspended pending investigation of suspicious live activity approval..."
-              className="w-full px-3.5 py-2 text-xs bg-[#130538] border border-[#362168] rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-[#6DF8FB]"
+              onChange={(event) => setReason(event.target.value)}
+              placeholder="Add a short reason for the block"
+              className="w-full resize-y rounded-xl border border-[#362168] bg-[#100526] px-3 py-2.5 text-sm text-white outline-none placeholder:text-slate-600 focus:border-cyan-300/50"
             />
-          </div>
-
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#362168]">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 text-xs font-medium text-slate-300 hover:text-white bg-[#2A1A50] hover:bg-[#362168] rounded-full"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={isProtected && selectedStatus !== "ACTIVE"}
-              className="px-5 py-2 text-xs font-bold text-[#130538] bg-[#6DF8FB] hover:bg-[#6DF8FB]/90 rounded-full transition-all disabled:opacity-50 cursor-pointer"
-            >
-              Apply Status Change
-            </button>
-          </div>
-        </form>
+            <span className="block text-right text-[10px] text-slate-500">{reason.length}/500</span>
+          </label>
+        )}
+        {error && <p role="alert" className="text-xs text-rose-300">{error}</p>}
       </div>
+      <div className="mt-5 flex justify-end gap-2 border-t border-[#362168] pt-4">
+        <button type="button" onClick={onClose} disabled={saving} className="rounded-xl border border-[#493274] px-4 py-2.5 text-xs font-semibold text-slate-300 hover:bg-white/5 disabled:opacity-50">Cancel</button>
+        <button type="button" onClick={() => void submit()} disabled={saving} className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold disabled:opacity-50 ${isBlocking ? "bg-rose-400 text-[#200414] hover:bg-rose-300" : "bg-cyan-300 text-[#130538] hover:bg-cyan-200"}`}>
+          {saving && <LoaderCircle className="h-4 w-4 animate-spin" />}
+          {saving ? "Updating…" : isBlocking ? "Block account" : "Unblock account"}
+        </button>
+      </div>
+    </ConfirmShell>
+  );
+}
+
+export function ConfirmShell({
+  title,
+  onClose,
+  saving,
+  children,
+}: {
+  title: string;
+  onClose: () => void;
+  saving: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <button type="button" aria-label="Close dialog" disabled={saving} onClick={onClose} className="absolute inset-0 bg-[#09021c]/80 backdrop-blur-sm" />
+      <section role="dialog" aria-modal="true" className="relative w-full max-w-md rounded-2xl border border-[#493274] bg-[#1b0b3b] p-5 shadow-2xl">
+        <div className="mb-4 flex items-center justify-between border-b border-[#362168] pb-3">
+          <h2 className="text-sm font-bold text-white">{title}</h2>
+          <button type="button" aria-label="Close dialog" disabled={saving} onClick={onClose} className="rounded-lg p-1.5 text-slate-400 hover:bg-white/5 hover:text-white"><X className="h-4 w-4" /></button>
+        </div>
+        {children}
+      </section>
     </div>
   );
-};
-
-export const AdminStatusChangeDialog: React.FC<AdminStatusChangeDialogProps> = ({
-  isOpen,
-  onClose,
-  admin,
-  onConfirm,
-}) => {
-  if (!isOpen || !admin) return null;
-
-  return (
-    <AdminStatusContent
-      key={admin.id}
-      admin={admin}
-      onClose={onClose}
-      onConfirm={onConfirm}
-    />
-  );
-};
+}

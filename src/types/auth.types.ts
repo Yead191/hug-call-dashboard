@@ -1,7 +1,6 @@
 import { APP_CONFIG } from "@/config/app.config";
 import { Role } from "./permission.types";
-import { UserPermission } from "./pagePermission.types";
-import { getImageUrl } from "@/lib/getImageUrl";
+import { AdminPermission, UserPermission } from "./pagePermission.types";
 
 /**
  * Exact roles supported by the backend API.
@@ -113,6 +112,7 @@ export interface AuthTokensPayload {
   accessToken: string;
   refreshToken: string;
   role: ApiRole | Role;
+  permissions?: AdminPermission[];
 }
 
 export interface RefreshTokenRequest {
@@ -148,14 +148,18 @@ export function isDashboardAllowedRole(role: string | undefined | null): role is
   return Boolean(role && DASHBOARD_ALLOWED_ROLES.has(role));
 }
 
-export function resolveProfileprofile(profilePath?: string): string | undefined {
+export function resolveProfileUrl(profilePath?: string): string | undefined {
   if (!profilePath) return undefined;
-  if (/^https?:\/\//i.test(profilePath) || profilePath.startsWith("data:")) {
+  if (
+    /^https?:\/\//i.test(profilePath) ||
+    profilePath.startsWith("data:") ||
+    profilePath.startsWith("blob:")
+  ) {
     return profilePath;
   }
   if (APP_CONFIG.assetUrl) {
     const cleanPath = profilePath.startsWith("/") ? profilePath : `/${profilePath}`;
-    return `${APP_CONFIG.assetUrl}${cleanPath}`;
+    return `${APP_CONFIG.assetUrl.replace(/\/+$/, "")}${cleanPath}`;
   }
   // Do not guess asset origin when backend only gives a relative path and no assetUrl is configured.
   return undefined;
@@ -168,7 +172,7 @@ export function mapProfileDtoToUser(profile: UserProfileDto): User {
     id: profile._id ?? profile.id ?? profile.email,
     fullName: profile.name || profile.email,
     email: profile.email,
-    profile: getImageUrl(profile.profile),
+    profile: resolveProfileUrl(profile.profile),
     profilePath: profile.profile,
     role: normalizedRole,
     apiRole: profile.role,

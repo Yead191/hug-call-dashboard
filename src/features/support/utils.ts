@@ -12,7 +12,7 @@ export function getSupportTicketActions(
   admin: SupportAdminIdentity
 ) {
   const resolved = ticket.status === "RESOLVED";
-  const canManageAllTickets = admin.role === "SUPER_ADMIN" || admin.canManageAllTickets === true;
+  const canManageAllTickets = admin.role === "SUPER_ADMIN";
   const canWork = canManageAllTickets || ticket.assignedTo?._id === admin.id;
 
   return {

@@ -152,7 +152,7 @@ describe("RBAC Permissions", () => {
     expect(getUserEffectivePermissions(null).size).toBe(0);
   });
 
-  it("supports backend SUB_ADMIN operational defaults and respects explicit overrides", () => {
+  it("uses only backend-assigned SUB_ADMIN page permissions", () => {
     const subAdminDefault: User = {
       id: "sub-1",
       fullName: "Sub Admin",
@@ -162,17 +162,29 @@ describe("RBAC Permissions", () => {
       createdAt: "2026-01-01T00:00:00Z",
     };
 
-    expect(hasPermission(subAdminDefault, "users:view")).toBe(true);
-    expect(hasPermission(subAdminDefault, "withdrawals:approve")).toBe(true);
+    expect(hasPermission(subAdminDefault, "users:view")).toBe(false);
+    expect(hasPermission(subAdminDefault, "withdrawals:approve")).toBe(false);
     expect(hasPermission(subAdminDefault, "admins:create")).toBe(false);
     expect(hasPermission(subAdminDefault, "diamond_packages:manage")).toBe(false);
 
     const scopedSubAdmin: User = {
       ...subAdminDefault,
-      permissions: ["users:view", "diamond_packages:manage"],
+      permissions: ["USER_MANAGEMENT", "WITHDRAWALS", "PACKAGES_PAYMENTS"],
     };
     expect(hasPermission(scopedSubAdmin, "users:view")).toBe(true);
-    expect(hasPermission(scopedSubAdmin, "withdrawals:approve")).toBe(false);
-    expect(hasPermission(scopedSubAdmin, "diamond_packages:manage")).toBe(false);
+    expect(hasPermission(scopedSubAdmin, "withdrawals:approve")).toBe(true);
+    expect(hasPermission(scopedSubAdmin, "diamond_packages:view")).toBe(true);
+    expect(hasPermission(scopedSubAdmin, "diamond_packages:manage")).toBe(true);
+  });
+
+  it("does not expose the legacy verification queue through HOST_VERIFICATION", () => {
+    const hostVerificationAdmin: User = {
+      ...mockAdmin,
+      role: "SUB_ADMIN",
+      permissions: ["HOST_VERIFICATION"],
+    };
+
+    expect(hasAdminPageAccess(hostVerificationAdmin, ROUTES.HOST_VERIFICATION)).toBe(true);
+    expect(hasAdminPageAccess(hostVerificationAdmin, ROUTES.VERIFICATION)).toBe(false);
   });
 });

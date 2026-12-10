@@ -9,8 +9,11 @@ import {
   hasAllPermissions as checkAllPermissions,
   hasRole as checkRole,
   hasAdminPageAccess as checkAdminPageAccess,
+  hasAdminPermission as checkAdminPermission,
+  getFirstAllowedAdminRoute,
 } from "@/lib/permissions";
 import { Permission, Role } from "@/types/permission.types";
+import { AdminPermission } from "@/types/pagePermission.types";
 
 export function useAuth() {
   const dispatch = useAppDispatch();
@@ -47,6 +50,10 @@ export function useAuth() {
     (pathname: string) => checkAdminPageAccess(user, pathname),
     [user]
   );
+  const can = useCallback(
+    (permission: AdminPermission) => checkAdminPermission(user, permission),
+    [user]
+  );
 
   return {
     user,
@@ -62,5 +69,8 @@ export function useAuth() {
     hasAllPermissions,
     hasRole,
     hasAdminPageAccess,
+    hasAdminPermission: can,
+    can,
+    firstAllowedAdminRoute: getFirstAllowedAdminRoute(user),
   };
 }

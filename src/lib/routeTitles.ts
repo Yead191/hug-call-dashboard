@@ -13,9 +13,9 @@ export const ROUTE_TITLES: Record<string, RouteTitleInfo> = {
     description: "Real-time metrics, live stream performance, and platform financial health",
   },
   [ROUTES.ADMINS]: {
-    title: "Administrators",
+    title: "Sub Admins",
     category: "Platform Control",
-    description: "Manage system administrators, security clearance, and access logs",
+    description: "Manage sub-admin accounts and their dashboard page access",
   },
   [ROUTES.AGENCIES]: {
     title: "Agencies",

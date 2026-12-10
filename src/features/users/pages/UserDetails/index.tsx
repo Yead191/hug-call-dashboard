@@ -434,7 +434,7 @@ function buildStats(stats: UserDetailsStats, user: DashboardUserProfile) {
 }
 
 export const UserDetailsPage = () => {
-  const { hasPermission } = useAuth();
+  const { hasPermission, role } = useAuth();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [category, setCategory] = useState<UserActivityCategory | "all">("all");
@@ -677,7 +677,7 @@ export const UserDetailsPage = () => {
             <Coins className="h-3.5 w-3.5 text-[#6DF8FB]" />
             {formatNumber(user.coins)} coins
           </span>
-          {hasPermission("users:update") && (
+          {role === "SUPER_ADMIN" && hasPermission("users:update") && (
             <button
               type="button"
               onClick={() => setCreditDialogOpen(true)}
@@ -957,7 +957,7 @@ export const UserDetailsPage = () => {
         </p>
       )}
 
-      {hasPermission("users:update") && (
+      {role === "SUPER_ADMIN" && hasPermission("users:update") && (
         <WalletCreditDialog
           userId={user._id}
           userName={user.name}

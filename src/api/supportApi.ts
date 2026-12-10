@@ -54,26 +54,6 @@ export interface SupportNote {
   createdAt: string;
 }
 
-export interface SupportAssignableAdmin {
-  _id: string;
-  name: string;
-  email: string;
-  profile?: string | null;
-  role: "SUB_ADMIN";
-  isBanned?: boolean;
-}
-
-export interface SupportAssignableAdminPage {
-  success: boolean;
-  message?: string;
-  data: SupportAssignableAdmin[];
-  pagination: {
-    limit: number;
-    hasMore: boolean;
-    nextCursor: string | null;
-  };
-}
-
 export interface SupportStats {
   total: number;
   byStatus: Record<TicketStatus, number>;
@@ -120,29 +100,6 @@ export const supportApi = baseApi.injectEndpoints({
       query: () => "/dashboard/support/stats",
       transformResponse: (response: ApiEnvelope<SupportStats>) => response.data,
       providesTags: [{ type: SUPPORT_TAG, id: "STATS" }],
-    }),
-
-    getSupportAssignableAdmins: builder.infiniteQuery<
-      SupportAssignableAdminPage,
-      void,
-      string | undefined
-    >({
-      query: ({ pageParam }) => ({
-        url: "/user",
-        params: {
-          role: "SUB_ADMIN",
-          limit: 20,
-          cursor: pageParam,
-        },
-      }),
-      infiniteQueryOptions: {
-        initialPageParam: undefined,
-        getNextPageParam: (lastPage) =>
-          lastPage.pagination.hasMore
-            ? (lastPage.pagination.nextCursor ?? undefined)
-            : undefined,
-      },
-      providesTags: [{ type: API_TAGS.User, id: "SUPPORT_ASSIGNEES" }],
     }),
 
     getSupportTickets: builder.query<
@@ -232,7 +189,6 @@ export const supportApi = baseApi.injectEndpoints({
 
 export const {
   useGetSupportStatsQuery,
-  useGetSupportAssignableAdminsInfiniteQuery,
   useGetSupportTicketsQuery,
   useGetSupportTicketQuery,
   useAssignSupportTicketMutation,

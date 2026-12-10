@@ -1,31 +1,25 @@
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
+import type { ReactNode } from "react";
 import { toast } from "sonner";
 import { useAppDispatch, useAppSelector } from "@/app/store";
 import { baseApi } from "@/api";
-import { useLazyGetProfileQuery } from "@/api/authApi";
+import { useGetProfileQuery } from "@/api/authApi";
 import { normalizeApiError } from "@/api/apiError";
-import {
-  logout,
-  setLoading,
-  setUser,
-} from "@/features/auth/slice/authSlice";
+import { logout, setLoading, setUser } from "@/features/auth/slice/authSlice";
 import { authStorage } from "@/services/auth/auth-storage";
-import {
-  isDashboardAllowedRole,
-  mapProfileDtoToUser,
-} from "@/types/auth.types";
+import { isDashboardAllowedRole, mapProfileDtoToUser } from "@/types/auth.types";
 
-export const AuthInitializer: React.FC<{ children: React.ReactNode }> = ({
+export const AuthInitializer: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
   const dispatch = useAppDispatch();
-  const { authMode, accessToken, refreshToken, user } = useAppSelector(
+  const { authMode, accessToken, refreshToken, isLoading } = useAppSelector(
     (state) => state.auth
   );
-  const [triggerGetProfile] = useLazyGetProfileQuery();
-  const hasHydratedRef = useRef(false);
+  const shouldHydrate = authMode === "api" && Boolean(accessToken || refreshToken);
+  const profileQuery = useGetProfileQuery(undefined, { skip: !shouldHydrate });
+  const lastErrorRef = useRef<unknown>(null);
 
-  // Sync logout events across browser tabs
   useEffect(() => {
     return authStorage.subscribeToLogout(() => {
       dispatch(logout());
@@ -33,59 +27,45 @@ export const AuthInitializer: React.FC<{ children: React.ReactNode }> = ({
     });
   }, [dispatch]);
 
-  // Hydrate authenticated user profile from GET /user/profile on boot
   useEffect(() => {
-    if (hasHydratedRef.current) return;
-    if (authMode !== "api" || (!accessToken && !refreshToken)) {
+    const response = profileQuery.data;
+    if (!response?.success || !response.data) return;
+
+    if (response.data.isBanned) {
+      dispatch(logout());
+      dispatch(baseApi.util.resetApiState());
+      toast.error("Your account has been blocked. Contact the administrator.");
       return;
     }
-    if (user) {
-      hasHydratedRef.current = true;
-      dispatch(setLoading(false));
+
+    if (!isDashboardAllowedRole(response.data.role)) {
+      dispatch(logout());
+      dispatch(baseApi.util.resetApiState());
+      toast.error("Access denied: Dashboard access is restricted to Admin and Agency roles.");
       return;
     }
 
-    hasHydratedRef.current = true;
-    let cancelled = false;
+    dispatch(setUser(mapProfileDtoToUser(response.data)));
+  }, [dispatch, profileQuery.data]);
 
-    const hydrateSession = async () => {
-      try {
-        const res = await triggerGetProfile().unwrap();
-        if (cancelled) return;
+  useEffect(() => {
+    if (!shouldHydrate || !profileQuery.isError) return;
+    if (lastErrorRef.current === profileQuery.error) return;
+    lastErrorRef.current = profileQuery.error;
 
-        if (!res?.success || !res.data) {
-          throw new Error(res?.message || "Unable to verify user session.");
-        }
+    const normalized = normalizeApiError(profileQuery.error);
+    if (isLoading) {
+      dispatch(logout());
+      dispatch(baseApi.util.resetApiState());
+    }
+    toast.error(normalized.errorType === "USER_BANNED"
+      ? "Your account has been blocked. Contact the administrator."
+      : normalized.message, { id: "session-expired" });
+  }, [dispatch, isLoading, profileQuery.error, profileQuery.isError, shouldHydrate]);
 
-        if (res.data.isBanned) {
-          throw new Error("Your account has been banned. Contact support.");
-        }
-
-        if (!isDashboardAllowedRole(res.data.role)) {
-          throw new Error(
-            "Access denied: Dashboard access is restricted to Admin and Agency roles."
-          );
-        }
-
-        dispatch(setUser(mapProfileDtoToUser(res.data)));
-      } catch (err) {
-        if (cancelled) return;
-        const normalized = normalizeApiError(err);
-        dispatch(logout());
-        dispatch(baseApi.util.resetApiState());
-        toast.error(normalized.message);
-      }
-    };
-
-    void hydrateSession();
-
-    return () => {
-      cancelled = true;
-      // StrictMode runs effect cleanup and setup again in development. Allow
-      // the second setup to start/observe the session hydration request.
-      hasHydratedRef.current = false;
-    };
-  }, [authMode, accessToken, refreshToken, user, dispatch, triggerGetProfile]);
+  useEffect(() => {
+    if (!shouldHydrate && isLoading) dispatch(setLoading(false));
+  }, [dispatch, isLoading, shouldHydrate]);
 
   return <>{children}</>;
 };
