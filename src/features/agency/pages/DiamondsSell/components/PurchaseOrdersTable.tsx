@@ -1,8 +1,10 @@
 import React from "react";
 import { Clock, CheckCircle, XCircle, Coins, PlusCircle } from "lucide-react";
-import { AgencyPurchaseOrder } from "../types/diamondSales.types";
+import {
+  AgencyPurchaseOrder,
+  PAYMENT_CHANNEL_LABEL,
+} from "../types/diamondSales.types";
 import { DiamondAmount } from "@/components/common/DiamondAmount";
-import { CHANNEL_LABEL } from "@/features/buy-requests/types/buyRequest.types";
 import { formatBdt } from "@/features/diamond-packages";
 
 interface PurchaseOrdersTableProps {
@@ -103,7 +105,7 @@ export const PurchaseOrdersTable: React.FC<PurchaseOrdersTableProps> = ({
                 {/* Gateway & Sender */}
                 <td className="py-2.5 px-3.5">
                   <div className="font-semibold text-slate-200">
-                    {CHANNEL_LABEL[order.channel] || order.channel}
+                    {PAYMENT_CHANNEL_LABEL[order.channel] || order.channel}
                   </div>
                   <div className="text-[10px] text-slate-400 font-mono">
                     {order.senderNumber}

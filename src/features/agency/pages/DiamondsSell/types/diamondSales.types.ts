@@ -1,4 +1,11 @@
-import { PaymentChannel } from "@/features/buy-requests/types/buyRequest.types";
+export type PaymentChannel = "BKASH" | "NAGAD" | "ROCKET" | "UPAY";
+
+export const PAYMENT_CHANNEL_LABEL: Record<PaymentChannel, string> = {
+  BKASH: "bKash",
+  NAGAD: "Nagad",
+  ROCKET: "Rocket",
+  UPAY: "Upay",
+};
 
 export type RecipientType = "HOST" | "USER";
 

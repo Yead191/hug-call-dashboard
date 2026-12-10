@@ -18,9 +18,9 @@ import {
   formatBdt,
 } from "@/features/diamond-packages";
 import {
-  PaymentChannel,
-  CHANNEL_LABEL,
-} from "@/features/buy-requests/types/buyRequest.types";
+  PAYMENT_CHANNEL_LABEL,
+  type PaymentChannel,
+} from "../types/diamondSales.types";
 import { getWholesalePaymentDetails } from "../mock/mockWholesalePaymentDetails";
 import { buyWholesaleDiamonds } from "../mock/mockAgencyDiamonds";
 
@@ -79,7 +79,7 @@ export const BuyWholesaleModal: React.FC<BuyWholesaleModalProps> = ({
   const handleCopyReceiver = () => {
     navigator.clipboard.writeText(receiverNumber);
     setCopiedNumber(true);
-    toast.success(`Copied ${CHANNEL_LABEL[channel]} receiver number: ${receiverNumber}`);
+    toast.success(`Copied ${PAYMENT_CHANNEL_LABEL[channel]} receiver number: ${receiverNumber}`);
     setTimeout(() => setCopiedNumber(false), 2000);
   };
 
@@ -326,7 +326,7 @@ export const BuyWholesaleModal: React.FC<BuyWholesaleModalProps> = ({
               <div className="flex items-center justify-between">
                 <span className="text-amber-400 font-bold flex items-center gap-1.5">
                   <AlertCircle className="w-3.5 h-3.5" />
-                  <span>Send Money to Official {CHANNEL_LABEL[channel]} Number:</span>
+                  <span>Send Money to Official {PAYMENT_CHANNEL_LABEL[channel]} Number:</span>
                 </span>
                 <button
                   type="button"

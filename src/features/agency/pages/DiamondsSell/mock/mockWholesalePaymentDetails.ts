@@ -1,4 +1,4 @@
-import type { PaymentChannel } from "@/features/buy-requests/types/buyRequest.types";
+import type { PaymentChannel } from "../types/diamondSales.types";
 
 interface WholesalePaymentDetails {
   channel: PaymentChannel;
