@@ -44,7 +44,7 @@ const ACTION_PRESENTATION: Record<
     countColor: "text-amber-400 group-hover:text-amber-300",
   },
   agencyApplications: {
-    path: ROUTES.AGENCIES,
+    path: ROUTES.AGENCY_APPLICATIONS,
     icon: Building2,
     iconBg: "bg-purple-600/20 text-purple-400 border-purple-500/30",
     countColor: "text-purple-400 group-hover:text-purple-300",

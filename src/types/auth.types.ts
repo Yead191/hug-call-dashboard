@@ -51,6 +51,15 @@ export interface UserProfileDto {
   permissions?: UserPermission[];
   agencyId?: string;
   agencyName?: string;
+  agency?: AgencyLoginSummary;
+  sellerStatus?: AgencyLoginSummary["sellerStatus"];
+}
+
+export interface AgencyLoginSummary {
+  _id: string;
+  name: string;
+  status: "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED";
+  sellerStatus: "NONE" | "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED";
 }
 
 /**
@@ -67,6 +76,8 @@ export interface User {
   permissions?: UserPermission[];
   agencyId?: string;
   agencyName?: string;
+  agencyStatus?: AgencyLoginSummary["status"];
+  sellerStatus?: AgencyLoginSummary["sellerStatus"];
   emailVerified?: boolean;
   verified?: boolean;
   contact?: string;
@@ -113,6 +124,7 @@ export interface AuthTokensPayload {
   refreshToken: string;
   role: ApiRole | Role;
   permissions?: AdminPermission[];
+  agency?: AgencyLoginSummary;
 }
 
 export interface RefreshTokenRequest {
@@ -177,8 +189,10 @@ export function mapProfileDtoToUser(profile: UserProfileDto): User {
     role: normalizedRole,
     apiRole: profile.role,
     permissions: profile.permissions,
-    agencyId: profile.agencyId,
-    agencyName: profile.agencyName,
+    agencyId: profile.agency?._id ?? profile.agencyId,
+    agencyName: profile.agency?.name ?? profile.agencyName,
+    agencyStatus: profile.agency?.status,
+    sellerStatus: profile.agency?.sellerStatus ?? profile.sellerStatus,
     emailVerified: profile.verified,
     verified: profile.verified,
     contact: profile.contact,

@@ -7,10 +7,10 @@ export * from "./apiError";
 // Domain endpoints and generated hooks
 export * from "./authApi";
 export * from "./adminApi";
+export * from "./agencyDashboardApi";
 export * from "./dashboardApi";
 export * from "./usersApi";
 export * from "./hostVerificationApi";
-export * from "./agenciesApi";
 export * from "./withdrawalsApi";
 export * from "./walletApi";
 export * from "./buyRequestsApi";

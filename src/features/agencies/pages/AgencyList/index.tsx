@@ -1,340 +1,232 @@
-import React, { useState, useMemo } from "react";
-import { useSearchParams } from "react-router-dom";
-import { Building2, Plus, Download } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { Building2, Eye, LoaderCircle, RefreshCw, Search, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
+import { normalizeApiError } from "@/api/apiError";
 import {
-  AgencyEntity,
-  AgencyFilterState,
-  AgencyListTab,
-  AgencyFormData,
-  AgencyTableColumnVisibility,
-} from "../../types/agency.types";
-import {
-  getAgencies,
-  createAgencyRecord,
-  updateAgencyRecord,
-  updateAgencyStatus,
-  updateAgencyCommission,
-  approveEntityVerification,
-  rejectEntityVerification,
-  requestEntityResubmission,
-} from "@/features/shared/mock/mockData";
-import {
-  AgencyStatsCards,
-  AgencyFilterBar,
-  AgencyTable,
-  AgencyCreateEditModal,
-} from "../../components";
-import { ConfirmReasonDialog, ConfirmActionType } from "@/components/common/ConfirmReasonDialog";
-import { DocumentViewer } from "@/components/common/DocumentViewer";
+  useGetAgencyAdminListQuery,
+  useGetAgencyAdminStatsQuery,
+  useResetAgencyPasswordMutation,
+  useReviewAgencyMutation,
+  useSetAgencyStatusMutation,
+} from "@/api/agencyDashboardApi";
+import type { AgencyStatus, AgencySummary } from "@/api/agencyDashboardApi";
+import { useDebounce } from "@/hooks/useDebounce";
+import { getImageUrl } from "@/lib/getImageUrl";
+import { ROUTES } from "@/routes/routePaths";
 
-export const AgencyListPage: React.FC = () => {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [agencies, setAgencies] = useState<AgencyEntity[]>(() => getAgencies());
+type StatusFilter = "ALL" | AgencyStatus;
+const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
+  { value: "ALL", label: "All agencies" },
+  { value: "PENDING", label: "Applications" },
+  { value: "APPROVED", label: "Approved" },
+  { value: "REJECTED", label: "Rejected" },
+  { value: "SUSPENDED", label: "Suspended" },
+];
 
-  // URL-synced state
-  const filters: AgencyFilterState = useMemo(() => ({
-    tab: (searchParams.get("tab") as AgencyListTab) || "all",
-    search: searchParams.get("search") || "",
-    accountStatus: (searchParams.get("status") as AgencyFilterState["accountStatus"]) || "ALL",
-    verificationStatus: (searchParams.get("verification") as AgencyFilterState["verificationStatus"]) || "ALL",
-    registeredVia: (searchParams.get("registeredVia") as AgencyFilterState["registeredVia"]) || "ALL",
-    sortBy: (searchParams.get("sortBy") as AgencyFilterState["sortBy"]) || "newest",
-    page: parseInt(searchParams.get("page") || "1", 10),
-    limit: 10,
-  }), [searchParams]);
-
-  const updateFilters = (newFilters: AgencyFilterState) => {
-    const params = new URLSearchParams();
-    if (newFilters.tab !== "all") params.set("tab", newFilters.tab);
-    if (newFilters.search) params.set("search", newFilters.search);
-    if (newFilters.accountStatus !== "ALL") params.set("status", newFilters.accountStatus);
-    if (newFilters.verificationStatus !== "ALL") params.set("verification", newFilters.verificationStatus);
-    if (newFilters.registeredVia !== "ALL") params.set("registeredVia", newFilters.registeredVia);
-    if (newFilters.sortBy !== "newest") params.set("sortBy", newFilters.sortBy);
-    if (newFilters.page > 1) params.set("page", String(newFilters.page));
-    setSearchParams(params);
-  };
-
-  // Modals state
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [agencyToEdit, setAgencyToEdit] = useState<AgencyEntity | null>(null);
-  const [reviewingAgency, setReviewingAgency] = useState<AgencyEntity | null>(null);
-
-  // Dialog State
-  const [dialogConfig, setDialogConfig] = useState<{
-    isOpen: boolean;
-    actionType: ConfirmActionType;
-    title: string;
-    description: string;
-    agency: AgencyEntity | null;
-  }>({
-    isOpen: false,
-    actionType: "ACTIVATE",
-    title: "",
-    description: "",
-    agency: null,
+export const AgencyListPage = ({ initialStatus = "ALL" }: { initialStatus?: StatusFilter } = {}) => {
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState<StatusFilter>(initialStatus);
+  const [page, setPage] = useState(1);
+  const [confirm, setConfirm] = useState<{ agency: AgencySummary; action: "reject" | "suspend" | "reactivate" } | null>(null);
+  const [reason, setReason] = useState("");
+  const [resetAgency, setResetAgency] = useState<AgencySummary | null>(null);
+  const debouncedSearch = useDebounce(search.trim(), 400);
+  const query = useGetAgencyAdminListQuery({
+    page,
+    limit: 20,
+    ...(status !== "ALL" ? { status } : {}),
+    ...(debouncedSearch ? { searchTerm: debouncedSearch } : {}),
   });
+  const statsQuery = useGetAgencyAdminStatsQuery();
+  const [reviewAgency, reviewState] = useReviewAgencyMutation();
+  const [setStatusMutation, statusState] = useSetAgencyStatusMutation();
+  const [resetPassword, resetState] = useResetAgencyPasswordMutation();
+  const rows = query.currentData?.data ?? [];
+  const pagination = query.currentData?.pagination;
+  const stats = statsQuery.currentData?.data;
+  const isMutating = reviewState.isLoading || statusState.isLoading || resetState.isLoading;
+  const tabs = useMemo(() => STATUS_OPTIONS.map((item) => ({
+    ...item,
+    count: item.value === "ALL" ? stats?.total : item.value === "PENDING" ? stats?.pending : item.value === "APPROVED" ? stats?.approved : item.value === "REJECTED" ? stats?.rejected : stats?.suspended,
+  })), [stats]);
 
-  // Column Visibility
-  const [columnVisibility, setColumnVisibility] = useState<AgencyTableColumnVisibility>({
-    agency: true,
-    owner: true,
-    hosts: true,
-    earnings: true,
-    commission: true,
-    verification: true,
-    status: true,
-    registeredVia: true,
-    createdAt: true,
-  });
-
-  // Tab counts
-  const tabCounts = useMemo(() => ({
-    all: agencies.length,
-    pending_verification: agencies.filter((a) => a.verificationStatus === "pending").length,
-    active: agencies.filter((a) => a.accountStatus === "active").length,
-    suspended_banned: agencies.filter((a) => a.accountStatus === "suspended" || a.accountStatus === "banned").length,
-  }), [agencies]);
-
-  // Filtered & Sorted
-  const filteredAgencies = useMemo(() => {
-    return agencies.filter((a) => {
-      // Tab filter
-      if (filters.tab === "pending_verification" && a.verificationStatus !== "pending") return false;
-      if (filters.tab === "active" && a.accountStatus !== "active") return false;
-      if (filters.tab === "suspended_banned" && a.accountStatus !== "suspended" && a.accountStatus !== "banned") return false;
-
-      // Search
-      if (filters.search) {
-        const q = filters.search.toLowerCase();
-        const matches =
-          a.name.toLowerCase().includes(q) ||
-          a.code.toLowerCase().includes(q) ||
-          a.ownerName.toLowerCase().includes(q) ||
-          a.phone.toLowerCase().includes(q);
-        if (!matches) return false;
-      }
-
-      // Dropdown filters
-      if (filters.accountStatus !== "ALL" && a.accountStatus !== filters.accountStatus) return false;
-      if (filters.verificationStatus !== "ALL" && a.verificationStatus !== filters.verificationStatus) return false;
-      if (filters.registeredVia !== "ALL" && a.registeredVia !== filters.registeredVia) return false;
-
-      return true;
-    }).sort((a, b) => {
-      if (filters.sortBy === "earnings") return b.totalEarningDiamonds - a.totalEarningDiamonds;
-      if (filters.sortBy === "hosts") return b.totalHosts - a.totalHosts;
-      if (filters.sortBy === "commission") return b.commissionRate - a.commissionRate;
-      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-    });
-  }, [agencies, filters]);
-
-  // Handlers
-  const handleSaveAgency = (formData: AgencyFormData, isEdit: boolean) => {
+  const runConfirm = async () => {
+    if (!confirm) return;
     try {
-      if (isEdit && agencyToEdit) {
-        const updated = updateAgencyRecord(agencyToEdit.id, {
-          ...formData,
-          verificationStatus: formData.verifyNow ? "approved" : agencyToEdit.verificationStatus,
-        });
-        setAgencies(getAgencies());
-        setAgencyToEdit(null);
-        toast.success(`Agency ${updated.name} updated successfully.`);
+      if (confirm.action === "reject") {
+        await reviewAgency({ id: confirm.agency._id, status: "REJECTED", ...(reason.trim() ? { reason: reason.trim() } : {}) }).unwrap();
+        toast.success("Agency application rejected.");
       } else {
-        const created = createAgencyRecord({
-          ...formData,
-          verificationStatus: formData.verifyNow ? "approved" : "pending",
-        });
-        setAgencies(getAgencies());
-        setIsCreateModalOpen(false);
-        toast.success(`Agency ${created.name} registered with code ${created.code}.`);
+        await setStatusMutation({
+          id: confirm.agency._id,
+          status: confirm.action === "suspend" ? "SUSPENDED" : "APPROVED",
+          ...(reason.trim() && confirm.action === "suspend" ? { reason: reason.trim() } : {}),
+        }).unwrap();
+        toast.success(confirm.action === "suspend" ? "Agency suspended." : "Agency reactivated.");
       }
-    } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to save agency.");
+      setConfirm(null);
+      setReason("");
+    } catch (error) {
+      toast.error(normalizeApiError(error).message);
     }
   };
 
-  const handleExportCsv = () => {
-    const csvContent =
-      "data:text/csv;charset=utf-8," +
-      ["Code,Name,Owner,Phone,Email,Hosts,Total Diamonds,Status,Verification"]
-        .concat(
-          filteredAgencies.map(
-            (a) =>
-              `${a.code},"${a.name}","${a.ownerName}",${a.phone},${a.email},${a.totalHosts},${a.totalEarningDiamonds},${a.accountStatus},${a.verificationStatus}`
-          )
-        )
-        .join("\n");
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `hugcall_agencies_${new Date().toISOString().slice(0, 10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    toast.success("Agency directory CSV downloaded.");
+  const approve = async (agency: AgencySummary) => {
+    try {
+      const response = await reviewAgency({ id: agency._id, status: "APPROVED" }).unwrap();
+      if (!response.data.emailSent) {
+        toast.warning("Approved, but the email failed. Use Reset Password.");
+        setResetAgency(agency);
+      } else {
+        toast.success("Agency approved. Login instructions were emailed to the owner.");
+      }
+    } catch (error) {
+      toast.error(normalizeApiError(error).message);
+    }
+  };
+
+  const sendPasswordReset = async (agency: AgencySummary) => {
+    try {
+      const result = await resetPassword(agency._id).unwrap();
+      if (result.data.emailSent) toast.success(`A new password was emailed to ${agency.owner.email ?? agency.contact}.`);
+      else toast.warning("Password reset completed, but the email could not be delivered.");
+      setResetAgency(null);
+    } catch (error) {
+      toast.error(normalizeApiError(error).message);
+    }
   };
 
   return (
-    <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">Agencies</h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-500/15 text-blue-300 border border-blue-500/30 flex items-center gap-1">
-              <Building2 className="w-3 h-3 text-[#6DF8FB]" />
-              Talent Hubs
-            </span>
+    <div className="mx-auto max-w-[1500px] space-y-5">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-cyan-200/70">Partner operations</p>
+          <h1 className="mt-1 text-2xl font-bold text-white">{initialStatus === "PENDING" ? "Agency applications" : "Agencies"}</h1>
+          <p className="mt-1 text-sm text-slate-400">{initialStatus === "PENDING" ? "Review pending partner applications and manage each decision." : "Manage approved partners and monitor agency account status."}</p>
+        </div>
+        <Link to={ROUTES.AGENCY_SELLER_REQUESTS} className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-[#493274] px-4 text-xs font-semibold text-cyan-100 hover:bg-white/5">
+          <ShieldCheck className="h-4 w-4" /> Coin seller operations
+        </Link>
+      </header>
+
+      <section className="grid grid-cols-2 gap-3 md:grid-cols-5">
+        {[
+          ["Total agencies", stats?.total],
+          ["Pending applications", stats?.pending],
+          ["Approved", stats?.approved],
+          ["Rejected", stats?.rejected],
+          ["Suspended", stats?.suspended],
+        ].map(([label, count]) => (
+          <article key={String(label)} className="rounded-2xl border border-[#362168] bg-[#1F1142] p-4">
+            <p className="text-xs text-slate-400">{label}</p>
+            <p className="mt-2 text-2xl font-bold text-white">{statsQuery.isLoading || statsQuery.isError ? "—" : Number(count ?? 0).toLocaleString()}</p>
+          </article>
+        ))}
+      </section>
+      {statsQuery.isError && <p role="alert" className="text-xs text-rose-200">Agency statistics are unavailable. <button type="button" onClick={() => void statsQuery.refetch()} className="font-semibold underline">Retry</button></p>}
+
+      <section className="overflow-hidden rounded-2xl border border-[#362168] bg-[#1F1142]">
+        <div className="flex flex-col gap-4 border-b border-[#362168] p-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex gap-1 overflow-x-auto">
+            {tabs.map((tab) => (
+              <button key={tab.value} type="button" onClick={() => { setStatus(tab.value); setPage(1); }} className={`shrink-0 rounded-lg px-3 py-2 text-xs font-semibold ${status === tab.value ? "bg-cyan-300 text-[#130538]" : "text-slate-400 hover:bg-white/5 hover:text-white"}`}>
+                {tab.label}{tab.count !== undefined && <span className="ml-1.5 opacity-70">{tab.count}</span>}
+              </button>
+            ))}
           </div>
-          <p className="text-xs sm:text-sm text-slate-400">
-            Manage partner agencies, monitor host recruitments, enforce identity verification, and track commissions.
-          </p>
+          <label className="relative block w-full lg:max-w-xs">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <input value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} placeholder="Search agency, owner, NID or phone" className="h-10 w-full rounded-xl border border-[#362168] bg-[#130538] pl-9 pr-3 text-xs text-white outline-none placeholder:text-slate-500 focus:border-cyan-300/50" />
+          </label>
         </div>
+        {query.isError ? (
+          <div className="p-10 text-center">
+            <p className="text-sm font-semibold text-rose-200">Could not load agencies.</p>
+            <button type="button" onClick={() => void query.refetch()} className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-cyan-200"><RefreshCw className="h-3.5 w-3.5" /> Retry</button>
+          </div>
+        ) : query.isLoading ? (
+          <div className="flex min-h-56 items-center justify-center gap-2 text-sm text-slate-400"><LoaderCircle className="h-4 w-4 animate-spin" /> Loading agencies…</div>
+        ) : rows.length === 0 ? (
+          <div className="p-12 text-center">
+            <Building2 className="mx-auto h-8 w-8 text-slate-500" />
+            <p className="mt-3 text-sm font-semibold text-white">{search ? "No agencies match your search" : "No agencies in this view"}</p>
+            <p className="mt-1 text-xs text-slate-500">Applications and partner accounts will appear here when available.</p>
+          </div>
+        ) : (
+          <>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[980px] text-left text-xs">
+                <thead className="bg-[#2A1A50]/60 text-[10px] uppercase tracking-wider text-slate-400">
+                  <tr>{["Agency / owner", "Contact", "NID", "Hosts", "Seller", "Applied", "Status", "Actions"].map((heading) => <th key={heading} className="px-4 py-3.5 font-semibold">{heading}</th>)}</tr>
+                </thead>
+                <tbody className="divide-y divide-[#362168]/70">
+                  {rows.map((agency) => (
+                    <tr key={agency._id} className="hover:bg-white/[0.02]">
+                      <td className="px-4 py-3.5">
+                        <div className="flex items-center gap-3">
+                          <Avatar name={agency.name} src={agency.owner.profile} />
+                          <div className="min-w-0"><p className="max-w-48 truncate font-semibold text-white">{agency.name}</p><p className="mt-0.5 text-[11px] text-slate-400">{agency.owner.name} · {agency.owner.email}</p></div>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3.5 text-slate-300">{agency.contact || "—"}</td>
+                      <td className="px-4 py-3.5 font-mono text-slate-300">{agency.nidNumber || "—"}</td>
+                      <td className="px-4 py-3.5 text-slate-200">{agency.memberCount.toLocaleString()}</td>
+                      <td className="px-4 py-3.5"><StatusPill value={agency.sellerStatus} /></td>
+                      <td className="px-4 py-3.5 text-slate-400">{formatDate(agency.appliedAt)}</td>
+                      <td className="px-4 py-3.5"><StatusPill value={agency.status} /></td>
+                      <td className="px-4 py-3.5">
+                        <div className="flex items-center gap-1.5">
+                          <Link title="View details" to={ROUTES.AGENCY_DETAILS(agency._id)} className="grid h-8 w-8 place-items-center rounded-lg border border-[#493274] text-slate-300 hover:text-cyan-100"><Eye className="h-3.5 w-3.5" /></Link>
+                          {agency.status === "PENDING" && <>
+                            <button type="button" disabled={isMutating} onClick={() => void approve(agency)} className="rounded-lg bg-emerald-400/10 px-2.5 py-2 text-[10px] font-bold text-emerald-200 hover:bg-emerald-400/20 disabled:opacity-50">Approve</button>
+                            <button type="button" disabled={isMutating} onClick={() => { setConfirm({ agency, action: "reject" }); setReason(""); }} className="rounded-lg bg-rose-400/10 px-2.5 py-2 text-[10px] font-bold text-rose-200 hover:bg-rose-400/20 disabled:opacity-50">Reject</button>
+                          </>}
+                          {agency.status === "APPROVED" && <button type="button" disabled={isMutating} onClick={() => { setConfirm({ agency, action: "suspend" }); setReason(""); }} className="rounded-lg border border-[#493274] px-2.5 py-2 text-[10px] font-bold text-slate-300 hover:text-rose-200 disabled:opacity-50">Suspend</button>}
+                          {agency.status === "SUSPENDED" && <button type="button" disabled={isMutating} onClick={() => { setConfirm({ agency, action: "reactivate" }); setReason(""); }} className="rounded-lg border border-[#493274] px-2.5 py-2 text-[10px] font-bold text-cyan-100 hover:bg-white/5 disabled:opacity-50">Reactivate</button>}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {pagination && pagination.totalPage > 1 && <div className="flex items-center justify-between border-t border-[#362168] px-4 py-3 text-xs text-slate-400"><span>Page {pagination.page} of {pagination.totalPage} · {pagination.total} agencies</span><div className="flex gap-2"><button type="button" disabled={page <= 1 || query.isFetching} onClick={() => setPage((current) => current - 1)} className="rounded-lg border border-[#493274] px-3 py-2 disabled:opacity-40">Previous</button><button type="button" disabled={page >= pagination.totalPage || query.isFetching} onClick={() => setPage((current) => current + 1)} className="rounded-lg border border-[#493274] px-3 py-2 disabled:opacity-40">Next</button></div></div>}
+          </>
+        )}
+      </section>
 
-        <div className="flex items-center gap-2.5 shrink-0">
-          <button
-            type="button"
-            onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold text-slate-300 hover:text-white bg-[#1F1142] hover:bg-[#2A1A50] border border-[#362168] rounded-full transition-all cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5" />
-            Export CSV
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsCreateModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-5 py-2.5 text-xs sm:text-sm font-bold text-[#130538] bg-[#6DF8FB] hover:bg-[#6DF8FB]/90 rounded-full shadow-[0_0_15px_rgba(109,248,251,0.3)] transition-all cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            Register Agency
-          </button>
-        </div>
-      </div>
+      {confirm && <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4">
+        <form onSubmit={(event) => { event.preventDefault(); void runConfirm(); }} className="w-full max-w-md rounded-2xl border border-[#493274] bg-[#1b0b3b] p-5 shadow-2xl">
+          <h2 className="text-base font-bold text-white">{confirm.action === "reject" ? "Reject application" : confirm.action === "suspend" ? "Suspend agency" : "Reactivate agency"}</h2>
+          <p className="mt-2 text-sm text-slate-400">{confirm.agency.name}</p>
+          {confirm.action !== "reactivate" && <label className="mt-4 block text-xs font-semibold text-slate-300">Reason <span className="font-normal text-slate-500">(optional, max 500 characters)</span><textarea rows={4} maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} className="mt-2 w-full resize-y rounded-xl border border-[#362168] bg-[#100526] px-3 py-2.5 text-sm text-white outline-none focus:border-cyan-300/50" /></label>}
+          <div className="mt-5 flex justify-end gap-2"><button type="button" onClick={() => setConfirm(null)} className="rounded-xl border border-[#493274] px-4 py-2.5 text-xs font-semibold text-slate-300">Cancel</button><button type="submit" disabled={isMutating} className="inline-flex items-center gap-2 rounded-xl bg-cyan-300 px-4 py-2.5 text-xs font-bold text-[#130538] disabled:opacity-50">{isMutating && <LoaderCircle className="h-4 w-4 animate-spin" />}Confirm</button></div>
+        </form>
+      </div>}
 
-      {/* KPI Stats Strip */}
-      <AgencyStatsCards agencies={agencies} />
-
-      {/* Toolbar & Filters */}
-      <AgencyFilterBar
-        filters={filters}
-        onChange={updateFilters}
-        onReset={() =>
-          updateFilters({
-            tab: "all",
-            search: "",
-            accountStatus: "ALL",
-            verificationStatus: "ALL",
-            registeredVia: "ALL",
-            sortBy: "newest",
-            page: 1,
-            limit: 10,
-          })
-        }
-        onExportCsv={handleExportCsv}
-        tabCounts={tabCounts}
-        columnVisibility={columnVisibility}
-        onColumnVisibilityChange={setColumnVisibility}
-        totalResults={filteredAgencies.length}
-      />
-
-      {/* Interactive Table */}
-      <AgencyTable
-        agencies={filteredAgencies}
-        columnVisibility={columnVisibility}
-        onEdit={(agency) => setAgencyToEdit(agency)}
-        onStatusChange={(agency) =>
-          setDialogConfig({
-            isOpen: true,
-            actionType: agency.accountStatus === "active" ? "SUSPEND" : "ACTIVATE",
-            title: `Update Status: ${agency.name}`,
-            description: `Change operational status for agency organization ${agency.name}.`,
-            agency,
-          })
-        }
-        onChangeCommission={(agency) =>
-          setDialogConfig({
-            isOpen: true,
-            actionType: "CHANGE_COMMISSION",
-            title: `Adjust Commission: ${agency.name}`,
-            description: `Set the platform earnings commission percentage for this agency.`,
-            agency,
-          })
-        }
-        onReviewDocuments={(agency) => setReviewingAgency(agency)}
-      />
-
-      {/* Modals & Dialogs */}
-      <AgencyCreateEditModal
-        isOpen={isCreateModalOpen || Boolean(agencyToEdit)}
-        onClose={() => {
-          setIsCreateModalOpen(false);
-          setAgencyToEdit(null);
-        }}
-        agencyToEdit={agencyToEdit}
-        onSubmit={handleSaveAgency}
-      />
-
-      {/* Action Dialog */}
-      <ConfirmReasonDialog
-        isOpen={dialogConfig.isOpen}
-        onClose={() => setDialogConfig((prev) => ({ ...prev, isOpen: false }))}
-        actionType={dialogConfig.actionType}
-        title={dialogConfig.title}
-        description={dialogConfig.description}
-        targetName={dialogConfig.agency?.name || ""}
-        currentCommissionRate={dialogConfig.agency?.commissionRate}
-        isDestructive={dialogConfig.actionType === "BAN"}
-        onConfirm={async (payload) => {
-          if (!dialogConfig.agency) return;
-          if (dialogConfig.actionType === "CHANGE_COMMISSION" && payload.newCommissionRate !== undefined) {
-            updateAgencyCommission(dialogConfig.agency.id, payload.newCommissionRate, payload.reason);
-            toast.success(`Commission rate updated to ${payload.newCommissionRate}%.`);
-          } else if (dialogConfig.actionType === "SUSPEND") {
-            updateAgencyStatus(dialogConfig.agency.id, "suspended", payload.reason, payload.durationDays);
-            toast.success(`Agency suspended for ${payload.durationDays || "custom"} days.`);
-          } else if (dialogConfig.actionType === "ACTIVATE") {
-            updateAgencyStatus(dialogConfig.agency.id, "active", payload.reason);
-            toast.success(`Agency activated.`);
-          }
-          setAgencies(getAgencies());
-        }}
-      />
-
-      {/* Document Viewer Lightbox */}
-      {reviewingAgency && (
-        <DocumentViewer
-          isOpen={Boolean(reviewingAgency)}
-          onClose={() => setReviewingAgency(null)}
-          imageUrl={reviewingAgency.documentImageUrl}
-          documentType={reviewingAgency.documentType || "NID"}
-          applicantName={reviewingAgency.name}
-          dateOfBirth={reviewingAgency.dateOfBirth}
-          verificationStatus={reviewingAgency.verificationStatus}
-          submittedAt={reviewingAgency.createdAt}
-          onApprove={() => {
-            approveEntityVerification("AGENCY", reviewingAgency.id);
-            setAgencies(getAgencies());
-            setReviewingAgency(null);
-            toast.success(`Agency verification approved for ${reviewingAgency.name}.`);
-          }}
-          onReject={() => {
-            rejectEntityVerification("AGENCY", reviewingAgency.id, "Document illegible or invalid.");
-            setAgencies(getAgencies());
-            setReviewingAgency(null);
-            toast.error(`Verification rejected for ${reviewingAgency.name}.`);
-          }}
-          onRequestResubmission={() => {
-            requestEntityResubmission("AGENCY", reviewingAgency.id, "Please upload a clearer document photo.");
-            setAgencies(getAgencies());
-            setReviewingAgency(null);
-            toast.info(`Resubmission requested from ${reviewingAgency.name}.`);
-          }}
-        />
-      )}
+      {resetAgency && <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4">
+        <section className="w-full max-w-md rounded-2xl border border-[#493274] bg-[#1b0b3b] p-5 shadow-2xl"><h2 className="text-base font-bold text-white">Send a new agency password?</h2><p className="mt-2 text-sm leading-relaxed text-slate-400">A new password will be emailed to {resetAgency.owner.email ?? resetAgency.contact}; the old password will stop working.</p><div className="mt-5 flex justify-end gap-2"><button type="button" onClick={() => setResetAgency(null)} className="rounded-xl border border-[#493274] px-4 py-2.5 text-xs font-semibold text-slate-300">Cancel</button><button type="button" disabled={isMutating} onClick={() => void sendPasswordReset(resetAgency)} className="rounded-xl bg-cyan-300 px-4 py-2.5 text-xs font-bold text-[#130538] disabled:opacity-50">Send password</button></div></section>
+      </div>}
     </div>
   );
 };
+
+export const AgencyApplicationsPage = () => <AgencyListPage key="agency-applications" initialStatus="PENDING" />;
+
+function Avatar({ name, src }: { name: string; src?: string | null }) {
+  const image = getImageUrl(src);
+  return image ? <img src={image} alt="" className="h-9 w-9 shrink-0 rounded-xl border border-[#493274] object-cover" /> : <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#302052] text-xs font-bold text-cyan-100">{name.slice(0, 1).toUpperCase()}</span>;
+}
+
+function StatusPill({ value }: { value: string }) {
+  const style = value === "APPROVED" || value === "ACTIVE" || value === "CREDITED" ? "border-emerald-300/20 bg-emerald-300/[0.07] text-emerald-200" : value === "PENDING" || value === "HELD" ? "border-amber-300/20 bg-amber-300/[0.07] text-amber-200" : value === "SUSPENDED" || value === "REJECTED" ? "border-rose-300/20 bg-rose-300/[0.07] text-rose-200" : "border-[#493274] bg-white/[0.03] text-slate-300";
+  return <span className={`inline-flex rounded-full border px-2.5 py-1 text-[10px] font-semibold ${style}`}>{value.replaceAll("_", " ")}</span>;
+}
+
+function formatDate(value: string) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "—" : new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(date);
+}
 
 export default AgencyListPage;

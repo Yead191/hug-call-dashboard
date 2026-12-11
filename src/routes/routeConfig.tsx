@@ -34,9 +34,13 @@ const HostDetailsPage = lazy(() =>
   import("@/features/hosts").then((m) => ({ default: m.HostDetailsPage }))
 );
 const AgencyListPage = lazy(() => import("@/features/agencies"));
+const AgencyApplicationsPage = lazy(() =>
+  import("@/features/agencies").then((module) => ({ default: module.AgencyApplicationsPage }))
+);
 const AgencyDetailsPage = lazy(() =>
   import("@/features/agencies").then((m) => ({ default: m.AgencyDetailsPage }))
 );
+const AgencyOperationsPage = lazy(() => import("@/features/agencies/pages/AgencyOperations"));
 const WithdrawalListPage = lazy(() => import("@/features/withdrawals/pages/WithdrawalList"));
 const ReportListPage = lazy(() => import("@/features/reports/pages/ReportList"));
 const BuyRequestListPage = lazy(() => import("@/features/buy-requests/pages/BuyRequestList"));
@@ -80,8 +84,8 @@ const AgencyHostListPage = lazy(() => import("@/features/agency/pages/HostManage
 const AgencyHostDetailsPage = lazy(() => import("@/features/agency/pages/HostDetails"));
 const EarningsOverviewPage = lazy(() => import("@/features/agency/pages/EarningsCommissions"));
 const DiamondSalesPage = lazy(() => import("@/features/agency/pages/DiamondsSell"));
-const HelpCenterPage = lazy(() => import("@/features/agency/pages/HelpCenter"));
-const TermsConditionsPage = lazy(() => import("@/features/agency/pages/TermsConditions"));
+const AgencyJoinRequestsPage = lazy(() => import("@/features/agency/pages/JoinRequests"));
+const AgencySettingsPage = lazy(() => import("@/features/agency/pages/AgencySettings"));
 const AuditLogListPage = lazy(() => import("@/features/audit-logs/pages/AuditLogList"));
 const PlatformSettingsPage = lazy(() => import("@/features/settings/pages/PlatformSettings"));
 const AccountSettingsPage = lazy(() => import("@/features/settings/pages/AccountSettings"));
@@ -128,7 +132,7 @@ export const router = createBrowserRouter([
           // Root index redirects to /dashboard
           { index: true, element: <Navigate to={ROUTES.DASHBOARD} replace /> },
           {
-            element: guard(["SUPER_ADMIN", "SUB_ADMIN"]),
+            element: guard(["SUPER_ADMIN", "SUB_ADMIN", "AGENCY"]),
             children: [{ path: ROUTES.DASHBOARD, element: <DashboardHomeRoute /> }],
           },
 
@@ -140,10 +144,22 @@ export const router = createBrowserRouter([
             ],
           },
           {
-            element: guard(["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"], "agencies:view"),
+            element: guard(["SUPER_ADMIN", "SUB_ADMIN"], "agencies:view"),
             children: [
               { path: ROUTES.AGENCIES, element: <AgencyListPage /> },
               { path: "/agencies/:id", element: <AgencyDetailsPage /> },
+            ],
+          },
+          {
+            element: guard(["SUPER_ADMIN", "SUB_ADMIN"], "agencies:view"),
+            children: [
+              { path: ROUTES.AGENCY_ADMIN, element: <AgencyListPage /> },
+              { path: ROUTES.AGENCY_APPLICATIONS, element: <AgencyApplicationsPage /> },
+              { path: ROUTES.AGENCY_SELLER_REQUESTS, element: <AgencyOperationsPage /> },
+              { path: ROUTES.AGENCY_SELLER_PACKAGES, element: <AgencyOperationsPage /> },
+              { path: ROUTES.AGENCY_SELLER_ORDERS, element: <AgencyOperationsPage /> },
+              { path: ROUTES.AGENCY_SELLER_TRANSFERS, element: <AgencyOperationsPage /> },
+              { path: ROUTES.AGENCY_COMMISSION_SETTINGS, element: <AgencyOperationsPage /> },
             ],
           },
           {
@@ -271,10 +287,10 @@ export const router = createBrowserRouter([
           {
             element: <RoleGuard allowedRoles={["AGENCY"]} />,
             children: [
+              { path: ROUTES.AGENCY_REQUESTS, element: <AgencyJoinRequestsPage /> },
               { path: ROUTES.EARNINGS_COMMISSIONS, element: <EarningsOverviewPage /> },
               { path: ROUTES.DIAMONDS_SELL, element: <DiamondSalesPage /> },
-              { path: ROUTES.HELP_CENTER, element: <HelpCenterPage /> },
-              { path: ROUTES.TERMS_CONDITIONS, element: <TermsConditionsPage /> },
+              { path: ROUTES.AGENCY_SETTINGS, element: <AgencySettingsPage /> },
             ],
           },
 

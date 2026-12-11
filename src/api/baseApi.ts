@@ -38,6 +38,7 @@ const REAL_API_PATHS = [
   "/user/profile",
   "/user",
   "/admins",
+  "/agency",
   "/dashboard/overview",
   "/dashboard/users",
   "/package",
@@ -249,11 +250,21 @@ export const baseQueryWithReauth: BaseQueryFn<
   );
 
   if (result.error?.status === 403 && !isPublicAuthPath(path)) {
-    const data = result.error.data as { message?: string } | undefined;
-    toast.error(data?.message || "You do not have access to this page.", {
-      id: "page-permission-denied",
-    });
-    api.dispatch(baseApi.util.invalidateTags([API_TAGS.Auth]));
+    const data = result.error.data as
+      | { message?: string; errorType?: string }
+      | undefined;
+    if (data?.errorType === "AGENCY_SUSPENDED") {
+      api.dispatch(logout());
+      api.dispatch(baseApi.util.resetApiState());
+      toast.error("Your agency is suspended or not active. Contact the administrator.", {
+        id: "agency-suspended",
+      });
+    } else {
+      toast.error(data?.message || "You do not have access to this page.", {
+        id: "page-permission-denied",
+      });
+      api.dispatch(baseApi.util.invalidateTags([API_TAGS.Auth]));
+    }
   }
 
   // Refresh only on 401 from protected endpoints (never on login or refresh itself)

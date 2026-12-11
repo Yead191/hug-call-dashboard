@@ -56,7 +56,7 @@ export const KpiStatCards: React.FC<KpiStatCardsProps> = ({
       value: data?.totalAgencies,
       icon: Building2,
       iconBg: "bg-sky-600/30 text-sky-400 border-sky-500/30",
-      path: ROUTES.AGENCIES,
+      path: ROUTES.AGENCY_APPLICATIONS,
       currency: false,
     },
     access.diamonds && {

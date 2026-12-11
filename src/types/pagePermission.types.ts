@@ -5,6 +5,7 @@ export const ADMIN_PAGE_PERMISSION_ROUTES = [
   ROUTES.DASHBOARD,
   ROUTES.ADMINS,
   ROUTES.AGENCIES,
+  ROUTES.AGENCY_ADMIN,
   ROUTES.USERS,
   ROUTES.HOSTS,
   ROUTES.VERIFICATION,
@@ -38,5 +39,6 @@ export type AdminPermission =
   | "PUSH_NOTIFICATIONS"
   | "PARTY_ROOMS"
   | "GAMES"
-  | "SUPPORT";
+  | "SUPPORT"
+  | "AGENCIES";
 export type UserPermission = Permission | AdminPageRoute | AdminPermission;

@@ -61,7 +61,7 @@ export const LoginPage: React.FC = () => {
         throw new Error(loginRes?.message || "Invalid authentication response.");
       }
 
-      const { accessToken, refreshToken, role } = loginRes.data;
+      const { accessToken, refreshToken, role, agency } = loginRes.data;
 
       if (!isDashboardAllowedRole(role)) {
         throw new Error(
@@ -92,6 +92,10 @@ export const LoginPage: React.FC = () => {
         ...profileUser,
         apiRole: profileRes.data.role ?? role,
         permissions: profileRes.data.permissions ?? loginRes.data.permissions,
+        agencyId: profileRes.data.agency?._id ?? profileRes.data.agencyId ?? agency?._id,
+        agencyName: profileRes.data.agency?.name ?? profileRes.data.agencyName ?? agency?.name,
+        agencyStatus: profileRes.data.agency?.status ?? agency?.status,
+        sellerStatus: profileRes.data.agency?.sellerStatus ?? profileRes.data.sellerStatus ?? agency?.sellerStatus,
       };
 
       dispatch(
@@ -112,9 +116,11 @@ export const LoginPage: React.FC = () => {
       dispatch(logoutAction());
       const normalized = normalizeApiError(err);
       const message =
-        normalized.errorType === "USER_BANNED"
-          ? "Your account has been blocked. Contact the administrator."
-          : normalized.message;
+        normalized.errorType === "AGENCY_SUSPENDED"
+          ? "Your agency is suspended or not active. Contact the administrator."
+          : normalized.errorType === "USER_BANNED"
+            ? "Your account has been blocked. Contact the administrator."
+            : normalized.message;
       setAuthError(message);
       toast.error(message);
     } finally {

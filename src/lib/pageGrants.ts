@@ -6,6 +6,7 @@ export const PAGE_GRANTS: Partial<Record<AdminPageRoute, readonly Permission[]>>
   [ROUTES.DASHBOARD]: ["dashboard:view"],
   [ROUTES.ADMINS]: ["admins:view", "admins:create", "admins:update", "admins:delete"],
   [ROUTES.AGENCIES]: ["agencies:view", "agencies:create", "agencies:update", "agencies:suspend"],
+  [ROUTES.AGENCY_ADMIN]: ["agencies:view", "agencies:create", "agencies:update", "agencies:suspend"],
   [ROUTES.USERS]: ["users:view", "users:update", "users:suspend", "users:ban"],
   [ROUTES.HOSTS]: ["hosts:view", "hosts:update", "hosts:verify"],
   [ROUTES.VERIFICATION]: ["verification:view", "verification:review"],
@@ -45,6 +46,7 @@ export const ADMIN_PERMISSION_GRANTS: Record<AdminPermission, readonly Permissio
   PARTY_ROOMS: ["party_rooms:view", "party_rooms:moderate"],
   GAMES: ["games:view", "games:manage"],
   SUPPORT: ["support:view", "support:reply"],
+  AGENCIES: ["agencies:view", "agencies:create", "agencies:update", "agencies:suspend", "agencies:settle"],
 };
 
 export const ADMIN_PERMISSION_ROUTES: Record<AdminPermission, readonly AdminPageRoute[]> = {
@@ -59,6 +61,7 @@ export const ADMIN_PERMISSION_ROUTES: Record<AdminPermission, readonly AdminPage
   PARTY_ROOMS: [ROUTES.PARTY_ROOMS],
   GAMES: [ROUTES.GAMES],
   SUPPORT: [ROUTES.SUPPORT_TICKETS],
+  AGENCIES: [ROUTES.AGENCIES, ROUTES.AGENCY_ADMIN],
 };
 
 const REPORT_ROUTE_ALIASES = [ROUTES.MODERATION_REPORTS, ROUTES.SAFETY_REPORTS];

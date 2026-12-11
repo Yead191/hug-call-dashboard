@@ -10,6 +10,7 @@ export type Permission =
   | "agencies:create"
   | "agencies:update"
   | "agencies:suspend"
+  | "agencies:settle"
   | "users:view"
   | "users:update"
   | "users:suspend"

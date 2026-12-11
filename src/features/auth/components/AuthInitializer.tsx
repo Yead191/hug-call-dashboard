@@ -13,12 +13,13 @@ export const AuthInitializer: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
   const dispatch = useAppDispatch();
-  const { authMode, accessToken, refreshToken, isLoading } = useAppSelector(
+  const { authMode, accessToken, refreshToken, isLoading, user } = useAppSelector(
     (state) => state.auth
   );
   const shouldHydrate = authMode === "api" && Boolean(accessToken || refreshToken);
   const profileQuery = useGetProfileQuery(undefined, { skip: !shouldHydrate });
   const lastErrorRef = useRef<unknown>(null);
+  const userRef = useRef(user);
 
   useEffect(() => {
     return authStorage.subscribeToLogout(() => {
@@ -26,6 +27,10 @@ export const AuthInitializer: React.FC<{ children: ReactNode }> = ({
       dispatch(baseApi.util.resetApiState());
     });
   }, [dispatch]);
+
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
 
   useEffect(() => {
     const response = profileQuery.data;
@@ -45,7 +50,14 @@ export const AuthInitializer: React.FC<{ children: ReactNode }> = ({
       return;
     }
 
-    dispatch(setUser(mapProfileDtoToUser(response.data)));
+    const profileUser = mapProfileDtoToUser(response.data);
+    dispatch(setUser({
+      ...profileUser,
+      agencyId: profileUser.agencyId ?? userRef.current?.agencyId,
+      agencyName: profileUser.agencyName ?? userRef.current?.agencyName,
+      agencyStatus: profileUser.agencyStatus ?? userRef.current?.agencyStatus,
+      sellerStatus: profileUser.sellerStatus ?? userRef.current?.sellerStatus,
+    }));
   }, [dispatch, profileQuery.data]);
 
   useEffect(() => {

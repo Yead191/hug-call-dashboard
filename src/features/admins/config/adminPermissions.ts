@@ -12,4 +12,5 @@ export const ADMIN_PERMISSION_KEYS: AdminPermission[] = [
   "PARTY_ROOMS",
   "GAMES",
   "SUPPORT",
+  "AGENCIES",
 ];
