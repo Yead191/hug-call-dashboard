@@ -77,7 +77,7 @@ export function CarRacingGame({
   const seconds = round ? Math.max(0, Math.ceil((betEnd - now) / 1000)) : 0;
 
   const raceT = useRaceClock(phase === "RUNNING", round?.betEndAt, round?.runEndAt, serverOffsetMs);
-  const raceSound = useCarRacingSound();
+  const raceSound = useCarRacingSound(phase === "RUNNING", raceT);
   const { playTick, playWin, playLose } = raceSound;
   const winnerOption = round?.winner ? options.find((option) => option.key === round.winner) ?? null : null;
   const myOptions = useMemo(() => [...new Set(myBets.map((b) => b.option))], [myBets]);
@@ -151,6 +151,7 @@ export function CarRacingGame({
   return (
     <div
       style={{ minHeight: "min(640px, 100dvh)" }}
+      onPointerDownCapture={raceSound.unlock}
       className="cr-no-select relative mx-auto flex h-full min-h-0 w-full max-w-md flex-col overflow-hidden bg-[radial-gradient(ellipse_at_top,_#35116f_0%,_#1c0745_48%,_#100428_100%)] text-white sm:rounded-3xl"
     >
       <GameHeader
