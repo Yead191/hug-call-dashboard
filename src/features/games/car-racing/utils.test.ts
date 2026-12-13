@@ -41,7 +41,7 @@ describe("car racing vehicle assets", () => {
     expect(racingVehicleImage("CUSTOM_CAR")).toBeUndefined();
   });
 
-  it("keeps cars on the track and converges the outer lanes toward the finish", () => {
+  it("keeps every car inside its track lane from the start through the finish", () => {
     const startLeft = raceTrackVehiclePosition(0, 4, 0);
     const startRight = raceTrackVehiclePosition(3, 4, 0);
     const finishLeft = raceTrackVehiclePosition(0, 4, 1);
@@ -49,11 +49,47 @@ describe("car racing vehicle assets", () => {
 
     expect(finishLeft.left).toBeGreaterThan(startLeft.left);
     expect(finishRight.left).toBeLessThan(startRight.left);
-    expect(finishLeft.left).toBeGreaterThan(35);
-    expect(finishRight.left).toBeLessThan(65);
-    expect(finishRight.left - finishLeft.left).toBeGreaterThan(25);
-    expect(finishLeft.bottom).toBe(50);
-    expect(finishLeft.scale).toBeLessThan(1);
+    expect(startLeft.left).toBeGreaterThan(10);
+    expect(startRight.left).toBeLessThan(90);
+    expect(finishLeft.left).toBeGreaterThan(25);
+    expect(finishRight.left).toBeLessThan(75);
+    expect(finishRight.left - finishLeft.left).toBeGreaterThan(30);
+    expect(startLeft.bottom).toBeCloseTo(((274 - 248) / 274) * 100);
+    expect(finishLeft.bottom).toBeCloseTo(((274 - (74 + 0.12 * 174)) / 274) * 100);
+    expect(finishLeft.scale).toBeCloseTo(0.52 + 0.12 * 0.56);
     expect(raceTrackVehiclePosition(0, 4, 2).bottom).toBe(finishLeft.bottom);
+  });
+
+  it("keeps the finish position above the racing track and handles a single lane", () => {
+    const single = raceTrackVehiclePosition(0, 1, 0.5);
+    const finished = raceTrackVehiclePosition(0, 1, 1);
+
+    expect(single.left).toBeCloseTo(50);
+    expect(single.bottom).toBeGreaterThan(8);
+    expect(single.bottom).toBeLessThan(64);
+    expect(finished.left).toBeCloseTo(50);
+    expect(finished.bottom).toBeCloseTo(((274 - (74 + 0.12 * 174)) / 274) * 100);
+    expect(finished.scale).toBeGreaterThan(0);
+  });
+
+  it("bounds all four vehicles to the visible road throughout the race", () => {
+    for (const progress of [0, 0.1, 0.25, 0.5, 0.75, 0.9, 1]) {
+      for (let lane = 0; lane < 4; lane += 1) {
+        const position = raceTrackVehiclePosition(lane, 4, progress);
+        const x = (position.left / 100) * 358;
+        const y = 274 * (1 - position.bottom / 100);
+        const roadDepth = (y - 74) / 200;
+        const roadLeft = 86 + roadDepth * (18 - 86);
+        const roadRight = 272 + roadDepth * (340 - 272);
+        const halfVehicleWidth = 24 * position.scale;
+
+        expect(x - halfVehicleWidth).toBeGreaterThanOrEqual(roadLeft);
+        expect(x + halfVehicleWidth).toBeLessThanOrEqual(roadRight);
+        expect(y - 24 * position.scale).toBeGreaterThanOrEqual(74);
+        expect(y + 20 * position.scale).toBeLessThanOrEqual(274);
+        expect(position.scale).toBeGreaterThanOrEqual(0.58);
+        expect(position.scale).toBeLessThanOrEqual(1.08);
+      }
+    }
   });
 });

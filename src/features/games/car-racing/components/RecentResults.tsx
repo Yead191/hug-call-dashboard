@@ -11,11 +11,12 @@ interface Props {
 export function RecentResults({ results, options }: Props) {
   if (!results.length) return null;
   const byKey = new Map(options.map((o) => [o.key, o]));
+  const latestResults = results.slice(0, 3);
   return (
     <div className="flex items-center gap-2 px-4">
-      <span className="shrink-0 text-[10px] uppercase tracking-widest text-white/40">Last</span>
+      <span className="shrink-0 text-[10px] uppercase tracking-widest text-white/40">Last 3</span>
       <div className="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]">
-        {results.map((r, i) => {
+        {latestResults.map((r, i) => {
           const option = r.winner ? byKey.get(r.winner) : undefined;
           return (
             <div

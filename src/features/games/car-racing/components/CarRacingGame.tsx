@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import "../car-racing.css";
 import { useRaceClock, useServerNow, useToast } from "../hooks";
 import type { CarRacingViewState, PlaceBetInput, PlaceBetOutcome } from "../types";
@@ -12,6 +12,7 @@ import { RecentResults } from "./RecentResults";
 import { ResultOverlay } from "./ResultOverlay";
 import { RulesModal } from "./RulesModal";
 import { VehicleGrid } from "./VehicleGrid";
+import { useCarRacingSound } from "../useCarRacingSound";
 
 export interface CarRacingGameProps {
   state: CarRacingViewState;
@@ -55,7 +56,7 @@ export function CarRacingGame({
   canBet = true,
   connectionStatus = "connected",
 }: CarRacingGameProps) {
-  const { rules, round, pool, myBets, balance, recentResults, playing, serverOffsetMs, settled, topWinners } = state;
+  const { rules, round, pool, myBets, balance, recentResults, playing, serverOffsetMs, settled } = state;
   const now = useServerNow(serverOffsetMs);
   const toast = useToast();
   const [rulesOpen, setRulesOpen] = useState(false);
@@ -76,10 +77,46 @@ export function CarRacingGame({
   const seconds = round ? Math.max(0, Math.ceil((betEnd - now) / 1000)) : 0;
 
   const raceT = useRaceClock(phase === "RUNNING", round?.betEndAt, round?.runEndAt, serverOffsetMs);
+  const raceSound = useCarRacingSound();
+  const { playTick, playWin, playLose } = raceSound;
   const winnerOption = round?.winner ? options.find((option) => option.key === round.winner) ?? null : null;
   const myOptions = useMemo(() => [...new Set(myBets.map((b) => b.option))], [myBets]);
   const showTrack = phase === "RUNNING" || phase === "RESULT" || phase === "ENDED";
   const showResult = (phase === "RESULT" || phase === "ENDED") && !!winnerOption;
+  const previousCountdownSeconds = useRef<number | null>(null);
+  const previousPhase = useRef<typeof phase>(undefined);
+  const previousSettlementRoundId = useRef<string | null | undefined>(undefined);
+  const settledRoundId = settled?.roundId;
+  const settledWon = settled?.won;
+
+  useEffect(() => {
+    if (phase !== "BETTING" || seconds <= 0) {
+      previousCountdownSeconds.current = null;
+      return;
+    }
+
+    const previous = previousCountdownSeconds.current;
+    if (previous !== null && seconds < previous) {
+      playTick(seconds <= 3);
+    }
+    previousCountdownSeconds.current = seconds;
+  }, [phase, playTick, seconds]);
+
+  useEffect(() => {
+    if (previousPhase.current === "BETTING" && phase === "RUNNING") {
+      playTick(true);
+    }
+    previousPhase.current = phase;
+  }, [phase, playTick]);
+
+  useEffect(() => {
+    const previous = previousSettlementRoundId.current;
+    if (settledRoundId && previous !== undefined && settledRoundId !== previous) {
+      if (settledWon) playWin();
+      else playLose();
+    }
+    previousSettlementRoundId.current = settledRoundId ?? null;
+  }, [playLose, playWin, settledRoundId, settledWon]);
 
   const errorText = (type: string, fallback: string) => errorMessages?.[type] ?? DEFAULT_ERRORS[type] ?? fallback;
 
@@ -98,10 +135,12 @@ export function CarRacingGame({
   const placeBet = async () => {
     if (!round || !selected || submitting) return;
     if (amount > balance) return toast.show(errorText("INSUFFICIENT_BALANCE", "Insufficient Balance"));
+    raceSound.unlock();
     setSubmitting(true);
     try {
       const outcome = await onPlaceBet({ roundId: round.roundId, option: selected, amount });
       if (!outcome.ok) toast.show(errorText(outcome.errorType, outcome.message));
+      else raceSound.playBet();
     } catch {
       toast.show(errorText("NETWORK", "Network problem, please try again"));
     } finally {
@@ -119,7 +158,11 @@ export function CarRacingGame({
         playing={playing}
         roundNo={round?.roundNo}
         connectionStatus={connectionStatus}
+        soundMuted={raceSound.muted}
+        soundBlocked={raceSound.blocked}
+        soundUnavailable={!raceSound.supported || raceSound.unavailable}
         onRules={() => setRulesOpen(true)}
+        onToggleSound={raceSound.toggleMuted}
         onClose={onClose}
       />
 
@@ -134,10 +177,16 @@ export function CarRacingGame({
           {showTrack ? (
             <div className="relative flex min-h-0 flex-1 items-center">
               <div className="w-full">
-                <RaceTrack options={options} plan={round.plan} t={raceT} winner={showResult ? round.winner : null} myOptions={myOptions} />
+                <RaceTrack
+                  options={options}
+                  plan={round.plan}
+                  t={raceT}
+                  winner={showResult ? round.winner : null}
+                  myOptions={myOptions}
+                />
               </div>
               {showResult && winnerOption ? (
-                <ResultOverlay winner={winnerOption} settled={settled} didBet={myBets.length > 0} topWinners={topWinners} />
+                <ResultOverlay winner={winnerOption} settled={settled} didBet={myBets.length > 0} />
               ) : null}
             </div>
           ) : (

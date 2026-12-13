@@ -42,14 +42,16 @@ export const positionAt = (plan: RacePlan, key: string, t: number) => {
 
 export const raceTrackVehiclePosition = (index: number, count: number, progress: number) => {
   const raceProgress = clamp(progress, 0, 1);
-  const laneCenter = count <= 1 ? 50 : 16 + (index * 68) / (count - 1);
-  const perspective = smoothstep(raceProgress);
-  const convergence = perspective * 0.62;
-
+  const perspective = 1 - raceProgress * 0.88;
+  const y = 74 + perspective * (274 - 74 - 26);
+  const roadLeft = 86 + perspective * (18 - 86);
+  const roadRight = 272 + perspective * (340 - 272);
+  const laneCenter = count <= 1 ? 0.5 : (index + 0.5) / count;
+  const x = roadLeft + laneCenter * (roadRight - roadLeft);
   return {
-    left: 50 + (laneCenter - 50) * (1 - convergence),
-    bottom: 6 + perspective * 44,
-    scale: 1 - perspective * 0.58,
+    left: (x / 358) * 100,
+    bottom: ((274 - y) / 274) * 100,
+    scale: 0.52 + perspective * 0.56,
   };
 };
 
