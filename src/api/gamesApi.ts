@@ -30,7 +30,7 @@ export interface PlayerGameRequest {
 
 export interface PlaceGameBetRequest extends PlayerGameRequest, PlaceBetInput {
   idempotencyKey: string;
-  source?: { type: "PARTY_ROOM" | "LIVE" | "OTHER"; id: string };
+  source?: { type: "PARTY_ROOM" | "LIVE" | "OTHER"; id?: string };
 }
 
 export interface GameRoundDetailRequest extends GameListParams {
@@ -157,15 +157,27 @@ export const gamesApi = baseApi.injectEndpoints({
       GameApiResponse<{ balance?: number; optionTotal?: number }>,
       PlaceGameBetRequest
     >({
-      query: ({ gameType, idempotencyKey, source, ...bet }) => ({
-        url: `/games/${gameType}/bets`,
-        method: "POST",
-        body: {
-          ...bet,
-          idempotencyKey,
-          ...(source ? { source } : {}),
-        },
-      }),
+      query: ({ gameType, roundId, option, amount, idempotencyKey, source }) => {
+        const sourceId = typeof source?.id === "string" ? source.id.trim() : "";
+        const validSource = source
+          ? {
+              type: source.type,
+              ...(/^[\da-f]{24}$/i.test(sourceId) ? { id: sourceId } : {}),
+            }
+          : undefined;
+
+        return {
+          url: `/games/${gameType}/bets`,
+          method: "POST",
+          body: {
+            roundId,
+            ...(option !== undefined ? { option } : {}),
+            amount,
+            idempotencyKey,
+            ...(validSource ? { source: validSource } : {}),
+          },
+        };
+      },
     }),
   }),
 });

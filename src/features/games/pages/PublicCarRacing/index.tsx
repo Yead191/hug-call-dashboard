@@ -310,7 +310,7 @@ export const PublicCarRacingPage: React.FC = () => {
       gameType,
       ...input,
       idempotencyKey: newIdempotencyKey(),
-      source: { type: "OTHER", id: "WEBVIEW" },
+      source: { type: "OTHER" },
     }).unwrap();
     return { ok: true, ...result.data };
   };
@@ -437,6 +437,7 @@ function LiveGame({
         ok: false,
         errorType: normalized.errorType ?? (normalized.status === "FETCH_ERROR" ? "NETWORK" : "API_ERROR"),
         message: normalized.message,
+        errorMessages: normalized.errorMessages,
       };
     }
   };

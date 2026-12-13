@@ -112,4 +112,9 @@ export interface PlaceBetInput {
 /** What the host returns after trying a bet. `errorType` follows the backend codes. */
 export type PlaceBetOutcome =
   | { ok: true; balance?: number; optionTotal?: number }
-  | { ok: false; errorType: string; message: string };
+  | {
+      ok: false;
+      errorType: string;
+      message: string;
+      errorMessages?: Array<{ path: string; message: string }>;
+    };

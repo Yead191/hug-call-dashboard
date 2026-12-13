@@ -81,7 +81,15 @@ export function useBetting<TInput>(opts: {
   roundCap: number;
   myRoundTotal: number;
   errorText: (type: string, fallback: string) => string;
-  send: (input: TInput) => Promise<{ ok: true } | { ok: false; errorType: string; message: string }>;
+  send: (input: TInput) => Promise<
+    | { ok: true }
+    | {
+        ok: false;
+        errorType: string;
+        message: string;
+        errorMessages?: Array<{ path: string; message: string }>;
+      }
+  >;
 }) {
   const now = useServerNow(opts.offsetMs);
   const toast = useToast();
@@ -97,7 +105,13 @@ export function useBetting<TInput>(opts: {
     setSubmitting(true);
     try {
       const outcome = await opts.send(input);
-      if (!outcome.ok) toast.show(opts.errorText(outcome.errorType, outcome.message));
+      if (!outcome.ok) {
+        const detailMessage = outcome.errorMessages
+          ?.map(({ path, message }) => (path ? `${path}: ${message}` : message))
+          .filter(Boolean)
+          .join("; ");
+        toast.show(detailMessage || opts.errorText(outcome.errorType, outcome.message));
+      }
     } catch {
       toast.show(opts.errorText("NETWORK", "Network problem, please try again"));
     } finally {
