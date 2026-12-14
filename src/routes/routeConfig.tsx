@@ -18,8 +18,12 @@ import { AdminListPage, AdminDetailsPage } from "@/features/admins";
 // Pages
 const LoginPage = lazy(() => import("@/features/auth/pages/Login"));
 const AgencyRegisterPage = lazy(() => import("@/features/auth/pages/AgencyRegister"));
-const VerifyEmailPage = lazy(() => import("@/features/auth/pages/VerifyEmail"));
-const AgencyPendingPage = lazy(() => import("@/features/auth/pages/AgencyPending"));
+const AgencyRegistrationVerifyPage = lazy(
+  () => import("@/features/auth/pages/AgencyRegistrationVerify")
+);
+const AgencyRegistrationSuccessPage = lazy(
+  () => import("@/features/auth/pages/AgencyRegistrationSuccess")
+);
 const ForgotPasswordPage = lazy(() => import("@/features/auth/pages/ForgotPassword"));
 const VerifyOtpPage = lazy(() => import("@/features/auth/pages/VerifyOtp"));
 const ResetPasswordPage = lazy(() => import("@/features/auth/pages/ResetPassword"));
@@ -111,8 +115,8 @@ export const router = createBrowserRouter([
         children: [
           { path: ROUTES.LOGIN, element: <LoginPage /> },
           { path: ROUTES.APPLY, element: <AgencyRegisterPage /> },
-          { path: ROUTES.VERIFY_EMAIL, element: <VerifyEmailPage /> },
-          { path: ROUTES.AGENCY_PENDING, element: <AgencyPendingPage /> },
+          { path: ROUTES.VERIFY_EMAIL, element: <AgencyRegistrationVerifyPage /> },
+          { path: ROUTES.AGENCY_PENDING, element: <AgencyRegistrationSuccessPage /> },
           { path: ROUTES.FORGOT_PASSWORD, element: <ForgotPasswordPage /> },
           { path: ROUTES.VERIFY_OTP, element: <VerifyOtpPage /> },
           { path: ROUTES.RESET_PASSWORD, element: <ResetPasswordPage /> },

@@ -6,6 +6,7 @@ export * from "./apiError";
 
 // Domain endpoints and generated hooks
 export * from "./authApi";
+export * from "./agencyRegistrationApi";
 export * from "./adminApi";
 export * from "./agencyDashboardApi";
 export * from "./dashboardApi";

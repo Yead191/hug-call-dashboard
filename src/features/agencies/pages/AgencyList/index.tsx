@@ -166,7 +166,21 @@ export const AgencyListPage = ({ initialStatus = "ALL" }: { initialStatus?: Stat
                       <td className="px-4 py-3.5">
                         <div className="flex items-center gap-3">
                           <Avatar name={agency.name} src={agency.owner.profile} />
-                          <div className="min-w-0"><p className="max-w-48 truncate font-semibold text-white">{agency.name}</p><p className="mt-0.5 text-[11px] text-slate-400">{agency.owner.name} · {agency.owner.email}</p></div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              <p className="max-w-48 truncate font-semibold text-white">{agency.name}</p>
+                              {agency.source && (
+                                <span className={`shrink-0 rounded-full border px-1.5 py-0.5 text-[9px] font-semibold ${
+                                  agency.source === "DASHBOARD"
+                                    ? "border-violet-300/20 bg-violet-300/[0.06] text-violet-200"
+                                    : "border-sky-300/20 bg-sky-300/[0.06] text-sky-200"
+                                }`}>
+                                  {agency.source === "DASHBOARD" ? "Dashboard" : "App"}
+                                </span>
+                              )}
+                            </div>
+                            <p className="mt-0.5 text-[11px] text-slate-400">{agency.owner.name} · {agency.owner.email}</p>
+                          </div>
                         </div>
                       </td>
                       <td className="px-4 py-3.5 text-slate-300">{agency.contact || "—"}</td>

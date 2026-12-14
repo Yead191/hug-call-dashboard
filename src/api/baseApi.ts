@@ -31,7 +31,18 @@ interface AuthSliceSnapshot {
   };
 }
 
-const PUBLIC_AUTH_PATHS = ["/auth/admin-login", "/auth/refresh-token"] as const;
+const PUBLIC_AUTH_PATHS = [
+  "/auth/admin-login",
+  "/auth/refresh-token",
+  "/agency/register",
+] as const;
+const PUBLIC_ENDPOINTS = [
+  "login",
+  "refreshToken",
+  "registerAgency",
+  "verifyAgencyRegistrationEmail",
+  "resendAgencyRegistrationOtp",
+] as const;
 const REAL_API_PATHS = [
   "/auth/admin-login",
   "/auth/refresh-token",
@@ -74,7 +85,7 @@ const rawFetchBaseQuery = fetchBaseQuery({
   prepareHeaders: (headers, { getState, endpoint }) => {
     headers.set("Accept", "application/json");
 
-    if (endpoint === "login" || endpoint === "refreshToken") {
+    if (PUBLIC_ENDPOINTS.includes(endpoint as (typeof PUBLIC_ENDPOINTS)[number])) {
       return headers;
     }
 

@@ -35,6 +35,8 @@ export interface AgencySummary {
   rejectReason: string | null;
   sellerStatus: SellerStatus;
   sellerNote?: string;
+  source?: "APP" | "DASHBOARD";
+  emailVerified?: boolean;
   memberCount: number;
   appliedAt: string;
   reviewedBy?: AgencyPerson | null;

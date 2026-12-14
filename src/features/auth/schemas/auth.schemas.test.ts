@@ -4,6 +4,7 @@ import {
   forgotPasswordSchema,
   resetPasswordSchema,
   verifyOtpSchema,
+  agencyRegistrationSchema,
 } from "./auth.schemas";
 
 describe("Auth Validation Schemas", () => {
@@ -51,5 +52,35 @@ describe("Auth Validation Schemas", () => {
     expect(verifyOtpSchema.safeParse({ code: "123456" }).success).toBe(true);
     expect(verifyOtpSchema.safeParse({ code: "123" }).success).toBe(false);
     expect(verifyOtpSchema.safeParse({ code: "1234567" }).success).toBe(false);
+  });
+
+  it("validates public agency registration fields and document constraints", () => {
+    const document = new File(["nid"], "nid.png", { type: "image/png" });
+    const validRegistration = {
+      ownerName: "Agency Owner",
+      email: "owner@example.com",
+      contact: "+8801700000000",
+      agencyName: "Hug Agency",
+      nidNumber: "1234567890123",
+      tinNumber: "",
+      nidFront: document,
+      nidBack: document,
+    };
+
+    expect(agencyRegistrationSchema.safeParse(validRegistration).success).toBe(true);
+    expect(
+      agencyRegistrationSchema.safeParse({
+        ...validRegistration,
+        nidNumber: "12345",
+        tinNumber: "not-a-number",
+        nidBack: new File(["bad"], "nid.gif", { type: "image/gif" }),
+      }).success
+    ).toBe(false);
+    expect(
+      agencyRegistrationSchema.safeParse({
+        ...validRegistration,
+        nidFront: undefined,
+      }).success
+    ).toBe(false);
   });
 });

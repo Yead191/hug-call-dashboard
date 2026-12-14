@@ -1,6 +1,6 @@
 import { baseApi } from "./baseApi";
 import { API_TAGS } from "./apiTags";
-import type { PlaceBetInput } from "@/features/games/car-racing/types";
+import type { PlaceBetInput } from "@/features/games/shared/types";
 import type {
   GameAdminBet,
   GameAdminConfig,

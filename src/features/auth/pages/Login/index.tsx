@@ -232,9 +232,9 @@ export const LoginPage: React.FC = () => {
       </form>
 
       <p className="text-center text-xs text-slate-400">
-        Running an agency?{" "}
+        Agency na?{" "}
         <Link to={ROUTES.APPLY} className="text-[#6DF8FB] hover:underline font-medium">
-          Apply as an agency
+          Register your agency
         </Link>
       </p>
     </div>
