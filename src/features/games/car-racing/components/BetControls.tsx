@@ -9,6 +9,7 @@ interface Props {
   onBet: () => void;
   canBet: boolean;
   submitting?: boolean;
+  submitLabel?: string;
   hint?: string | null;
   controlsDisabled?: boolean;
 }
@@ -23,6 +24,7 @@ export function BetControls({
   onBet,
   canBet,
   submitting,
+  submitLabel = "Bet Now",
   hint,
   controlsDisabled = false,
 }: Props) {
@@ -53,7 +55,7 @@ export function BetControls({
             "disabled:bg-white/10",
           )}
         >
-          {submitting ? "…" : "Bet Now"}
+          {submitting ? "…" : submitLabel}
         </button>
       </div>
       <p className="mt-1 h-4 truncate text-center text-[10px] text-white/45">{hint ?? ""}</p>

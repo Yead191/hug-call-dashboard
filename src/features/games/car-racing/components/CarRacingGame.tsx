@@ -78,7 +78,7 @@ export function CarRacingGame({
 
   const raceT = useRaceClock(phase === "RUNNING", round?.betEndAt, round?.runEndAt, serverOffsetMs);
   const raceSound = useCarRacingSound(phase === "RUNNING", raceT);
-  const { playTick, playWin, playLose } = raceSound;
+  const { playTick, playCountdownGo, playWin, playLose } = raceSound;
   const winnerOption = round?.winner ? options.find((option) => option.key === round.winner) ?? null : null;
   const myOptions = useMemo(() => [...new Set(myBets.map((b) => b.option))], [myBets]);
   const showTrack = phase === "RUNNING" || phase === "RESULT" || phase === "ENDED";
@@ -97,17 +97,17 @@ export function CarRacingGame({
 
     const previous = previousCountdownSeconds.current;
     if (previous !== null && seconds < previous) {
-      playTick(seconds <= 3);
+      playTick(seconds);
     }
     previousCountdownSeconds.current = seconds;
   }, [phase, playTick, seconds]);
 
   useEffect(() => {
     if (previousPhase.current === "BETTING" && phase === "RUNNING") {
-      playTick(true);
+      playCountdownGo();
     }
     previousPhase.current = phase;
-  }, [phase, playTick]);
+  }, [phase, playCountdownGo]);
 
   useEffect(() => {
     const previous = previousSettlementRoundId.current;
@@ -218,6 +218,7 @@ export function CarRacingGame({
             onBet={placeBet}
             canBet={bettingOpen && !!selected && maxAllowed >= minBet}
             submitting={submitting}
+            submitLabel={myBets.length > 0 ? "Add Bet" : "Bet Now"}
             hint={hint}
             controlsDisabled={!bettingOpen}
           />
