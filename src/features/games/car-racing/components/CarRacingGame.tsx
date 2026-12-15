@@ -17,7 +17,7 @@ import { useCarRacingSound } from "../useCarRacingSound";
 export interface CarRacingGameProps {
   state: CarRacingViewState;
   /**
-   * Called on Bet Now. The host sends it to the server (with a fresh idempotency key per tap,
+   * Called on Play Now. The host sends it to the server (with a fresh idempotency key per tap,
    * reused on retries) and resolves with the outcome. The component never moves money itself.
    */
   onPlaceBet: (input: PlaceBetInput) => Promise<PlaceBetOutcome>;
@@ -218,7 +218,7 @@ export function CarRacingGame({
             onBet={placeBet}
             canBet={bettingOpen && !!selected && maxAllowed >= minBet}
             submitting={submitting}
-            submitLabel={myBets.length > 0 ? "Add Bet" : "Bet Now"}
+            submitLabel={myBets.length > 0 ? "Add Bet" : "Play Now"}
             hint={hint}
             controlsDisabled={!bettingOpen}
           />

@@ -15,7 +15,7 @@ import { NumberGrid } from "./NumberGrid";
 
 export interface Lucky28GameProps {
   state: Lucky28ViewState;
-  /** Called on Bet Now with `{ roundId, option: "N7", amount }`. */
+  /** Called on Play Now with `{ roundId, option: "N7", amount }`. */
   onPlaceBet: (input: PlaceBetInput) => Promise<PlaceBetOutcome>;
   onClose?: () => void;
   onTopUp?: () => void;
@@ -167,7 +167,7 @@ export function Lucky28Game({ state, onPlaceBet, onClose, onTopUp, title, errorM
         note={uniform && rules.options[0] ? `Every number has a ${rules.options[0].probability}% chance and pays ${rules.options[0].multiplier}×.` : null}
         steps={[
           "Pick a number from 1 to 28 and choose your amount.",
-          `Tap Bet Now before the ${rules.bettingSeconds}s countdown ends. You can bet on several numbers, and more than once.`,
+          `Tap Play Now before the ${rules.bettingSeconds}s countdown ends. You can bet on several numbers, and more than once.`,
           "When betting closes, one number is drawn. Bets on it get bet × multiplier.",
           "Winnings are added to your balance automatically.",
         ]}

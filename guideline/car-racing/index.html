@@ -591,7 +591,7 @@
         </div>
         <button class="step-btn" id="btnPlus">+</button>
       </div>
-      <button class="bet-now-btn" id="btnBetNow">Bet Now</button>
+      <button class="bet-now-btn" id="btnBetNow">Play Now</button>
     </div>
   </div>
 
@@ -775,7 +775,7 @@ function updateHUD() {
     btnBetNow.textContent = 'Racing...';
     btnBetNow.classList.remove('placed');
   } else {
-    btnBetNow.textContent = 'Bet Now';
+    btnBetNow.textContent = 'Play Now';
     btnBetNow.classList.remove('placed');
   }
 }
@@ -1336,7 +1336,7 @@ btnBetNow.addEventListener('click', () => {
 document.getElementById('btnRules').addEventListener('click', () => {
   modalTitle.textContent = 'Car Racing – Rules & Payouts';
   modalBody.innerHTML = `
-    <p>Select one of the four vehicles during the <strong>10-second</strong> betting countdown and tap <strong>Bet Now</strong>.</p>
+    <p>Select one of the four vehicles during the <strong>10-second</strong> betting countdown and tap <strong>Play Now</strong>.</p>
     <table class="rules-table">
       <thead>
         <tr>

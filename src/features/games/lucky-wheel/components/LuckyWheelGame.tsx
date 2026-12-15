@@ -15,7 +15,7 @@ import { WheelHistory } from "./WheelHistory";
 export interface LuckyWheelGameProps {
   state: LuckyWheelViewState;
   /**
-   * Called on Bet Now with `{ roundId, amount }` (no option: the wheel decides the
+   * Called on Play Now with `{ roundId, amount }` (no option: the wheel decides the
    * multiplier for everyone). The host sends it to the server and resolves with the outcome.
    */
   onPlaceBet: (input: PlaceBetInput) => Promise<PlaceBetOutcome>;
@@ -178,7 +178,7 @@ export function LuckyWheelGame({ state, onPlaceBet, onClose, onTopUp, title, err
           <span className="h-3 w-3 rounded-full" style={{ backgroundColor: segmentColor(options.findIndex((x) => x.key === o.key), o.color) }} />
         )}
         steps={[
-          "Choose your amount and tap Bet Now before the countdown ends. You can bet more than once.",
+          "Choose your amount and tap Play Now before the countdown ends. You can bet more than once.",
           `When betting closes the wheel spins (about ${rules.runningSeconds}s).`,
           "The segment under the pointer decides everyone's result: you get your stake × its multiplier. Try Again (0×) loses the stake.",
           "Winnings are added to your balance automatically.",

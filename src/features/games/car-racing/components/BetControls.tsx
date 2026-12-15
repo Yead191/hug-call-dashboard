@@ -14,7 +14,7 @@ interface Props {
   controlsDisabled?: boolean;
 }
 
-/** (−) amount (+) stepper and the Bet Now button. */
+/** (−) amount (+) stepper and the Play Now button. */
 export function BetControls({
   amount,
   step,
@@ -24,7 +24,7 @@ export function BetControls({
   onBet,
   canBet,
   submitting,
-  submitLabel = "Bet Now",
+  submitLabel = "Play Now",
   hint,
   controlsDisabled = false,
 }: Props) {

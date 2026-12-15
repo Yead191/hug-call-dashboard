@@ -12,7 +12,7 @@ interface Props {
   hint?: string | null;
 }
 
-/** (−) amount (+) stepper and the Bet Now button. */
+/** (−) amount (+) stepper and the Play Now button. */
 export function BetControls({ amount, step, min, max, onChange, onBet, canBet, submitting, hint }: Props) {
   const dec = () => onChange(Math.max(min, amount - step));
   const inc = () => onChange(Math.min(Math.max(min, max), amount + step));
@@ -39,7 +39,7 @@ export function BetControls({ amount, step, min, max, onChange, onBet, canBet, s
             "disabled:from-white/20 disabled:to-white/10 disabled:text-white/40 disabled:shadow-none disabled:active:translate-y-0",
           )}
         >
-          {submitting ? "…" : "Bet Now"}
+          {submitting ? "…" : "Play Now"}
         </button>
       </div>
       <p className="mt-1.5 h-4 text-center text-[11px] text-white/45">{hint ?? ""}</p>

@@ -26,7 +26,7 @@ export function RulesModal({ open, rules, onClose }: Props) {
 
         <ol className="mb-4 list-decimal space-y-1 pl-5 text-sm text-white/80">
           <li>Pick the vehicle you think will win and choose your amount.</li>
-          <li>Tap Bet Now before the {rules.bettingSeconds}s countdown ends. You can bet more than once.</li>
+          <li>Tap Play Now before the {rules.bettingSeconds}s countdown ends. You can bet more than once.</li>
           <li>The race runs about {rules.runningSeconds}s. If your vehicle wins, you get bet × multiplier.</li>
           <li>Winnings are added to your balance automatically.</li>
         </ol>
