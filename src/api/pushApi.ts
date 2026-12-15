@@ -5,6 +5,13 @@ import type { ApiResponse } from "./api.types";
 export type PushRole = "USER" | "HOST" | "AGENCY";
 export type PushStatus = "QUEUED" | "SENDING" | "COMPLETED" | "FAILED";
 
+export interface PushCampaignCreator {
+  _id: string;
+  name: string;
+  email: string;
+  profile?: string | null;
+}
+
 export interface PushCampaign {
   _id: string;
   title: string;
@@ -20,10 +27,12 @@ export interface PushCampaign {
     invalidTokensRemoved: number;
   };
   error?: string;
-  createdBy: string;
+  createdBy: string | PushCampaignCreator;
   startedAt?: string;
   completedAt?: string;
   createdAt: string;
+  updatedAt?: string;
+  lastProgressAt?: string;
 }
 
 export interface PushCampaignListPage {

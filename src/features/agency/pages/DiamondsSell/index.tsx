@@ -70,18 +70,30 @@ function BuyStock() {
   const packages = packagesQuery.currentData?.data ?? [];
   const selectedPackageDetails = packages.find((item) => item._id === selectedPackage);
   const methods = (methodsQuery.currentData ?? []).filter((method) => method.isActive);
+  const openOrder = (packageId: string) => {
+    setSelectedPackage(packageId);
+    setPaymentMethod(methods[0]?._id ?? "");
+    setPhone("");
+    setTransactionId("");
+  };
+  const closeOrder = () => {
+    setSelectedPackage(null);
+    setPaymentMethod("");
+    setPhone("");
+    setTransactionId("");
+  };
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!selectedPackage || !paymentMethod || !phone.trim() || !transactionId.trim()) { toast.error("Complete the payment details before submitting."); return; }
-    try { await createOrder({ package: selectedPackage, paymentMethod, paymentReceivedPhoneNumber: phone.trim(), transactionId: transactionId.trim() }).unwrap(); toast.success("Stock order submitted. Your diamonds will be added after payment review."); setSelectedPackage(null); setPhone(""); setTransactionId(""); }
+    if (!selectedPackage || !methods.some((method) => method._id === paymentMethod) || !phone.trim() || !transactionId.trim()) { toast.error("Complete the payment details before submitting."); return; }
+    try { await createOrder({ package: selectedPackage, paymentMethod, paymentReceivedPhoneNumber: phone.trim(), transactionId: transactionId.trim() }).unwrap(); toast.success("Stock order submitted. Your diamonds will be added after payment review."); closeOrder(); }
     catch (error) { toast.error(normalizeApiError(error).message); }
   };
   if (packagesQuery.isError || methodsQuery.isError) return <ErrorState retry={() => { void packagesQuery.refetch(); void methodsQuery.refetch(); }} />;
   if (packagesQuery.isLoading || methodsQuery.isLoading) return <Loading />;
   return <section className="space-y-4">
     {!methods.length && <p role="alert" className="rounded-xl border border-amber-300/20 bg-amber-300/[0.05] px-4 py-3 text-xs text-amber-100">No active payment methods are available right now. Contact the administrator before placing a stock order.</p>}
-    {packages.length ? <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{packages.map((item) => <article key={item._id} className="rounded-2xl border border-[#362168] bg-[#1F1142] p-5"><span className="grid h-10 w-10 place-items-center rounded-xl bg-indigo-300/10 text-indigo-100"><Package className="h-5 w-5" /></span><h2 className="mt-4 text-base font-bold text-white">{item.title}</h2><p className="mt-1 text-sm text-slate-400">{item.diamonds.toLocaleString()} diamonds</p><div className="mt-4 flex items-center justify-between"><span className="text-xl font-bold text-cyan-100">৳{item.price.toLocaleString()}</span><button type="button" disabled={!methods.length} onClick={() => setSelectedPackage(item._id)} className="rounded-xl bg-cyan-300 px-4 py-2.5 text-xs font-bold text-[#130538] disabled:cursor-not-allowed disabled:opacity-50">Buy stock</button></div></article>)}</div> : <Empty title="No stock packages available" description="The administrator has not published any seller packages yet." />}
-    {selectedPackage && <Modal title="Submit stock payment" onClose={() => setSelectedPackage(null)}><form onSubmit={(event) => void submit(event)} className="space-y-4">{selectedPackageDetails && <p className="rounded-xl border border-cyan-300/15 bg-cyan-300/[0.05] p-3 text-xs text-cyan-100">{selectedPackageDetails.title} · ৳{selectedPackageDetails.price.toLocaleString()} · {selectedPackageDetails.diamonds.toLocaleString()} diamonds</p>}<p className="text-xs leading-relaxed text-slate-400">Pay the listed amount to the selected HugCall payment method first. Submit your transaction details for review.</p><label className="block text-xs font-semibold text-slate-300">Payment method<select required value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value)} className="mt-1.5 h-10 w-full rounded-xl border border-[#362168] bg-[#100526] px-3 text-white">{methods.map((method) => <option key={method._id} value={method._id}>{method.label} · {method.phoneNumber}</option>)}</select></label><TextField label="Your payment phone number" value={phone} onChange={setPhone} required /><TextField label="Transaction ID" value={transactionId} onChange={setTransactionId} required /><ModalActions onCancel={() => setSelectedPackage(null)} saving={state.isLoading} label="Submit order" /></form></Modal>}
+    {packages.length ? <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{packages.map((item) => <article key={item._id} className="rounded-2xl border border-[#362168] bg-[#1F1142] p-5"><span className="grid h-10 w-10 place-items-center rounded-xl bg-indigo-300/10 text-indigo-100"><Package className="h-5 w-5" /></span><h2 className="mt-4 text-base font-bold text-white">{item.title}</h2><p className="mt-1 text-sm text-slate-400">{item.diamonds.toLocaleString()} diamonds</p><div className="mt-4 flex items-center justify-between"><span className="text-xl font-bold text-cyan-100">৳{item.price.toLocaleString()}</span><button type="button" disabled={!methods.length} onClick={() => openOrder(item._id)} className="rounded-xl bg-cyan-300 px-4 py-2.5 text-xs font-bold text-[#130538] disabled:cursor-not-allowed disabled:opacity-50">Buy stock</button></div></article>)}</div> : <Empty title="No stock packages available" description="The administrator has not published any seller packages yet." />}
+    {selectedPackage && <Modal title="Submit stock payment" onClose={closeOrder}><form onSubmit={(event) => void submit(event)} className="space-y-4">{selectedPackageDetails && <p className="rounded-xl border border-cyan-300/15 bg-cyan-300/[0.05] p-3 text-xs text-cyan-100">{selectedPackageDetails.title} · ৳{selectedPackageDetails.price.toLocaleString()} · {selectedPackageDetails.diamonds.toLocaleString()} diamonds</p>}<p className="text-xs leading-relaxed text-slate-400">Pay the listed amount to the selected HugCall payment method first. Submit your transaction details for review.</p><label className="block text-xs font-semibold text-slate-300">Payment method<select required value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value)} className="mt-1.5 h-10 w-full rounded-xl border border-[#362168] bg-[#100526] px-3 text-white"><option value="" disabled>Select a payment method</option>{methods.map((method) => <option key={method._id} value={method._id}>{method.label} · {method.phoneNumber}</option>)}</select></label><TextField label="Your payment phone number" value={phone} onChange={setPhone} required /><TextField label="Transaction ID" value={transactionId} onChange={setTransactionId} required /><ModalActions onCancel={closeOrder} saving={state.isLoading} label="Submit order" /></form></Modal>}
   </section>;
 }
 

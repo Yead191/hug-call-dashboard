@@ -17,6 +17,7 @@ import { useGetPushCampaignQuery } from "@/api/pushApi";
 import type { PushStatus } from "@/api/pushApi";
 import { normalizeApiError } from "@/api/apiError";
 import { APP_CONFIG } from "@/config/app.config";
+import { getPushCreatorDetails } from "@/features/push-notifications/utils";
 import { ROUTES } from "@/routes/routePaths";
 
 function formatDate(value?: string): string {
@@ -128,6 +129,7 @@ export function PushCampaignDetailsPage() {
   const status = getStatusStyle(campaign.status);
   const StatusIcon = status.icon;
   const imageUrl = getImageUrl(campaign.image);
+  const creator = getPushCreatorDetails(campaign.createdBy);
   const processedDevices = campaign.stats.sentCount + campaign.stats.failedCount;
   const progress =
     campaign.stats.targetDevices > 0
@@ -188,7 +190,11 @@ export function PushCampaignDetailsPage() {
             </div>
             <dl className="mt-4 grid grid-cols-2 gap-x-3 gap-y-2 text-[11px]">
               <dt className="text-slate-500">Created</dt><dd className="text-right text-slate-300">{formatDate(campaign.createdAt)}</dd>
-              <dt className="text-slate-500">Created by</dt><dd className="truncate text-right text-slate-300">{campaign.createdBy}</dd>
+              <dt className="text-slate-500">Created by</dt>
+              <dd className="min-w-0 text-right text-slate-300">
+                <span className="block truncate">{creator.name}</span>
+                {creator.email && <span className="block truncate text-[10px] text-slate-500">{creator.email}</span>}
+              </dd>
               <dt className="text-slate-500">Started</dt><dd className="text-right text-slate-300">{formatDate(campaign.startedAt)}</dd>
               <dt className="text-slate-500">Completed</dt><dd className="text-right text-slate-300">{formatDate(campaign.completedAt)}</dd>
             </dl>
