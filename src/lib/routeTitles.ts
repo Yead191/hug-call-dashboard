@@ -32,11 +32,6 @@ export const ROUTE_TITLES: Record<string, RouteTitleInfo> = {
     category: "Membership",
     description: "Verified creators, talent agencies, performance, and stream metrics",
   },
-  [ROUTES.VERIFICATION]: {
-    title: "Verification Queue",
-    category: "Membership",
-    description: "Identity verification requests, government ID checks, and audit approvals",
-  },
   [ROUTES.LIVE_STREAMS]: {
     title: "Live Streams",
     category: "Broadcasting",

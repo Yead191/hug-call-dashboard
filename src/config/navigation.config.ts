@@ -128,14 +128,6 @@ export const NAVIGATION_ITEMS: NavItemConfig[] = [
     requiredPermissions: ["hosts:view"],
   },
   {
-    title: "Verification Queue",
-    path: ROUTES.VERIFICATION,
-    icon: UserCheck,
-    group: "MEMBERSHIP",
-    allowedRoles: ["SUPER_ADMIN", "ADMIN"],
-    requiredPermissions: ["verification:view"],
-  },
-  {
     title: "Host Verification",
     path: ROUTES.HOST_VERIFICATION,
     icon: UserCheck,

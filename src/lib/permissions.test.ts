@@ -8,6 +8,7 @@ import {
   getUserEffectivePermissions,
 } from "./permissions";
 import { User } from "@/types/auth.types";
+import { ADMIN_PAGE_PERMISSION_ROUTES } from "@/types/pagePermission.types";
 import { ROUTES } from "@/routes/routePaths";
 
 const mockSuperAdmin: User = {
@@ -177,7 +178,7 @@ describe("RBAC Permissions", () => {
     expect(hasPermission(scopedSubAdmin, "diamond_packages:manage")).toBe(true);
   });
 
-  it("does not expose the legacy verification queue through HOST_VERIFICATION", () => {
+  it("only exposes the host verification page for host verification permissions", () => {
     const hostVerificationAdmin: User = {
       ...mockAdmin,
       role: "SUB_ADMIN",
@@ -185,6 +186,6 @@ describe("RBAC Permissions", () => {
     };
 
     expect(hasAdminPageAccess(hostVerificationAdmin, ROUTES.HOST_VERIFICATION)).toBe(true);
-    expect(hasAdminPageAccess(hostVerificationAdmin, ROUTES.VERIFICATION)).toBe(false);
+    expect(ADMIN_PAGE_PERMISSION_ROUTES).not.toContain("/verification");
   });
 });

@@ -9,7 +9,6 @@ export const PAGE_GRANTS: Partial<Record<AdminPageRoute, readonly Permission[]>>
   [ROUTES.AGENCY_ADMIN]: ["agencies:view", "agencies:create", "agencies:update", "agencies:suspend"],
   [ROUTES.USERS]: ["users:view", "users:update", "users:suspend", "users:ban"],
   [ROUTES.HOSTS]: ["hosts:view", "hosts:update", "hosts:verify"],
-  [ROUTES.VERIFICATION]: ["verification:view", "verification:review"],
   [ROUTES.HOST_VERIFICATION]: ["verification:view", "verification:review"],
   [ROUTES.LIVE_STREAMS]: ["live_streams:view", "live_streams:moderate"],
   [ROUTES.PARTY_ROOMS]: ["party_rooms:view", "party_rooms:moderate"],

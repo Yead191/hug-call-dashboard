@@ -66,7 +66,6 @@ const GiftManagementPage = lazy(
 const GiftCategoryDetailsPage = lazy(
   () => import("@/features/gifts/pages/GiftCategoryDetails")
 );
-const VerificationQueuePage = lazy(() => import("@/features/verification"));
 const HostVerificationPage = lazy(() =>
   import("@/features/verification").then((m) => ({ default: m.HostVerificationPage }))
 );
@@ -257,10 +256,6 @@ export const router = createBrowserRouter([
           {
             element: guard(["SUPER_ADMIN", "SUB_ADMIN"], "bans:view"),
             children: [{ path: ROUTES.BANS, element: <BanListPage /> }],
-          },
-          {
-            element: guard(["SUPER_ADMIN", "ADMIN"], "verification:view"),
-            children: [{ path: ROUTES.VERIFICATION, element: <VerificationQueuePage /> }],
           },
           {
             element: guard(["SUPER_ADMIN", "SUB_ADMIN"], "verification:view"),

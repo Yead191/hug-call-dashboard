@@ -26,7 +26,7 @@ const ACTION_PRESENTATION: Record<
   }
 > = {
   hostVerification: {
-    path: ROUTES.VERIFICATION,
+    path: ROUTES.HOST_VERIFICATION,
     icon: UserCheck,
     iconBg: "bg-blue-600/20 text-blue-400 border-blue-500/30",
     countColor: "text-blue-400 group-hover:text-blue-300",
