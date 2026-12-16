@@ -69,6 +69,9 @@ const GiftCategoryDetailsPage = lazy(
 const HostVerificationPage = lazy(() =>
   import("@/features/verification").then((m) => ({ default: m.HostVerificationPage }))
 );
+const AdminNotificationListPage = lazy(
+  () => import("@/features/admin-notifications/pages/AdminNotificationList")
+);
 const SupportTicketListPage = lazy(() => import("@/features/support/pages/SupportTicketList"));
 const SupportTicketDetailsPage = lazy(() => import("@/features/support/pages/SupportTicketDetails"));
 
@@ -260,6 +263,10 @@ export const router = createBrowserRouter([
           {
             element: guard(["SUPER_ADMIN", "SUB_ADMIN"], "verification:view"),
             children: [{ path: ROUTES.HOST_VERIFICATION, element: <HostVerificationPage /> }],
+          },
+          {
+            element: guard(["SUPER_ADMIN", "SUB_ADMIN"]),
+            children: [{ path: ROUTES.NOTIFICATIONS, element: <AdminNotificationListPage /> }],
           },
           {
             element: guard(["SUPER_ADMIN", "SUB_ADMIN"], "suspensions:view"),

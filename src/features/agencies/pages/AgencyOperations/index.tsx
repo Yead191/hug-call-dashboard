@@ -1,5 +1,5 @@
-import { FormEvent, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { FormEvent, useMemo, useState } from "react";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { Building2, ChevronLeft, ChevronRight, LoaderCircle, PackagePlus, RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { normalizeApiError } from "@/api/apiError";
@@ -97,21 +97,54 @@ function SellerPackages() {
 }
 
 function SellerOrders() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const notificationOrderId = searchParams.get("order");
   const [status, setStatus] = useState("pending");
   const [page, setPage] = useState(1);
-  const query = useGetSellerOrdersAdminQuery({ status, page, limit: 20 });
-  const orders = query.currentData?.data ?? [];
+  const query = useGetSellerOrdersAdminQuery(
+    notificationOrderId
+      ? { page: 1, limit: 100 }
+      : { status, page, limit: 20 }
+  );
+  const orders = useMemo(() => query.currentData?.data ?? [], [query.currentData]);
   const [review, reviewState] = useReviewSellerOrderMutation();
   const [selected, setSelected] = useState<SellerOrder | null>(null);
   const [note, setNote] = useState("");
+  const notificationOrder =
+    notificationOrderId
+      ? orders.find((order) => order._id === notificationOrderId) ?? null
+      : null;
+  const selectedOrder = selected ?? notificationOrder;
+
+  const closeOrderReview = () => {
+    setSelected(null);
+    if (notificationOrderId) {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.delete("order");
+      setSearchParams(nextParams, { replace: true });
+    }
+  };
+
   const submitReview = async (order: SellerOrder, outcome: "success" | "failed") => {
-    try { await review({ id: order._id, status: outcome, ...(note.trim() ? { note: note.trim() } : {}) }).unwrap(); toast.success(outcome === "success" ? "Stock order approved and diamonds credited." : "Stock order marked failed."); setSelected(null); setNote(""); }
+    try { await review({ id: order._id, status: outcome, ...(note.trim() ? { note: note.trim() } : {}) }).unwrap(); toast.success(outcome === "success" ? "Stock order approved and diamonds credited." : "Stock order marked failed."); closeOrderReview(); setNote(""); }
     catch (error) { toast.error(normalizeApiError(error).message); }
   };
   return <PageFrame title="Seller stock orders" description="Verify payment details and approve stock purchases exactly once.">
-    <StatusTabs value={status} onChange={(value) => { setStatus(value); setPage(1); }} options={["pending", "success", "failed"]} />
-    <div className="overflow-hidden rounded-2xl border border-[#362168] bg-[#1F1142]">{query.isError ? <QueryError message="Could not load seller orders." retry={() => void query.refetch()} /> : query.isLoading ? <Loading /> : orders.length ? <><div className="overflow-x-auto"><table className="w-full min-w-[1000px] text-left text-xs"><thead className="bg-[#2A1A50]/60 text-[10px] uppercase tracking-wider text-slate-400"><tr>{["Agency / Seller", "Package", "Amount", "Payment details", "Status", "Submitted", "Review"].map((item) => <th key={item} className="px-4 py-3.5">{item}</th>)}</tr></thead><tbody className="divide-y divide-[#362168]">{orders.map((order) => <tr key={order._id}><td className="px-4 py-3.5"><b className="text-white">{order.agency?.name ?? "Agency"}</b><span className="mt-1 block text-slate-400">{order.seller?.name} · {order.seller?.email}</span></td><td className="px-4 py-3.5 text-slate-200">{order.package?.title}</td><td className="px-4 py-3.5 font-semibold text-white">৳{order.price.toLocaleString()}<span className="mt-1 block text-slate-400">{order.diamonds.toLocaleString()} diamonds</span></td><td className="px-4 py-3.5 text-slate-300">{order.paymentMethod?.label} · {order.paymentReceivedPhoneNumber}<span className="mt-1 block font-mono text-slate-400">{order.transactionId}</span></td><td className="px-4 py-3.5"><StatusPill value={order.status.toUpperCase()} /></td><td className="px-4 py-3.5 text-slate-400">{formatDate(order.createdAt)}</td><td className="px-4 py-3.5">{order.status === "pending" ? <button type="button" onClick={() => setSelected(order)} className="rounded-lg bg-cyan-300 px-3 py-2 text-[10px] font-bold text-[#130538]">Review</button> : <span className="text-slate-500">{order.reviewNote || "Reviewed"}</span>}</td></tr>)}</tbody></table></div>{query.currentData?.pagination && <Pager page={page} pages={query.currentData.pagination.totalPage} loading={query.isFetching} setPage={setPage} />}</> : <EmptyState title="No stock orders" detail={`No ${status} orders to display.`} />}</div>
-    {selected && <Modal title="Review stock order" onClose={() => setSelected(null)}><div className="space-y-3 text-xs text-slate-300"><p><b className="text-white">{selected.agency?.name}</b> · {selected.package?.title}</p><p>৳{selected.price.toLocaleString()} for {selected.diamonds.toLocaleString()} diamonds</p><p>Transaction ID: <span className="font-mono">{selected.transactionId}</span></p><label className="block">Review note (optional)<textarea value={note} maxLength={500} onChange={(event) => setNote(event.target.value)} rows={3} className="mt-2 w-full rounded-xl border border-[#362168] bg-[#100526] p-3 text-white outline-none focus:border-cyan-300/50" /></label></div><div className="mt-5 flex flex-wrap justify-end gap-2"><button type="button" disabled={reviewState.isLoading} onClick={() => void submitReview(selected, "failed")} className="rounded-xl border border-rose-300/20 px-4 py-2.5 text-xs font-bold text-rose-200">Mark failed</button><button type="button" disabled={reviewState.isLoading} onClick={() => void submitReview(selected, "success")} className="rounded-xl bg-emerald-300 px-4 py-2.5 text-xs font-bold text-[#062016]">Approve & credit</button></div></Modal>}
+    {notificationOrderId ? (
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-cyan-300/15 bg-cyan-300/[0.04] px-4 py-3 text-xs text-cyan-50">
+        <span>
+          Showing recent orders to locate <code className="font-mono">{notificationOrderId}</code>
+          {query.currentData && !notificationOrder && " — this order isn't in the latest 100 results."}
+        </span>
+        <button type="button" onClick={closeOrderReview} className="font-semibold text-cyan-200 hover:text-white">
+          Back to orders
+        </button>
+      </div>
+    ) : (
+      <StatusTabs value={status} onChange={(value) => { setStatus(value); setPage(1); }} options={["pending", "success", "failed"]} />
+    )}
+    <div className="overflow-hidden rounded-2xl border border-[#362168] bg-[#1F1142]">{query.isError ? <QueryError message="Could not load seller orders." retry={() => void query.refetch()} /> : query.isLoading ? <Loading /> : orders.length ? <><div className="overflow-x-auto"><table className="w-full min-w-[1000px] text-left text-xs"><thead className="bg-[#2A1A50]/60 text-[10px] uppercase tracking-wider text-slate-400"><tr>{["Agency / Seller", "Package", "Amount", "Payment details", "Status", "Submitted", "Review"].map((item) => <th key={item} className="px-4 py-3.5">{item}</th>)}</tr></thead><tbody className="divide-y divide-[#362168]">{orders.map((order) => <tr key={order._id}><td className="px-4 py-3.5"><b className="text-white">{order.agency?.name ?? "Agency"}</b><span className="mt-1 block text-slate-400">{order.seller?.name} · {order.seller?.email}</span></td><td className="px-4 py-3.5 text-slate-200">{order.package?.title}</td><td className="px-4 py-3.5 font-semibold text-white">৳{order.price.toLocaleString()}<span className="mt-1 block text-slate-400">{order.diamonds.toLocaleString()} diamonds</span></td><td className="px-4 py-3.5 text-slate-300">{order.paymentMethod?.label} · {order.paymentReceivedPhoneNumber}<span className="mt-1 block font-mono text-slate-400">{order.transactionId}</span></td><td className="px-4 py-3.5"><StatusPill value={order.status.toUpperCase()} /></td><td className="px-4 py-3.5 text-slate-400">{formatDate(order.createdAt)}</td><td className="px-4 py-3.5">{order.status === "pending" ? <button type="button" onClick={() => setSelected(order)} className="rounded-lg bg-cyan-300 px-3 py-2 text-[10px] font-bold text-[#130538]">Review</button> : <span className="text-slate-500">{order.reviewNote || "Reviewed"}</span>}</td></tr>)}</tbody></table></div>{!notificationOrderId && query.currentData?.pagination && <Pager page={page} pages={query.currentData.pagination.totalPage} loading={query.isFetching} setPage={setPage} />}</> : <EmptyState title="No stock orders" detail={notificationOrderId ? "No recent seller orders are available to search." : `No ${status} orders to display.`} />}</div>
+    {selectedOrder && <Modal title={selectedOrder.status === "pending" ? "Review stock order" : "Seller stock order"} onClose={closeOrderReview}><div className="space-y-3 text-xs text-slate-300"><p><b className="text-white">{selectedOrder.agency?.name}</b> · {selectedOrder.package?.title}</p><p>৳{selectedOrder.price.toLocaleString()} for {selectedOrder.diamonds.toLocaleString()} diamonds</p><p>Transaction ID: <span className="font-mono">{selectedOrder.transactionId}</span></p>{selectedOrder.status !== "pending" && <p className="rounded-lg border border-white/10 bg-white/[0.03] p-3">This order is already {selectedOrder.status}.{selectedOrder.reviewNote ? ` ${selectedOrder.reviewNote}` : ""}</p>}{selectedOrder.status === "pending" && <label className="block">Review note (optional)<textarea value={note} maxLength={500} onChange={(event) => setNote(event.target.value)} rows={3} className="mt-2 w-full rounded-xl border border-[#362168] bg-[#100526] p-3 text-white outline-none focus:border-cyan-300/50" /></label>}</div>{selectedOrder.status === "pending" && <div className="mt-5 flex flex-wrap justify-end gap-2"><button type="button" disabled={reviewState.isLoading} onClick={() => void submitReview(selectedOrder, "failed")} className="rounded-xl border border-rose-300/20 px-4 py-2.5 text-xs font-bold text-rose-200">Mark failed</button><button type="button" disabled={reviewState.isLoading} onClick={() => void submitReview(selectedOrder, "success")} className="rounded-xl bg-emerald-300 px-4 py-2.5 text-xs font-bold text-[#062016]">Approve & credit</button></div>}</Modal>}
   </PageFrame>;
 }
 

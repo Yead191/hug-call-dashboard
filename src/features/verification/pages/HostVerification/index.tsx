@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   CalendarDays,
   Check,
@@ -72,15 +73,19 @@ function statusStyle(status: HostApplicationStatus): string {
 }
 
 export const HostVerificationPage: React.FC = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const notificationUserId = searchParams.get("user") ?? "";
   const [selectedTab, setSelectedTab] = useState<StatusTab>("pending");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(20);
   const [actionTarget, setActionTarget] = useState<ActionTarget | null>(null);
-  const debouncedSearch = useDebounce(search.trim(), 350);
+  const activeTab = notificationUserId ? "pending" : selectedTab;
+  const activeSearch = notificationUserId || search;
+  const debouncedSearch = useDebounce(activeSearch.trim(), 350);
 
   const query = useGetHostApplicationsQuery({
-    status: selectedTab === "all" ? undefined : selectedTab,
+    status: activeTab === "all" ? undefined : activeTab,
     searchTerm: debouncedSearch || undefined,
     page,
     limit,
@@ -206,7 +211,7 @@ export const HostVerificationPage: React.FC = () => {
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap gap-2" role="tablist" aria-label="Application status">
             {STATUS_TABS.map((tab) => {
-              const isSelected = selectedTab === tab.value;
+              const isSelected = activeTab === tab.value;
               return (
                 <button
                   key={tab.value}
@@ -216,6 +221,11 @@ export const HostVerificationPage: React.FC = () => {
                   aria-controls="host-applications-panel"
                   aria-selected={isSelected}
                   onClick={() => {
+                    if (notificationUserId) {
+                      const nextParams = new URLSearchParams(searchParams);
+                      nextParams.delete("user");
+                      setSearchParams(nextParams, { replace: true });
+                    }
                     setSelectedTab(tab.value);
                     setPage(1);
                   }}
@@ -243,8 +253,13 @@ export const HostVerificationPage: React.FC = () => {
           <label className="relative block w-full lg:max-w-sm">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
             <input
-              value={search}
+              value={activeSearch}
               onChange={(event) => {
+                if (notificationUserId) {
+                  const nextParams = new URLSearchParams(searchParams);
+                  nextParams.delete("user");
+                  setSearchParams(nextParams, { replace: true });
+                }
                 setSearch(event.target.value);
                 setPage(1);
               }}
@@ -289,7 +304,7 @@ export const HostVerificationPage: React.FC = () => {
         <section
           id="host-applications-panel"
           role="tabpanel"
-          aria-labelledby={`host-verification-tab-${selectedTab}`}
+          aria-labelledby={`host-verification-tab-${activeTab}`}
           className="overflow-hidden rounded-2xl border border-[#362168] bg-[#1F1142]"
         >
           {applicants.length === 0 ? (
