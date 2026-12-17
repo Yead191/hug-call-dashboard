@@ -17,6 +17,7 @@ import {
   BadgeDollarSign,
   BellRing,
   Gift,
+  ListTodo,
   LucideIcon,
 } from "lucide-react";
 import { Role, Permission } from "@/types/permission.types";
@@ -160,6 +161,14 @@ export const NAVIGATION_ITEMS: NavItemConfig[] = [
     group: "BROADCASTING",
     allowedRoles: ["SUPER_ADMIN", "SUB_ADMIN"],
     requiredPermissions: ["games:view"],
+  },
+  {
+    title: "Tasks",
+    path: ROUTES.TASKS,
+    icon: ListTodo,
+    group: "MANAGEMENT",
+    allowedRoles: ["SUPER_ADMIN", "SUB_ADMIN"],
+    requiredPermissions: ["tasks:view"],
   },
 
   // Financial Workflows

@@ -52,6 +52,11 @@ export const ROUTE_TITLES: Record<string, RouteTitleInfo> = {
     category: "Broadcasting",
     description: "Interactive gaming sessions, bet turnover, and platform revenue cuts",
   },
+  [ROUTES.TASKS]: {
+    title: "Tasks",
+    category: "Platform Control",
+    description: "Configure user tasks, progress targets, diamond rewards, and visibility",
+  },
   [ROUTES.DIAMOND_PACKAGES]: {
     title: "Diamond Packages",
     category: "Finance",

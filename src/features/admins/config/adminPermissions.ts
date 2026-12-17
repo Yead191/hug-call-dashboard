@@ -13,4 +13,5 @@ export const ADMIN_PERMISSION_KEYS: AdminPermission[] = [
   "GAMES",
   "SUPPORT",
   "AGENCIES",
+  "TASKS",
 ];

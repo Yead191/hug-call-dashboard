@@ -39,6 +39,8 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<Role, readonly Permission[]> = {
     "party_rooms:moderate",
     "games:view",
     "games:manage",
+    "tasks:view",
+    "tasks:manage",
     "gifts:view",
     "gifts:manage",
     "diamond_packages:view",

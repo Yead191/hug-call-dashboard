@@ -31,6 +31,7 @@ export const API_TAGS = {
   Support: "Support",
   Notification: "Notification",
   AdminNotification: "AdminNotification",
+  Task: "Task",
   AuditLog: "AuditLog",
   SystemLog: "SystemLog",
   RolePermission: "RolePermission",

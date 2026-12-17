@@ -37,6 +37,7 @@ export const ROUTES = {
   PARTY_ROOM_DETAILS: (id: string = ":id") => `/party-rooms/${id}`,
   GAMES: "/games",
   GAME_DETAILS: (id: string = ":id") => `/games/${id}`,
+  TASKS: "/tasks",
 
   // Financial Workflows
   DIAMOND_PACKAGES: "/diamond-packages",

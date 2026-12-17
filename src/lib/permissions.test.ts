@@ -188,4 +188,19 @@ describe("RBAC Permissions", () => {
     expect(hasAdminPageAccess(hostVerificationAdmin, ROUTES.HOST_VERIFICATION)).toBe(true);
     expect(ADMIN_PAGE_PERMISSION_ROUTES).not.toContain("/verification");
   });
+
+  it("limits the Tasks page to sub-admins explicitly granted TASKS", () => {
+    const tasksAdmin: User = {
+      ...mockAdmin,
+      role: "SUB_ADMIN",
+      permissions: ["TASKS"],
+    };
+
+    expect(hasAdminPageAccess(tasksAdmin, ROUTES.TASKS)).toBe(true);
+    expect(hasPermission(tasksAdmin, "tasks:view")).toBe(true);
+    expect(hasPermission(tasksAdmin, "tasks:manage")).toBe(true);
+    expect(hasAdminPageAccess({ ...tasksAdmin, permissions: [] }, ROUTES.TASKS)).toBe(false);
+    expect(hasPermission({ ...tasksAdmin, permissions: [] }, "tasks:view")).toBe(false);
+    expect(hasAdminPageAccess(mockAgency, ROUTES.TASKS)).toBe(false);
+  });
 });

@@ -13,6 +13,7 @@ export const PAGE_GRANTS: Partial<Record<AdminPageRoute, readonly Permission[]>>
   [ROUTES.LIVE_STREAMS]: ["live_streams:view", "live_streams:moderate"],
   [ROUTES.PARTY_ROOMS]: ["party_rooms:view", "party_rooms:moderate"],
   [ROUTES.GAMES]: ["games:view", "games:manage"],
+  [ROUTES.TASKS]: ["tasks:view", "tasks:manage"],
   [ROUTES.GIFTS]: ["gifts:view", "gifts:manage"],
   [ROUTES.PUSH_NOTIFICATIONS]: ["notifications:view"],
   [ROUTES.DIAMOND_PACKAGES]: ["diamond_packages:view", "diamond_packages:manage"],
@@ -46,6 +47,7 @@ export const ADMIN_PERMISSION_GRANTS: Record<AdminPermission, readonly Permissio
   GAMES: ["games:view", "games:manage"],
   SUPPORT: ["support:view", "support:reply"],
   AGENCIES: ["agencies:view", "agencies:create", "agencies:update", "agencies:suspend", "agencies:settle"],
+  TASKS: ["tasks:view", "tasks:manage"],
 };
 
 export const ADMIN_PERMISSION_ROUTES: Record<AdminPermission, readonly AdminPageRoute[]> = {
@@ -61,6 +63,7 @@ export const ADMIN_PERMISSION_ROUTES: Record<AdminPermission, readonly AdminPage
   GAMES: [ROUTES.GAMES],
   SUPPORT: [ROUTES.SUPPORT_TICKETS],
   AGENCIES: [ROUTES.AGENCIES, ROUTES.AGENCY_ADMIN],
+  TASKS: [ROUTES.TASKS],
 };
 
 const REPORT_ROUTE_ALIASES = [ROUTES.MODERATION_REPORTS, ROUTES.SAFETY_REPORTS];

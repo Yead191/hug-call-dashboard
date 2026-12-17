@@ -9,6 +9,7 @@ describe("sub-admin permission mapping", () => {
       expect(ADMIN_PERMISSION_GRANTS[key].length).toBeGreaterThan(0);
       expect(ADMIN_PERMISSION_ROUTES[key].length).toBeGreaterThan(0);
     }
+    expect(ADMIN_PERMISSION_ROUTES.TASKS).toEqual(["/tasks"]);
   });
 
   it("does not grant admin management to any sub-admin permission", () => {

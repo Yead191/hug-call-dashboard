@@ -84,6 +84,7 @@ const GameRoundsPage = lazy(() => import("@/features/games/pages/GameRounds"));
 const GameRoundDetailsPage = lazy(() => import("@/features/games/pages/GameRoundDetails"));
 const GamePlayerHistoryPage = lazy(() => import("@/features/games/pages/GamePlayerHistory"));
 const GameBlockedPlayersPage = lazy(() => import("@/features/games/pages/GameBlockedPlayers"));
+const AdminTasksPage = lazy(() => import("@/features/tasks/pages/AdminTasks"));
 const BanListPage = lazy(() => import("@/features/bans/pages/BanList"));
 const SuspensionListPage = lazy(() => import("@/features/suspensions/pages/SuspensionList"));
 const AgencyHostListPage = lazy(() => import("@/features/agency/pages/HostManagement"));
@@ -211,6 +212,10 @@ export const router = createBrowserRouter([
           {
             element: guard(["SUPER_ADMIN", "SUB_ADMIN"], "diamond_packages:view"),
             children: [{ path: ROUTES.DIAMOND_PACKAGES, element: <DiamondPackageListPage /> }],
+          },
+          {
+            element: guard(["SUPER_ADMIN", "SUB_ADMIN"], "tasks:view"),
+            children: [{ path: ROUTES.TASKS, element: <AdminTasksPage /> }],
           },
           {
             element: guard(["SUPER_ADMIN", "SUB_ADMIN"], "payment_methods:view"),
