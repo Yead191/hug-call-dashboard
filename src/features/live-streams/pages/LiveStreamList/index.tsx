@@ -1,289 +1,402 @@
-import React, { useState, useMemo, useCallback } from "react";
-import { useSearchParams } from "react-router-dom";
+import React, { useMemo, useState } from "react";
+import { useSearchParams, useNavigate } from "react-router-dom";
+import { AlertTriangle, CalendarDays, Eye, Radio, Search, StopCircle, Users } from "lucide-react";
 import { toast } from "sonner";
+import { DataTablePagination } from "@/components/common/DataTablePagination";
+import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
+import { formatNumber } from "@/lib/formatters";
+import { EndLiveDialog } from "../../components/EndLiveDialog";
 import {
-  getLiveStreams,
-  getLiveOverallStats,
-  terminateStreamSession,
-  issueStreamWarning,
-  toggleStreamChat,
-} from "../../mock/mockLiveStreams";
-import {
-  LiveStreamEntity,
-  LiveStreamFilterState,
-  LiveListTab,
-  LiveStreamColumnVisibility,
-} from "../../types/liveStream.types";
-import {
-  LiveStreamStatsCards,
-  LiveStreamFilterBar,
-  LiveStreamTable,
-  TerminateStreamModal,
-  IssueWarningModal,
-} from "./components";
+  DashboardLive,
+  DashboardLiveListParams,
+  DashboardLiveStatus,
+  getDashboardPagination,
+  useEndDashboardLiveMutation,
+  useGetDashboardLivesQuery,
+  useGetDashboardLiveStatsQuery,
+} from "../../liveStreamsDashboardApi";
+
+type StatusFilter = NonNullable<DashboardLiveListParams["status"]>;
+
+const STATUSES: StatusFilter[] = ["all", "LIVE", "ENDED", "FAILED"];
+
+function getErrorMessage(error: unknown): string {
+  if (error && typeof error === "object" && "data" in error) {
+    const data = (error as { data?: { message?: string } }).data;
+    if (data?.message) return data.message;
+  }
+  return "Unable to load live stream data. Please try again.";
+}
+
+function isActive(status: DashboardLiveStatus): boolean {
+  return status === "LIVE" || status === "ENDING" || status === "FINALIZING";
+}
+
+function displayStatus(status: DashboardLiveStatus): string {
+  if (status === "ENDING" || status === "FINALIZING") return "ENDING...";
+  return status;
+}
+
+const PremiumSkeleton = () => (
+  <div className="space-y-4 animate-pulse" aria-label="Loading live streams">
+    <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+      {Array.from({ length: 6 }, (_, index) => (
+        <div key={index} className="h-24 rounded-2xl border border-[#362168] bg-[#1F1142] p-4">
+          <div className="h-3 w-24 rounded bg-[#362168]" />
+          <div className="mt-4 h-6 w-16 rounded bg-[#362168]" />
+        </div>
+      ))}
+    </div>
+    <div className="h-14 rounded-2xl border border-[#362168] bg-[#1F1142]" />
+    <div className="rounded-2xl border border-[#362168] bg-[#1F1142] p-4">
+      {Array.from({ length: 6 }, (_, index) => (
+        <div
+          key={index}
+          className="flex items-center gap-4 border-b border-[#362168]/60 py-5 last:border-0"
+        >
+          <div className="h-10 w-16 rounded-lg bg-[#362168]" />
+          <div className="h-3 flex-1 rounded bg-[#362168]" />
+          <div className="h-3 w-20 rounded bg-[#362168]" />
+          <div className="h-3 w-16 rounded bg-[#362168]" />
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+const StatCard = ({
+  label,
+  value,
+  icon: Icon,
+}: {
+  label: string;
+  value: string;
+  icon: React.ElementType;
+}) => (
+  <div className="rounded-2xl border border-[#362168] bg-[#1F1142] p-4 shadow-lg">
+    <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-slate-400">
+      {label}
+      <Icon className="h-4 w-4 text-[#6DF8FB]" />
+    </div>
+    <div className="mt-3 text-2xl font-black text-white">{value}</div>
+  </div>
+);
+
+function LiveRow({ live, onEnd }: { live: DashboardLive; onEnd: (live: DashboardLive) => void }) {
+  const navigate = useNavigate();
+  const active = isActive(live.status);
+
+  return (
+    <tr
+      className="cursor-pointer border-b border-[#362168]/60 text-slate-300 transition hover:bg-[#2A1A50]/50"
+      onClick={() => navigate(`/live-streams/${live.liveId}`)}
+    >
+      <td className="px-4 py-3">
+        <div className="flex min-w-[220px] items-center gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#130538] text-[#6DF8FB]">
+            <Radio className={active ? "h-4 w-4 animate-pulse" : "h-4 w-4"} />
+          </div>
+          <div className="min-w-0">
+            <div className="max-w-[260px] truncate font-bold text-white">
+              {live.title || "Untitled live"}
+            </div>
+            <div className="text-[10px] text-slate-500">{live.liveId}</div>
+          </div>
+        </div>
+      </td>
+      <td className="px-4 py-3">
+        <div className="flex items-center gap-2 whitespace-nowrap">
+          {live.host.profile ? (
+            <img className="h-8 w-8 rounded-full object-cover" src={live.host.profile} alt="" />
+          ) : (
+            <span className="h-8 w-8 rounded-full bg-[#362168]" />
+          )}
+          <div>
+            <div className="font-semibold text-white">{live.host.name || "Unknown host"}</div>
+            <div className="text-[10px] text-slate-400">
+              {live.host.hostLevel != null ? `Level ${live.host.hostLevel}` : live.host.email || ""}
+            </div>
+          </div>
+        </div>
+      </td>
+      <td className="whitespace-nowrap px-4 py-3">
+        <span className="inline-flex items-center gap-1.5 font-semibold text-white">
+          <Users className="h-3.5 w-3.5 text-[#6DF8FB]" /> {formatNumber(live.viewerCount || 0)}
+        </span>
+        <div className="mt-1 text-[10px] text-slate-500">
+          Peak {formatNumber(live.peakViewers || 0)}
+        </div>
+      </td>
+      <td className="whitespace-nowrap px-4 py-3 text-white">
+        {formatNumber(live.giftCoins || 0)}
+      </td>
+      <td className="whitespace-nowrap px-4 py-3">
+        <span
+          className={`rounded-full border px-2 py-1 text-[10px] font-bold ${
+            active
+              ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+              : live.status === "FAILED"
+                ? "border-rose-500/30 bg-rose-500/10 text-rose-300"
+                : "border-slate-500/30 bg-slate-500/10 text-slate-300"
+          }`}
+        >
+          {displayStatus(live.status)}
+        </span>
+        {live.hostConnected === false && active && (
+          <div className="mt-1 text-[10px] text-amber-300">Host disconnected</div>
+        )}
+      </td>
+      <td
+        className="whitespace-nowrap px-4 py-3 text-right"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <button
+          type="button"
+          onClick={() => navigate(`/live-streams/${live.liveId}`)}
+          className="mr-1 rounded-lg p-2 text-slate-400 hover:bg-[#362168] hover:text-white"
+          title="View details"
+        >
+          <Eye className="h-4 w-4" />
+        </button>
+        {active && (
+          <button
+            type="button"
+            onClick={() => onEnd(live)}
+            className="rounded-lg p-2 text-rose-300 hover:bg-rose-500/15"
+            title="End live"
+          >
+            <StopCircle className="h-4 w-4" />
+          </button>
+        )}
+        {live.pendingReports > 0 && (
+          <span
+            className="ml-1 inline-flex items-center gap-1 text-[10px] text-rose-300"
+            title="Pending reports"
+          >
+            <AlertTriangle className="h-3.5 w-3.5" /> {live.pendingReports}
+          </span>
+        )}
+      </td>
+    </tr>
+  );
+}
 
 export const LiveStreamListPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [streams, setStreams] = useState<LiveStreamEntity[]>(() => getLiveStreams());
+  const [liveToEnd, setLiveToEnd] = useState<DashboardLive | null>(null);
+  const [endError, setEndError] = useState("");
+  const [endLive, { isLoading: isEnding }] = useEndDashboardLiveMutation();
 
-  // Filter state synced from URL query params
-  const filter: LiveStreamFilterState = useMemo(() => {
-    return {
-      search: searchParams.get("search") || "",
-      tab: (searchParams.get("tab") as LiveListTab) || "ALL",
-      status: (searchParams.get("status") as LiveStreamFilterState["status"]) || "ALL",
-      category: searchParams.get("category") || "ALL",
-      affiliation:
-        (searchParams.get("affiliation") as LiveStreamFilterState["affiliation"]) || "ALL",
-      hasReports: "ALL",
-      sortBy: (searchParams.get("sortBy") as LiveStreamFilterState["sortBy"]) || "currentViewers",
-      sortOrder: (searchParams.get("sortOrder") as "asc" | "desc") || "desc",
-      page: Number(searchParams.get("page")) || 1,
-      pageSize: 10,
-    };
-  }, [searchParams]);
-
-  const updateFilters = useCallback(
-    (patch: Partial<LiveStreamFilterState>) => {
-      setSearchParams((prev) => {
-        Object.entries(patch).forEach(([key, val]) => {
-          if (val === undefined || val === "" || val === "ALL") {
-            prev.delete(key);
-          } else {
-            prev.set(key, String(val));
-          }
-        });
-        return prev;
-      });
-    },
-    [setSearchParams]
+  const search = searchParams.get("search") || "";
+  const status = (
+    STATUSES.includes(searchParams.get("status") as StatusFilter)
+      ? searchParams.get("status")
+      : "all"
+  ) as StatusFilter;
+  const hostId = searchParams.get("hostId") || "";
+  const from = searchParams.get("from") || "";
+  const to = searchParams.get("to") || "";
+  const page = Math.max(1, Number(searchParams.get("page")) || 1);
+  const limit = Math.min(100, Math.max(1, Number(searchParams.get("limit")) || 20));
+  const params = useMemo<DashboardLiveListParams>(
+    () => ({
+      status,
+      searchTerm: search.trim() || undefined,
+      hostId: hostId.trim() || undefined,
+      from: from || undefined,
+      to: to || undefined,
+      page,
+      limit,
+    }),
+    [status, search, hostId, from, to, page, limit]
   );
-
-  // Column visibility state (only core columns ON by default to perfectly fit laptop screens)
-  const [columnVisibility, setColumnVisibility] = useState<LiveStreamColumnVisibility>({
-    stream: true,
-    host: true,
-    audience: true,
-    diamonds: true,
-    duration: false, // secondary — toggle via Columns menu
-    reports: false,  // secondary — toggle via Columns menu
-    status: true,
-    actions: true,
+  const isLiveTab = status === "LIVE";
+  const livesQuery = useGetDashboardLivesQuery(params, {
+    pollingInterval: isLiveTab ? 7000 : 0,
+    refetchOnMountOrArgChange: true,
   });
+  const statsQuery = useGetDashboardLiveStatsQuery(undefined, { pollingInterval: 7000 });
 
-  const toggleColumn = (col: keyof LiveStreamColumnVisibility) => {
-    setColumnVisibility((prev) => ({ ...prev, [col]: !prev[col] }));
-  };
-
-  // Modals
-  const [streamToTerminate, setStreamToTerminate] = useState<LiveStreamEntity | null>(null);
-  const [streamToWarn, setStreamToWarn] = useState<LiveStreamEntity | null>(null);
-
-  // Overall KPI stats
-  const overallStats = useMemo(() => getLiveOverallStats(), []);
-
-  // Filtered & Sorted streams
-  const filteredStreams = useMemo(() => {
-    return streams
-      .filter((s) => {
-        if (filter.tab === "LIVE" && s.status !== "LIVE") return false;
-        if (filter.tab === "REPORTED" && s.totalReports === 0) return false;
-        if (filter.tab === "ENDED" && s.status !== "ENDED") return false;
-        if (filter.tab === "TERMINATED" && s.status !== "TERMINATED") return false;
-
-        if (filter.search.trim()) {
-          const q = filter.search.toLowerCase();
-          const match =
-            s.title.toLowerCase().includes(q) ||
-            s.id.toLowerCase().includes(q) ||
-            s.host.name.toLowerCase().includes(q) ||
-            s.host.username.toLowerCase().includes(q) ||
-            (s.agency?.name && s.agency.name.toLowerCase().includes(q));
-          if (!match) return false;
-        }
-
-        if (filter.status !== "ALL" && s.status !== filter.status) return false;
-        if (filter.category !== "ALL" && s.category !== filter.category) return false;
-        if (filter.affiliation !== "ALL") {
-          if (filter.affiliation === "INDIVIDUAL" && s.registrationType !== "INDIVIDUAL") {
-            return false;
-          }
-          if (filter.affiliation === "AGENCY" && s.registrationType !== "AGENCY") {
-            return false;
-          }
-        }
-
-        return true;
-      })
-      .sort((a, b) => {
-        const factor = filter.sortOrder === "asc" ? 1 : -1;
-        if (filter.sortBy === "currentViewers") {
-          return (a.currentViewers - b.currentViewers) * factor;
-        }
-        if (filter.sortBy === "diamondsReceived") {
-          return (a.diamondsReceived - b.diamondsReceived) * factor;
-        }
-        if (filter.sortBy === "totalReports") {
-          return (a.totalReports - b.totalReports) * factor;
-        }
-        if (filter.sortBy === "durationSeconds") {
-          return (a.durationSeconds - b.durationSeconds) * factor;
-        }
-        return (new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime()) * factor;
+  const updateParams = (patch: Record<string, string | number | undefined>) => {
+    setSearchParams((previous) => {
+      Object.entries(patch).forEach(([key, value]) => {
+        if (value === undefined || value === "") previous.delete(key);
+        else previous.set(key, String(value));
       });
-  }, [streams, filter]);
+      return previous;
+    });
+  };
+  const stats = statsQuery.data?.data;
+  const pagination = getDashboardPagination(livesQuery.data);
 
-  // Tab counts
-  const tabCounts = useMemo(() => {
-    return {
-      ALL: streams.length,
-      LIVE: streams.filter((s) => s.status === "LIVE").length,
-      REPORTED: streams.filter((s) => s.totalReports > 0).length,
-      ENDED: streams.filter((s) => s.status === "ENDED").length,
-      TERMINATED: streams.filter((s) => s.status === "TERMINATED").length,
-    };
-  }, [streams]);
-
-  // Moderation Handlers
-  const handleConfirmTerminate = (data: { reason: string; note: string; suspendHost: boolean }) => {
-    if (!streamToTerminate) return;
+  const confirmEnd = async (reason?: string) => {
+    if (!liveToEnd) return;
     try {
-      terminateStreamSession(streamToTerminate.id, data.reason, data.note);
-      setStreams(getLiveStreams());
-      toast.error(
-        `Stream "${streamToTerminate.title}" was terminated. Connection severed immediately.`
-      );
-    } finally {
-      setStreamToTerminate(null);
+      await endLive({ liveId: liveToEnd.liveId, reason }).unwrap();
+      toast.success(`Live “${liveToEnd.title}” ended successfully.`);
+      setLiveToEnd(null);
+      setEndError("");
+    } catch (error) {
+      const message = getErrorMessage(error);
+      setEndError(message);
+      toast.error(message);
     }
   };
 
-  const handleConfirmWarning = (data: {
-    reason: string;
-    description: string;
-    severity: string;
-  }) => {
-    if (!streamToWarn) return;
-    try {
-      issueStreamWarning(streamToWarn.id, data.reason, data.description);
-      setStreams(getLiveStreams());
-      toast.warning(`Warning banner dispatched to host @${streamToWarn.host.username}.`);
-    } finally {
-      setStreamToWarn(null);
-    }
-  };
-
-  const handleToggleChat = (stream: LiveStreamEntity) => {
-    const nextState = !stream.moderation.chatEnabled;
-    toggleStreamChat(stream.id, nextState);
-    setStreams(getLiveStreams());
-    if (nextState) {
-      toast.success(`Chat enabled for stream "${stream.title}"`);
-    } else {
-      toast.warning(`Chat room muted / disabled for stream "${stream.title}"`);
-    }
-  };
-
-  const exportCsv = () => {
-    const csvContent =
-      "data:text/csv;charset=utf-8," +
-      [
-        "ID,Title,Category,Host,Username,Affiliation,Status,CurrentViewers,PeakViewers,Diamonds,Reports,StartedAt",
-      ]
-        .concat(
-          filteredStreams.map(
-            (s) =>
-              `"${s.id}","${s.title}","${s.category}","${s.host.name}","${s.host.username}","${s.registrationType}","${s.status}",${s.currentViewers},${s.peakViewers},${s.diamondsReceived},${s.totalReports},"${s.startedAt}"`
-          )
-        )
-        .join("\n");
-    const encoded = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encoded);
-    link.setAttribute(
-      "download",
-      `live_streams_export_${new Date().toISOString().slice(0, 10)}.csv`
-    );
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    toast.success("Live stream records exported to CSV");
-  };
+  if (livesQuery.isLoading && !livesQuery.data) return <PremiumSkeleton />;
 
   return (
     <div className="space-y-6">
-      {/* Page Title & Overseer Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">Live Streams Overseer</h1>
-          <p className="text-xs text-slate-400">
-            Real-time broadcast monitoring, audience telemetry, diamond earnings, and live safety
-            moderation.
-          </p>
+      <header>
+        <h1 className="text-2xl font-bold tracking-tight text-white">Live Stream Management</h1>
+        <p className="mt-1 text-xs text-slate-400">
+          Monitor broadcasts, viewers, gifts, and reports in real time.
+        </p>
+      </header>
+
+      {statsQuery.isError ? (
+        <ErrorState
+          message={getErrorMessage(statsQuery.error)}
+          onRetry={() => statsQuery.refetch()}
+        />
+      ) : (
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+          <StatCard label="Live now" value={formatNumber(stats?.liveNow || 0)} icon={Radio} />
+          <StatCard label="Viewers now" value={formatNumber(stats?.viewersNow || 0)} icon={Users} />
+          <StatCard
+            label="Lives today"
+            value={formatNumber(stats?.livesToday || 0)}
+            icon={CalendarDays}
+          />
+          <StatCard label="Total lives" value={formatNumber(stats?.totalLives || 0)} icon={Radio} />
+          <StatCard
+            label="Gift coins today"
+            value={formatNumber(stats?.giftCoinsToday || 0)}
+            icon={Eye}
+          />
+          <StatCard
+            label="Pending reports"
+            value={formatNumber(stats?.pendingReports || 0)}
+            icon={AlertTriangle}
+          />
         </div>
-      </div>
+      )}
 
-      {/* KPI Stats Strip */}
-      <LiveStreamStatsCards
-        stats={overallStats}
-        onSelectTab={(tab) => updateFilters({ tab, page: 1 })}
-      />
+      <section className="space-y-4">
+        <div className="flex gap-2 overflow-x-auto border-b border-[#362168]">
+          {STATUSES.map((item) => (
+            <button
+              key={item}
+              type="button"
+              onClick={() => updateParams({ status: item === "all" ? undefined : item, page: 1 })}
+              className={`shrink-0 border-b-2 px-4 py-2.5 text-xs font-bold ${
+                item === status
+                  ? "border-[#6DF8FB] text-[#6DF8FB]"
+                  : "border-transparent text-slate-400 hover:text-white"
+              }`}
+            >
+              {item === "all" ? "All lives" : item === "LIVE" ? "Live now" : item}
+            </button>
+          ))}
+        </div>
 
-      {/* Filters Bar with Tabs */}
-      <LiveStreamFilterBar
-        filter={filter}
-        onFilterChange={updateFilters}
-        tabCounts={tabCounts}
-        columnVisibility={columnVisibility}
-        onToggleColumn={toggleColumn}
-        onExportCsv={exportCsv}
-        onClearFilters={() =>
-          updateFilters({
-            search: "",
-            tab: "ALL",
-            status: "ALL",
-            category: "ALL",
-            affiliation: "ALL",
-          })
-        }
-        activeFilterCount={
-          (filter.search ? 1 : 0) +
-          (filter.status !== "ALL" ? 1 : 0) +
-          (filter.category !== "ALL" ? 1 : 0) +
-          (filter.affiliation !== "ALL" ? 1 : 0)
-        }
-      />
+        <div className="grid gap-3 rounded-2xl border border-[#362168] bg-[#1F1142] p-4 sm:grid-cols-2 xl:grid-cols-5">
+          <label className="relative sm:col-span-2 xl:col-span-2">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <input
+              value={search}
+              onChange={(event) => updateParams({ search: event.target.value, page: 1 })}
+              placeholder="Search title or host"
+              className="w-full rounded-xl border border-[#362168] bg-[#130538] py-2.5 pl-10 pr-3 text-xs text-white outline-none focus:border-[#6DF8FB]"
+            />
+          </label>
+          <input
+            value={hostId}
+            onChange={(event) => updateParams({ hostId: event.target.value, page: 1 })}
+            placeholder="Host ID"
+            aria-label="Filter by host ID"
+            className="rounded-xl border border-[#362168] bg-[#130538] px-3 py-2.5 text-xs text-white outline-none focus:border-[#6DF8FB]"
+          />
+          <input
+            type="date"
+            value={from}
+            onChange={(event) => updateParams({ from: event.target.value, page: 1 })}
+            aria-label="From date"
+            className="rounded-xl border border-[#362168] bg-[#130538] px-3 py-2.5 text-xs text-white outline-none focus:border-[#6DF8FB]"
+          />
+          <input
+            type="date"
+            value={to}
+            onChange={(event) => updateParams({ to: event.target.value, page: 1 })}
+            aria-label="To date"
+            className="rounded-xl border border-[#362168] bg-[#130538] px-3 py-2.5 text-xs text-white outline-none focus:border-[#6DF8FB]"
+          />
+        </div>
 
-      {/* High-Density Stream Table */}
-      <LiveStreamTable
-        streams={filteredStreams}
-        columnVisibility={columnVisibility}
-        filter={filter}
-        onSortChange={(col) =>
-          updateFilters({
-            sortBy: col,
-            sortOrder: filter.sortBy === col && filter.sortOrder === "asc" ? "desc" : "asc",
-          })
-        }
-        onTerminate={(stream) => setStreamToTerminate(stream)}
-        onIssueWarning={(stream) => setStreamToWarn(stream)}
-        onToggleChat={handleToggleChat}
-      />
+        {livesQuery.isError ? (
+          <ErrorState
+            message={getErrorMessage(livesQuery.error)}
+            onRetry={() => livesQuery.refetch()}
+          />
+        ) : (
+          <div className="overflow-hidden rounded-2xl border border-[#362168] bg-[#1F1142] shadow-xl">
+            {livesQuery.isFetching && livesQuery.data && (
+              <div className="h-0.5 animate-pulse bg-[#6DF8FB]" aria-label="Refreshing results" />
+            )}
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-[#130538]/70 text-[10px] uppercase tracking-wide text-slate-400">
+                  <tr>
+                    <th className="px-4 py-3">Live</th>
+                    <th className="px-4 py-3">Host</th>
+                    <th className="px-4 py-3">Viewers</th>
+                    <th className="px-4 py-3">Gift coins</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(livesQuery.data?.data || []).map((live) => (
+                    <LiveRow
+                      key={live.liveId}
+                      live={live}
+                      onEnd={(selected) => {
+                        setLiveToEnd(selected);
+                        setEndError("");
+                      }}
+                    />
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {livesQuery.data?.data.length === 0 && (
+              <EmptyState
+                title="No live streams found"
+                description="Try changing your status, search, or date filters."
+              />
+            )}
+            <DataTablePagination
+              meta={pagination}
+              onPageChange={(nextPage) => updateParams({ page: nextPage })}
+              onLimitChange={(nextLimit) => updateParams({ limit: nextLimit, page: 1 })}
+              disabled={livesQuery.isFetching}
+            />
+          </div>
+        )}
+      </section>
 
-      {/* Terminate Stream Safety Modal */}
-      <TerminateStreamModal
-        isOpen={Boolean(streamToTerminate)}
-        stream={streamToTerminate}
-        onClose={() => setStreamToTerminate(null)}
-        onConfirm={handleConfirmTerminate}
-      />
-
-      {/* In-Stream Warning Modal */}
-      <IssueWarningModal
-        isOpen={Boolean(streamToWarn)}
-        stream={streamToWarn}
-        onClose={() => setStreamToWarn(null)}
-        onConfirm={handleConfirmWarning}
+      <EndLiveDialog
+        key={`${Boolean(liveToEnd)}-${liveToEnd?.liveId || ""}`}
+        open={Boolean(liveToEnd)}
+        title={liveToEnd?.title || "this live"}
+        isLoading={isEnding}
+        error={endError}
+        onClose={() => {
+          setLiveToEnd(null);
+          setEndError("");
+        }}
+        onConfirm={confirmEnd}
       />
     </div>
   );

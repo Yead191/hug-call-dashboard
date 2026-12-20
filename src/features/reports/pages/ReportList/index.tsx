@@ -1,17 +1,24 @@
 import React, { useCallback, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { DataTablePagination } from "@/components/common/DataTablePagination";
-import { getReports, reviewReport } from "../../mock/mockReports";
 import {
-  ReportDecision,
-  ReportFilterState,
-  ReportRole,
+  useDismissReportMutation,
+  useGetReportQuery,
+  useGetReportsQuery,
+  useGetReportsStatsQuery,
+  useResolveReportMutation,
+} from "@/api/reportsApi";
+import {
+  ReportReason,
+  ReportStatus,
   ReportTab,
-  ROLE_LABEL,
-  SafetyReport,
-  isActionStatus,
-  restrictionLabel,
+  ReportTargetType,
+  ReportsFilterState,
+  ReportsQuery,
+  ResolveReportBody,
+  DismissReportBody,
 } from "../../types/report.types";
 import {
   ReportFilterBar,
@@ -20,64 +27,84 @@ import {
   ReportTable,
 } from "../../components";
 
-const TABS: ReportTab[] = ["ALL", "OPEN", "ACTION", "DISMISSED"];
-const ROLES: Array<ReportRole | "ALL"> = ["ALL", "USER", "HOST", "AGENCY"];
+const STATUSES: ReportTab[] = ["ALL", "PENDING", "RESOLVED", "DISMISSED"];
+const TARGET_TYPES: ReportTargetType[] = ["USER", "LIVE", "LIVE_COMMENT", "MESSAGE"];
+const REASONS: ReportReason[] = [
+  "ABUSE",
+  "HARASSMENT",
+  "NUDITY",
+  "SPAM",
+  "SCAM",
+  "HATE_SPEECH",
+  "VIOLENCE",
+  "UNDERAGE",
+  "OTHER",
+];
+const PAGE_LIMITS = [10, 20, 50, 100];
 
-function isTab(value: string | null): value is ReportTab {
-  return TABS.includes(value as ReportTab);
+function isStatus(value: string | null): value is ReportTab {
+  return STATUSES.includes(value as ReportTab);
+}
+function isTargetType(value: string | null): value is ReportTargetType {
+  return TARGET_TYPES.includes(value as ReportTargetType);
+}
+function isReason(value: string | null): value is ReportReason {
+  return REASONS.includes(value as ReportReason);
 }
 
-function isRole(value: string | null): value is ReportRole | "ALL" {
-  return ROLES.includes(value as ReportRole | "ALL");
-}
-
-function decisionToast(report: SafetyReport): string {
-  const who = `${report.targetName} (${ROLE_LABEL[report.targetRole]})`;
-  const length = restrictionLabel(report.restrictionDays, report.status);
-  if (report.status === "suspended") return `${who} suspended for ${length}.`;
-  if (report.status === "banned") {
-    return length === "Permanent" ? `${who} banned permanently.` : `${who} banned for ${length}.`;
-  }
-  if (report.status === "warned") return `${who} warned.`;
-  return `${report.reference} dismissed.`;
+function getErrorDetails(error: unknown): { message: string; status?: number; code?: string } {
+  if (!error || typeof error !== "object") return { message: "An unexpected error occurred." };
+  const apiError = error as {
+    status?: number | string;
+    error?: string;
+    data?: { message?: string; errorType?: string; code?: string };
+  };
+  const status = typeof apiError.status === "number" ? apiError.status : undefined;
+  return {
+    message:
+      apiError.data?.message ||
+      apiError.error ||
+      (status ? `Request failed (${status}).` : "An unexpected error occurred."),
+    status,
+    code: apiError.data?.errorType ?? apiError.data?.code,
+  };
 }
 
 export const ReportListPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [reports, setReports] = useState<SafetyReport[]>(() => getReports());
-  const [reviewing, setReviewing] = useState<SafetyReport | null>(null);
+  const [selectedReportId, setSelectedReportId] = useState<string | null>(null);
+  const [mutationError, setMutationError] = useState("");
 
-  const filters: ReportFilterState = useMemo(() => {
-    const pageSize = Number(searchParams.get("pageSize")) || 10;
+  const filters = useMemo<ReportsFilterState>(() => {
+    const rawLimit = Number(searchParams.get("limit")) || 20;
     return {
-      search: searchParams.get("search") || "",
-      tab: isTab(searchParams.get("tab")) ? (searchParams.get("tab") as ReportTab) : "OPEN",
-      targetRole: isRole(searchParams.get("role"))
-        ? (searchParams.get("role") as ReportRole | "ALL")
-        : "ALL",
-      page: Number(searchParams.get("page")) || 1,
-      pageSize: [10, 20, 50, 100].includes(pageSize) ? pageSize : 10,
+      searchTerm: searchParams.get("searchTerm") || "",
+      tab: isStatus(searchParams.get("status"))
+        ? (searchParams.get("status") as ReportTab)
+        : "PENDING",
+      targetType: isTargetType(searchParams.get("targetType"))
+        ? (searchParams.get("targetType") as ReportTargetType)
+        : "",
+      reason: isReason(searchParams.get("reason"))
+        ? (searchParams.get("reason") as ReportReason)
+        : "",
+      page: Math.max(1, Number(searchParams.get("page")) || 1),
+      limit: PAGE_LIMITS.includes(rawLimit) ? rawLimit : 20,
     };
   }, [searchParams]);
 
   const updateFilters = useCallback(
-    (patch: Partial<ReportFilterState>) => {
-      setSearchParams((prev) => {
-        const next = new URLSearchParams(prev);
+    (patch: Partial<ReportsFilterState>) => {
+      setSearchParams((previous) => {
+        const next = new URLSearchParams(previous);
         Object.entries(patch).forEach(([key, value]) => {
-          const param = key === "targetRole" ? "role" : key;
-          if (
-            value === undefined ||
-            value === "" ||
-            (key === "tab" && value === "OPEN") ||
-            (key === "targetRole" && value === "ALL") ||
+          const param = key === "tab" ? "status" : key;
+          const omitDefault =
+            (key === "tab" && value === "PENDING") ||
             (key === "page" && Number(value) <= 1) ||
-            (key === "pageSize" && Number(value) === 10)
-          ) {
-            next.delete(param);
-          } else {
-            next.set(param, String(value));
-          }
+            (key === "limit" && Number(value) === 20);
+          if (value === undefined || value === "" || omitDefault) next.delete(param);
+          else next.set(param, String(value));
         });
         return next;
       });
@@ -85,92 +112,221 @@ export const ReportListPage: React.FC = () => {
     [setSearchParams]
   );
 
-  const tabCounts = useMemo(
+  const query = useMemo<ReportsQuery>(
     () => ({
-      ALL: reports.length,
-      OPEN: reports.filter((report) => report.status === "open").length,
-      ACTION: reports.filter((report) => isActionStatus(report.status)).length,
-      DISMISSED: reports.filter((report) => report.status === "dismissed").length,
+      status: filters.tab,
+      targetType: filters.targetType || undefined,
+      reason: filters.reason || undefined,
+      searchTerm: filters.searchTerm.trim() || undefined,
+      reportedUserId: searchParams.get("reportedUserId") || undefined,
+      reporterId: searchParams.get("reporterId") || undefined,
+      liveId: searchParams.get("liveId") || undefined,
+      from: searchParams.get("from") || undefined,
+      to: searchParams.get("to") || undefined,
+      page: filters.page,
+      limit: filters.limit,
     }),
-    [reports]
+    [filters, searchParams]
   );
 
-  const filtered = useMemo(() => {
-    const query = filters.search.trim().toLowerCase();
-    return reports
-      .filter((report) => {
-        if (filters.tab === "OPEN" && report.status !== "open") return false;
-        if (filters.tab === "ACTION" && !isActionStatus(report.status)) return false;
-        if (filters.tab === "DISMISSED" && report.status !== "dismissed") return false;
-        if (filters.targetRole !== "ALL" && report.targetRole !== filters.targetRole) return false;
-        if (!query) return true;
-        return (
-          report.reporterName.toLowerCase().includes(query) ||
-          report.reporterCode.toLowerCase().includes(query) ||
-          report.targetName.toLowerCase().includes(query) ||
-          report.targetCode.toLowerCase().includes(query) ||
-          report.reference.toLowerCase().includes(query)
-        );
-      })
-      .sort((a, b) => new Date(b.reportedAt).getTime() - new Date(a.reportedAt).getTime());
-  }, [reports, filters]);
+  const statsQuery = useGetReportsStatsQuery();
+  const reportsQuery = useGetReportsQuery(query);
+  const detailQuery = useGetReportQuery(selectedReportId ?? "", { skip: !selectedReportId });
+  const [resolveReport, resolveState] = useResolveReportMutation();
+  const [dismissReport, dismissState] = useDismissReportMutation();
 
-  const pageCount = Math.max(1, Math.ceil(filtered.length / filters.pageSize));
-  const currentPage = Math.min(filters.page, pageCount);
-  const pageItems = filtered.slice(
-    (currentPage - 1) * filters.pageSize,
-    currentPage * filters.pageSize
-  );
+  const response = reportsQuery.currentData;
+  const reports = response?.data ?? [];
+  const pagination = response?.pagination;
+  const isSaving = resolveState.isLoading || dismissState.isLoading;
+  const details = detailQuery.currentData?.data ?? null;
 
-  const handleDecide = (report: SafetyReport, decision: ReportDecision) => {
-    const updated = reviewReport(report.id, decision);
-    setReports(getReports());
-    setReviewing(null);
-    toast.success(decisionToast(updated));
+  const openReport = (report: { reportId: string }) => {
+    setMutationError("");
+    setSelectedReportId(report.reportId);
   };
 
+  const refreshAfterStaleConflict = async () => {
+    setMutationError(
+      "Another admin already handled this report. The latest status has been refreshed."
+    );
+    await Promise.all([reportsQuery.refetch(), statsQuery.refetch(), detailQuery.refetch()]);
+  };
+
+  const submitResolve = async (body: ResolveReportBody) => {
+    if (!selectedReportId) return;
+    setMutationError("");
+    try {
+      const result = await resolveReport({ id: selectedReportId, body }).unwrap();
+      const data = result.data;
+      const relatedClosed = data?.relatedClosed ?? 0;
+      setSelectedReportId(null);
+      toast.success(
+        `${data?.action ?? body.action} action applied${relatedClosed ? ` to ${relatedClosed} related report(s)` : ""}.`
+      );
+    } catch (error) {
+      const details = getErrorDetails(error);
+      if (details.status === 409 && (details.code === "REPORT_ALREADY_CLOSED" || !details.code)) {
+        await refreshAfterStaleConflict();
+      } else {
+        setMutationError(details.message);
+      }
+    }
+  };
+
+  const submitDismiss = async (body: DismissReportBody) => {
+    if (!selectedReportId) return;
+    setMutationError("");
+    try {
+      const result = await dismissReport({ id: selectedReportId, body }).unwrap();
+      const relatedClosed = result.data.relatedClosed ?? 0;
+      setSelectedReportId(null);
+      toast.success(
+        `Report dismissed${relatedClosed ? ` with ${relatedClosed} related report(s)` : ""}.`
+      );
+    } catch (error) {
+      const details = getErrorDetails(error);
+      if (details.status === 409 && (details.code === "REPORT_ALREADY_CLOSED" || !details.code)) {
+        await refreshAfterStaleConflict();
+      } else {
+        setMutationError(details.message);
+      }
+    }
+  };
+
+  const resetFilters = () =>
+    updateFilters({
+      searchTerm: "",
+      tab: "PENDING",
+      targetType: "",
+      reason: "",
+      page: 1,
+      limit: 20,
+    });
+
+  const listError = reportsQuery.error ? getErrorDetails(reportsQuery.error).message : "";
+  const statsError = statsQuery.error ? getErrorDetails(statsQuery.error).message : "";
+  const counts = statsQuery.currentData?.data.byStatus as Record<ReportStatus, number> | undefined;
+
   return (
-    <div className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">Reports</h1>
-        <p className="text-xs sm:text-sm text-slate-400">
-          Users, hosts, and agencies can report each other. Review the case, then warn, suspend, or ban.
-        </p>
-      </div>
+    <div className="space-y-5">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="mb-1 text-[11px] font-medium text-slate-500">
+            Dashboard <span className="px-1 text-slate-700">/</span>{" "}
+            <span className="text-slate-300">Reports</span>
+          </p>
+          <h1 className="text-2xl font-bold tracking-tight text-white">Reports Management</h1>
+          <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-400">
+            Review evidence and take the appropriate moderation action for reported users and
+            content.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            void reportsQuery.refetch();
+            void statsQuery.refetch();
+          }}
+          disabled={reportsQuery.isFetching || statsQuery.isFetching}
+          className="inline-flex h-10 items-center justify-center gap-2 self-start rounded-xl border border-[#362168] bg-[#1F1142] px-3.5 text-xs font-semibold text-slate-300 hover:border-[#6DF8FB]/40 hover:text-white disabled:opacity-50 sm:self-auto"
+        >
+          <RefreshCw
+            className={`h-3.5 w-3.5 ${reportsQuery.isFetching || statsQuery.isFetching ? "animate-spin" : ""}`}
+          />
+          Refresh
+        </button>
+      </header>
 
       <ReportStatsCards
-        reports={reports}
+        stats={statsQuery.currentData?.data}
+        isLoading={statsQuery.isFetching && !statsQuery.currentData}
         selectedTab={filters.tab}
         onSelectTab={(tab) => updateFilters({ tab, page: 1 })}
       />
 
+      {statsError && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-400/20 bg-rose-400/[0.06] px-4 py-3 text-xs text-rose-200">
+          <span>Report statistics could not be loaded: {statsError}</span>
+          <button
+            type="button"
+            onClick={() => void statsQuery.refetch()}
+            className="font-semibold underline underline-offset-2"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+      {reportsQuery.isError && response && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-400/20 bg-rose-400/[0.06] px-4 py-3 text-xs text-rose-200">
+          <span>Could not refresh reports: {listError}</span>
+          <button
+            type="button"
+            onClick={() => void reportsQuery.refetch()}
+            className="font-semibold underline underline-offset-2"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
       <ReportFilterBar
+        key={filters.searchTerm}
         filters={filters}
         onChange={updateFilters}
-        onReset={() =>
-          updateFilters({ search: "", tab: "OPEN", targetRole: "ALL", page: 1, pageSize: 10 })
-        }
-        tabCounts={tabCounts}
-        totalResults={filtered.length}
+        onReset={resetFilters}
+        counts={counts}
+        totalResults={pagination?.total ?? 0}
       />
 
-      <ReportTable reports={pageItems} onReview={setReviewing} />
+      {reportsQuery.isError && !response ? (
+        <div className="rounded-2xl border border-rose-400/20 bg-[#1F1142] px-5 py-10 text-center">
+          <p className="text-sm font-semibold text-rose-200">Unable to load reports</p>
+          <p className="mx-auto mt-2 max-w-xl text-xs leading-relaxed text-slate-400">
+            {listError}
+          </p>
+          <button
+            type="button"
+            onClick={() => void reportsQuery.refetch()}
+            className="mt-4 rounded-lg border border-[#362168] bg-[#130538] px-4 py-2 text-xs font-semibold text-white hover:border-[#6DF8FB]/40"
+          >
+            Retry
+          </button>
+        </div>
+      ) : (
+        <ReportTable
+          reports={reports}
+          isLoading={reportsQuery.isFetching && !response}
+          onReview={openReport}
+        />
+      )}
 
-      <DataTablePagination
-        meta={{
-          page: currentPage,
-          limit: filters.pageSize,
-          total: filtered.length,
-          totalPages: pageCount,
-        }}
-        onPageChange={(page) => updateFilters({ page })}
-        onLimitChange={(pageSize) => updateFilters({ pageSize, page: 1 })}
-      />
+      {pagination && !reportsQuery.isError && (
+        <DataTablePagination
+          meta={{
+            page: pagination.page,
+            limit: pagination.limit,
+            total: pagination.total,
+            totalPages: pagination.totalPage,
+          }}
+          onPageChange={(page) => updateFilters({ page })}
+          onLimitChange={(limit) => updateFilters({ limit, page: 1 })}
+        />
+      )}
 
       <ReportReviewModal
-        report={reviewing}
-        onClose={() => setReviewing(null)}
-        onDecide={handleDecide}
+        key={selectedReportId ?? "closed"}
+        report={details}
+        isLoading={detailQuery.isFetching && !details}
+        loadError={
+          detailQuery.isError && !details ? getErrorDetails(detailQuery.error).message : undefined
+        }
+        mutationError={mutationError}
+        isSaving={isSaving}
+        onClose={() => setSelectedReportId(null)}
+        onRetry={() => void detailQuery.refetch()}
+        onResolve={(body) => void submitResolve(body)}
+        onDismiss={(body) => void submitDismiss(body)}
       />
     </div>
   );

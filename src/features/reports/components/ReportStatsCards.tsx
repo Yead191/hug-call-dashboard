@@ -1,100 +1,92 @@
 import React from "react";
-import { Flag, Gavel, ShieldCheck, Ban } from "lucide-react";
-import { ReportTab, SafetyReport, isActionStatus } from "../types/report.types";
+import { CheckCheck, Clock3, Flag, ShieldCheck } from "lucide-react";
+import { ReportsStats, ReportTab } from "../types/report.types";
 
 interface ReportStatsCardsProps {
-  reports: SafetyReport[];
+  stats?: ReportsStats;
+  isLoading: boolean;
   selectedTab: ReportTab;
   onSelectTab: (tab: ReportTab) => void;
 }
 
 export const ReportStatsCards: React.FC<ReportStatsCardsProps> = ({
-  reports,
+  stats,
+  isLoading,
   selectedTab,
   onSelectTab,
 }) => {
-  const open = reports.filter((report) => report.status === "open").length;
-  const actioned = reports.filter((report) => isActionStatus(report.status)).length;
-  const dismissed = reports.filter((report) => report.status === "dismissed").length;
-  const banned = reports.filter((report) => report.status === "banned").length;
-
-  const filters: Array<{
-    tab: ReportTab;
-    label: string;
-    value: string;
-    subtext: string;
-    icon: React.ElementType;
-    iconColor: string;
-    iconBg: string;
-  }> = [
+  const cards = [
     {
-      tab: "OPEN",
-      label: "Waiting review",
-      value: String(open),
-      subtext: "No decision yet",
+      tab: "PENDING" as const,
+      label: "Pending review",
+      value: stats?.byStatus.PENDING,
       icon: Flag,
-      iconColor: "text-amber-300",
-      iconBg: "bg-amber-600/20 border-amber-500/30",
+      color: "text-amber-300",
+      tone: "bg-amber-500/10 border-amber-500/25",
     },
     {
-      tab: "ACTION",
-      label: "Action taken",
-      value: String(actioned),
-      subtext: "Warn, suspend, or ban",
-      icon: Gavel,
-      iconColor: "text-rose-300",
-      iconBg: "bg-rose-600/20 border-rose-500/30",
+      tab: "RESOLVED" as const,
+      label: "Resolved",
+      value: stats?.byStatus.RESOLVED,
+      icon: CheckCheck,
+      color: "text-cyan-200",
+      tone: "bg-cyan-500/10 border-cyan-500/25",
     },
     {
-      tab: "DISMISSED",
+      tab: "DISMISSED" as const,
       label: "Dismissed",
-      value: String(dismissed),
-      subtext: "No violation",
+      value: stats?.byStatus.DISMISSED,
       icon: ShieldCheck,
-      iconColor: "text-emerald-400",
-      iconBg: "bg-emerald-600/20 border-emerald-500/30",
+      color: "text-emerald-300",
+      tone: "bg-emerald-500/10 border-emerald-500/25",
     },
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      {filters.map((stat) => {
-        const Icon = stat.icon;
-        const selected = selectedTab === stat.tab;
-        return (
-          <button
-            key={stat.tab}
-            type="button"
-            onClick={() => onSelectTab(stat.tab)}
-            className={`rounded-2xl bg-[#1F1142] border p-5 shadow-lg flex items-center justify-between text-left transition-all cursor-pointer ${
-              selected
-                ? "border-[#6DF8FB] ring-1 ring-[#6DF8FB]/30"
-                : "border-[#362168] hover:border-[#6DF8FB]/40"
-            }`}
-          >
-            <div className="space-y-1">
-              <span className="text-xs font-medium text-slate-400">{stat.label}</span>
-              <div className="text-2xl font-bold text-white tracking-tight">{stat.value}</div>
-              <p className="text-[11px] text-slate-400">{stat.subtext}</p>
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      {cards.map(({ tab, label, value, icon: Icon, color, tone }) => (
+        <button
+          key={tab}
+          type="button"
+          onClick={() => onSelectTab(tab)}
+          className={`flex items-center justify-between rounded-2xl border bg-[#1F1142] p-4 text-left shadow-lg transition-colors ${
+            selectedTab === tab
+              ? "border-[#6DF8FB] ring-1 ring-[#6DF8FB]/20"
+              : "border-[#362168] hover:border-[#6DF8FB]/40"
+          }`}
+        >
+          <div>
+            <span className="text-xs font-medium text-slate-400">{label}</span>
+            <div className="mt-1 text-2xl font-bold text-white">
+              {isLoading ? (
+                <span className="inline-block h-7 w-12 animate-pulse rounded bg-white/10" />
+              ) : (
+                (value ?? "—")
+              )}
             </div>
-            <div
-              className={`w-12 h-12 rounded-xl flex items-center justify-center border shrink-0 ${stat.iconBg} ${stat.iconColor}`}
-            >
-              <Icon className="w-6 h-6" />
-            </div>
-          </button>
-        );
-      })}
-
-      <div className="rounded-2xl bg-[#1F1142] border border-[#362168] p-5 shadow-lg flex items-center justify-between">
-        <div className="space-y-1">
-          <span className="block text-xs font-medium text-slate-400">Banned</span>
-          <div className="text-2xl font-bold text-white tracking-tight">{banned}</div>
-          <p className="text-[11px] text-slate-400">From reviewed reports</p>
+          </div>
+          <span className={`grid h-11 w-11 place-items-center rounded-xl border ${tone} ${color}`}>
+            <Icon className="h-5 w-5" />
+          </span>
+        </button>
+      ))}
+      <div className="flex items-center justify-between rounded-2xl border border-[#362168] bg-[#1F1142] p-4 shadow-lg">
+        <div>
+          <span className="text-xs font-medium text-slate-400">Handled today</span>
+          <div className="mt-1 text-2xl font-bold text-white">
+            {isLoading ? (
+              <span className="inline-block h-7 w-12 animate-pulse rounded bg-white/10" />
+            ) : (
+              (stats?.handledToday ?? "—")
+            )}
+          </div>
+          <p className="mt-1 text-[11px] text-slate-500">
+            {stats?.createdToday ?? "—"} new reports today
+          </p>
         </div>
-        <div className="w-12 h-12 rounded-xl flex items-center justify-center border shrink-0 bg-rose-600/20 border-rose-500/30 text-rose-300">
-          <Ban className="w-6 h-6" />
-        </div>
+        <span className="grid h-11 w-11 place-items-center rounded-xl border border-violet-400/20 bg-violet-400/10 text-violet-200">
+          <Clock3 className="h-5 w-5" />
+        </span>
       </div>
     </div>
   );

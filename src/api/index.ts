@@ -11,6 +11,7 @@ export * from "./adminApi";
 export * from "./agencyDashboardApi";
 export * from "./dashboardApi";
 export * from "./usersApi";
+export * from "./hostsApi";
 export * from "./hostVerificationApi";
 export * from "./withdrawalsApi";
 export * from "./walletApi";
