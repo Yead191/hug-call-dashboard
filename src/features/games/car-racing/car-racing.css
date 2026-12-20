@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Tektur:wght@400;500;600;700;800;900&display=swap");
+
 /* Keyframes used by the Car Racing components (Tailwind classes reference them by name). */
 
 @keyframes cr-road {
@@ -79,4 +81,73 @@
   -webkit-user-select: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
+}
+
+.cr-game-shell {
+  font-family: "Tektur", "Segoe UI", sans-serif;
+  min-height: 100dvh;
+  background:
+    linear-gradient(180deg, rgba(7, 9, 26, .82), rgba(7, 9, 26, .94)),
+    url("/games/car-racing/car-racing-bg.png") center 42% / cover,
+    #030611;
+}
+
+.cr-display-font {
+  font-family: "Tektur", "Bahnschrift Condensed", "Arial Narrow", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.cr-stage-scroll {
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+
+.cr-stage-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.cr-race-track {
+  height: clamp(170px, 42dvh, 520px);
+  min-height: 0;
+  background: #080b18;
+}
+
+.cr-race-fallback {
+  background:
+    linear-gradient(180deg, rgba(6, 9, 24, .12), rgba(6, 9, 24, .58)),
+    url("/games/car-racing/car-racing-bg.png") center 48% / cover,
+    #080b18;
+}
+
+.cr-race-fallback-glow {
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(35, 213, 250, .19), transparent 58%),
+    linear-gradient(90deg, rgba(8, 11, 24, .4), transparent 25% 75%, rgba(8, 11, 24, .4));
+}
+
+.cr-race-bet-ring {
+  animation: cr-ring-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes cr-ring-pulse {
+  0%, 100% { opacity: .48; }
+  50% { opacity: .95; }
+}
+
+@media (max-height: 700px) {
+  .cr-race-track {
+    height: clamp(150px, 38dvh, 320px);
+  }
+}
+
+@media (max-height: 560px) {
+  .cr-race-track {
+    height: clamp(132px, 34dvh, 220px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cr-race-bet-ring {
+    animation: none;
+  }
 }

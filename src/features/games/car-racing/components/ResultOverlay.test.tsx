@@ -5,7 +5,7 @@ import type { GameOption } from "../types";
 import { ResultOverlay } from "./ResultOverlay";
 
 describe("car racing winner screen", () => {
-  it("uses the selection vehicle image and shows the winning vehicle summary", () => {
+  it("uses race artwork and shows the winning vehicle summary", () => {
     const winner: GameOption = {
       key: "SEDAN",
       name: "Sedan",
@@ -16,7 +16,7 @@ describe("car racing winner screen", () => {
     render(<ResultOverlay winner={winner} didBet={false} />);
 
     expect(screen.getByRole("img", { name: "Sedan" }).getAttribute("src")).toBe(
-      "/games/car-racing/car-selection/sedan.png"
+      "/games/car-racing/race-vehicles/familycar.png"
     );
     expect(screen.getByText("Winning Vehicle")).toBeInTheDocument();
     expect(screen.getByText("4×")).toBeInTheDocument();

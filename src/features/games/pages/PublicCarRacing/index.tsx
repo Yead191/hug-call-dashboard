@@ -452,8 +452,20 @@ function LiveGame({
   }
 
   return (
-    <div className="min-h-[100dvh] bg-[#0d0624] sm:flex sm:items-center sm:justify-center sm:px-4 sm:py-6">
-      <div className="relative mx-auto h-[100dvh] w-full max-w-md sm:h-[min(900px,calc(100dvh-3rem))]">
+    <div
+      className={`flex w-full bg-[#030611] ${
+        gameType === "CAR_RACING"
+          ? "min-h-[100dvh] items-center justify-center"
+          : "min-h-[100dvh] items-end justify-center sm:items-center sm:px-4 sm:py-6"
+      }`}
+    >
+      <div
+        className={`relative w-full ${
+          gameType === "CAR_RACING"
+            ? "h-[100dvh]"
+            : "h-[50dvh] max-w-md sm:h-[min(900px,calc(100dvh-3rem))]"
+        }`}
+      >
         {gameType !== "CAR_RACING" && (
           <div className="absolute right-3 top-3 z-20 flex items-center gap-1.5 rounded-full border border-white/10 bg-black/35 px-2.5 py-1 text-[9px] font-semibold text-white/70">
             {connection === "connected" ? <Wifi className="h-3 w-3 text-emerald-400" /> : <WifiOff className="h-3 w-3 text-amber-300" />}

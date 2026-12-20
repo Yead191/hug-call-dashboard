@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  positionAt,
   raceTrackVehiclePosition,
   racingVehicleImage,
+  raceSceneVehicleImage,
   selectionVehicleImage,
 } from "./utils";
 
@@ -32,6 +34,44 @@ describe("car racing vehicle assets", () => {
     expect(racingVehicleImage("SEDAN")).toBe(
       "/games/car-racing/while-play/sedan_rear.png"
     );
+    expect(raceSceneVehicleImage("SPORTS_CAR")).toBe(
+      "/games/car-racing/race-vehicles/sportscar.png"
+    );
+    expect(raceSceneVehicleImage("MOTORBIKE")).toBe(
+      "/games/car-racing/race-vehicles/bike.png"
+    );
+    expect(raceSceneVehicleImage("JEEP")).toBe(
+      "/games/car-racing/race-vehicles/jeep.png"
+    );
+    expect(raceSceneVehicleImage("SEDAN")).toBe(
+      "/games/car-racing/race-vehicles/familycar.png"
+    );
+    expect(raceSceneVehicleImage("SUPERCAR")).toBe(
+      "/games/car-racing/race-vehicles/supercar.png"
+    );
+    expect(raceSceneVehicleImage("TRACTOR")).toBe(
+      "/games/car-racing/race-vehicles/tractor.png"
+    );
+    expect(raceSceneVehicleImage("MONSTERTRUCK")).toBe(
+      "/games/car-racing/race-vehicles/monstertruck.png"
+    );
+    expect(raceSceneVehicleImage("TRUCK")).toBe(
+      "/games/car-racing/race-vehicles/truck.png"
+    );
+  });
+
+  describe("server race progress", () => {
+    it("interpolates checkpoint progress without easing to a stop at each checkpoint", () => {
+      const plan = {
+        ranking: ["SEDAN"],
+        checkpoints: [0.5, 1],
+        progress: { SEDAN: [0.5, 1] },
+      };
+
+      expect(positionAt(plan, "SEDAN", 0.49)).toBeCloseTo(0.49, 2);
+      expect(positionAt(plan, "SEDAN", 0.5)).toBeCloseTo(0.5, 2);
+      expect(positionAt(plan, "SEDAN", 0.51)).toBeCloseTo(0.51, 2);
+    });
   });
 
   it("uses the backend image for unknown keys when one is provided", () => {
@@ -39,6 +79,7 @@ describe("car racing vehicle assets", () => {
       "/custom-car.png"
     );
     expect(racingVehicleImage("CUSTOM_CAR")).toBeUndefined();
+    expect(raceSceneVehicleImage("CUSTOM_CAR", "/custom-car.png")).toBe("/custom-car.png");
   });
 
   it("keeps every car inside its track lane from the start through the finish", () => {

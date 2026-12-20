@@ -12,12 +12,11 @@ export function useServerNow(offsetMs: number, intervalMs = 200) {
 }
 
 /**
- * Race clock 0-1 between `startIso` and `endIso` (server time), updated every animation frame.
- * Joining mid-race starts at the right point.
+ * HUD race clock between server timestamps. The WebGL track has its own frame loop so HUD
+ * updates do not cause the whole game tree to rerender at display refresh rate.
  */
 export function useRaceClock(active: boolean, startIso: string | undefined, endIso: string | undefined, offsetMs: number) {
   const [t, setT] = useState(0);
-  const frame = useRef<number>(0);
   useEffect(() => {
     if (!active || !startIso || !endIso) {
       return;
@@ -25,13 +24,12 @@ export function useRaceClock(active: boolean, startIso: string | undefined, endI
     const start = new Date(startIso).getTime();
     const end = new Date(endIso).getTime();
     const span = Math.max(1, end - start);
-    const step = () => {
+    const update = () => {
       const value = Math.min(1, Math.max(0, (serverNow(offsetMs) - start) / span));
       setT(value);
-      if (value < 1) frame.current = window.requestAnimationFrame(step);
     };
-    frame.current = window.requestAnimationFrame(step);
-    return () => window.cancelAnimationFrame(frame.current);
+    const interval = window.setInterval(update, 100);
+    return () => window.clearInterval(interval);
   }, [active, startIso, endIso, offsetMs]);
   return t;
 }

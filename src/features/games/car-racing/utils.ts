@@ -20,24 +20,62 @@ export const clamp = (n: number, min: number, max: number) => Math.min(max, Math
 export const secondsUntil = (iso: string, offsetMs: number) =>
   Math.max(0, Math.ceil((new Date(iso).getTime() - serverNow(offsetMs)) / 1000));
 
-const smoothstep = (x: number) => x * x * (3 - 2 * x);
-
 /**
  * Track position (0 = start, 1 = finish) of one vehicle at race time `t` (0-1), following
- * the server's checkpoints. Smooth inside each segment and never moves backwards.
+ * the server's checkpoints. Monotone cubic interpolation avoids stopping at each checkpoint.
  */
 export const positionAt = (plan: RacePlan, key: string, t: number) => {
   const points = [0, ...plan.checkpoints];
   const values = [0, ...(plan.progress[key] ?? plan.checkpoints)];
   const time = clamp(t, 0, 1);
-  for (let i = 1; i < points.length; i++) {
-    if (time <= points[i]) {
-      const span = points[i] - points[i - 1] || 1;
-      const local = smoothstep((time - points[i - 1]) / span);
-      return values[i - 1] + (values[i] - values[i - 1]) * local;
-    }
+  const last = Math.min(points.length, values.length) - 1;
+  if (last <= 0) return 0;
+
+  const slopes: number[] = [];
+  for (let index = 0; index < last; index += 1) {
+    const span = points[index + 1] - points[index];
+    slopes.push(span > 0 ? (values[index + 1] - values[index]) / span : 0);
   }
-  return values[values.length - 1];
+
+  const tangents = Array.from({ length: last + 1 }, () => 0);
+  tangents[0] = slopes[0];
+  tangents[last] = slopes[last - 1];
+  for (let index = 1; index < last; index += 1) {
+    const previousSlope = slopes[index - 1];
+    const nextSlope = slopes[index];
+    if (previousSlope === 0 || nextSlope === 0 || Math.sign(previousSlope) !== Math.sign(nextSlope)) {
+      continue;
+    }
+
+    const previousSpan = points[index] - points[index - 1];
+    const nextSpan = points[index + 1] - points[index];
+    const firstWeight = 2 * nextSpan + previousSpan;
+    const secondWeight = nextSpan + 2 * previousSpan;
+    tangents[index] =
+      (firstWeight + secondWeight) /
+      (firstWeight / previousSlope + secondWeight / nextSlope);
+  }
+
+  for (let index = 0; index < last; index += 1) {
+    if (time > points[index + 1] && index < last - 1) continue;
+    const span = points[index + 1] - points[index];
+    if (span <= 0) continue;
+
+    const local = clamp((time - points[index]) / span, 0, 1);
+    const startValue = values[index];
+    const endValue = values[index + 1];
+    const startTangent = tangents[index] * span;
+    const endTangent = tangents[index + 1] * span;
+    const localSquared = local * local;
+    const localCubed = localSquared * local;
+    const interpolated =
+      (2 * localCubed - 3 * localSquared + 1) * startValue +
+      (localCubed - 2 * localSquared + local) * startTangent +
+      (-2 * localCubed + 3 * localSquared) * endValue +
+      (localCubed - localSquared) * endTangent;
+    return clamp(interpolated, Math.min(startValue, endValue), Math.max(startValue, endValue));
+  }
+  return values[last];
 };
 
 export const raceTrackVehiclePosition = (index: number, count: number, progress: number) => {
@@ -82,6 +120,20 @@ const RACING_VEHICLE_IMAGES: Record<string, string> = {
   SEDAN: "/games/car-racing/while-play/sedan_rear.png",
 };
 
+const RACE_SCENE_IMAGES: Record<string, string> = {
+  MOTORBIKE: "/games/car-racing/race-vehicles/bike.png",
+  BIKE: "/games/car-racing/race-vehicles/bike.png",
+  SPORTS_CAR: "/games/car-racing/race-vehicles/sportscar.png",
+  SPORTSCAR: "/games/car-racing/race-vehicles/sportscar.png",
+  SUPERCAR: "/games/car-racing/race-vehicles/supercar.png",
+  JEEP: "/games/car-racing/race-vehicles/jeep.png",
+  SEDAN: "/games/car-racing/race-vehicles/familycar.png",
+  FAMILYCAR: "/games/car-racing/race-vehicles/familycar.png",
+  TRACTOR: "/games/car-racing/race-vehicles/tractor.png",
+  MONSTERTRUCK: "/games/car-racing/race-vehicles/monstertruck.png",
+  TRUCK: "/games/car-racing/race-vehicles/truck.png",
+};
+
 export const colorOf = (key: string, color?: string) => color ?? DEFAULT_COLORS[key] ?? "#7C4DFF";
 
 export const selectionVehicleImage = (key: string, fallback?: string) =>
@@ -89,3 +141,6 @@ export const selectionVehicleImage = (key: string, fallback?: string) =>
 
 export const racingVehicleImage = (key: string, fallback?: string) =>
   RACING_VEHICLE_IMAGES[key.toUpperCase()] ?? fallback;
+
+export const raceSceneVehicleImage = (key: string, fallback?: string) =>
+  RACE_SCENE_IMAGES[key.toUpperCase()] ?? racingVehicleImage(key, fallback);

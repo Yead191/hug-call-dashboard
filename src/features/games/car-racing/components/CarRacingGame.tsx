@@ -77,14 +77,13 @@ export function CarRacingGame({
   const seconds = round ? Math.max(0, Math.ceil((betEnd - now) / 1000)) : 0;
 
   const raceT = useRaceClock(phase === "RUNNING", round?.betEndAt, round?.runEndAt, serverOffsetMs);
-  const raceSound = useCarRacingSound(phase === "RUNNING", raceT);
-  const { playTick, playCountdownGo, playWin, playLose } = raceSound;
+  const raceSound = useCarRacingSound();
+  const { playTick, playWin, playLose } = raceSound;
   const winnerOption = round?.winner ? options.find((option) => option.key === round.winner) ?? null : null;
   const myOptions = useMemo(() => [...new Set(myBets.map((b) => b.option))], [myBets]);
   const showTrack = phase === "RUNNING" || phase === "RESULT" || phase === "ENDED";
   const showResult = (phase === "RESULT" || phase === "ENDED") && !!winnerOption;
   const previousCountdownSeconds = useRef<number | null>(null);
-  const previousPhase = useRef<typeof phase>(undefined);
   const previousSettlementRoundId = useRef<string | null | undefined>(undefined);
   const settledRoundId = settled?.roundId;
   const settledWon = settled?.won;
@@ -101,13 +100,6 @@ export function CarRacingGame({
     }
     previousCountdownSeconds.current = seconds;
   }, [phase, playTick, seconds]);
-
-  useEffect(() => {
-    if (previousPhase.current === "BETTING" && phase === "RUNNING") {
-      playCountdownGo();
-    }
-    previousPhase.current = phase;
-  }, [phase, playCountdownGo]);
 
   useEffect(() => {
     const previous = previousSettlementRoundId.current;
@@ -150,9 +142,8 @@ export function CarRacingGame({
 
   return (
     <div
-      style={{ minHeight: "min(640px, 100dvh)" }}
       onPointerDownCapture={raceSound.unlock}
-      className="cr-no-select relative mx-auto flex h-full min-h-0 w-full max-w-md flex-col overflow-hidden bg-[radial-gradient(ellipse_at_top,_#35116f_0%,_#1c0745_48%,_#100428_100%)] text-white sm:rounded-3xl"
+      className="cr-game-shell cr-no-select relative mx-auto flex h-full min-h-0 w-full flex-col overflow-hidden text-white"
     >
       <GameHeader
         title={title}
@@ -174,16 +165,28 @@ export function CarRacingGame({
       ) : !round ? (
         <Empty text="Next round is starting…" />
       ) : (
-        <main className="flex min-h-0 flex-1 flex-col">
+        <main className="cr-stage-scroll relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto">
           {showTrack ? (
-            <div className="relative flex min-h-0 flex-1 items-center">
-              <div className="w-full">
+            <div className="relative flex min-h-full flex-1 flex-col justify-center py-3">
+              <div className="mx-auto w-full max-w-5xl px-3 sm:px-5">
+                <div className="mb-1.5 flex items-center justify-between gap-2 px-1">
+                  <span className="inline-flex items-center gap-1.5 text-[9px] font-extrabold uppercase tracking-[0.18em] text-cyan-100/85">
+                    <span className={`h-1.5 w-1.5 rounded-full ${showResult ? "bg-emerald-300" : "animate-pulse bg-rose-400"}`} />
+                    {showResult ? "Race complete" : "Live race"}
+                  </span>
+                  <span className="cr-display-font text-[9px] font-bold tabular-nums tracking-[0.12em] text-white/50">
+                    {showResult ? "FINISH" : `${Math.round(clamp(raceT, 0, 1) * 100)}% COMPLETE`}
+                  </span>
+                </div>
                 <RaceTrack
                   options={options}
                   plan={round.plan}
                   t={raceT}
                   winner={showResult ? round.winner : null}
                   myOptions={myOptions}
+                  startAt={round.betEndAt}
+                  endAt={round.runEndAt}
+                  serverOffsetMs={serverOffsetMs}
                 />
               </div>
               {showResult && winnerOption ? (
@@ -191,7 +194,7 @@ export function CarRacingGame({
               ) : null}
             </div>
           ) : (
-            <div className="pt-1">
+            <div className="flex min-h-0 flex-1 flex-col justify-center gap-3 py-3">
               <Countdown seconds={seconds} />
               <VehicleGrid
                 options={options}
@@ -206,7 +209,7 @@ export function CarRacingGame({
         </main>
       )}
 
-      <div className="mt-auto">
+      <div className="relative z-10 mt-auto shrink-0 border-t border-white/[0.08] bg-[#090d1d]/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl">
         <GameFooter lastWin={state.lastWin} balance={balance} onTopUp={onTopUp} />
         {round && canBet ? (
           <BetControls

@@ -1,6 +1,6 @@
 import { Sparkles } from "lucide-react";
 import type { GameOption, SettledResult } from "../types";
-import { formatCoins, selectionVehicleImage } from "../utils";
+import { formatCoins, raceSceneVehicleImage } from "../utils";
 import { VehicleIcon } from "./VehicleIcon";
 
 interface Props {
@@ -12,7 +12,7 @@ interface Props {
 const CONFETTI_COLORS = ["#34d399", "#facc15", "#67e8f9", "#c4b5fd", "#f472b6"];
 
 export function ResultOverlay({ winner, settled, didBet }: Props) {
-  const image = selectionVehicleImage(winner.key, winner.image);
+  const image = raceSceneVehicleImage(winner.key, winner.image);
   const result = didBet ? (settled ? (settled.won ? "won" : "lost") : "pending") : "spectator";
   const resultLabel = {
     won: "YOU WON",
