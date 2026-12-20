@@ -25,6 +25,7 @@ export interface RaceTrackProps {
   t: number;
   winner?: string | null;
   myOptions?: string[];
+  selectedOption?: string | null;
   startAt?: string;
   endAt?: string;
   serverOffsetMs?: number;
@@ -190,7 +191,7 @@ function buildVehicle(option: GameOption): Racer {
   }
 
   const ringMaterial = new MeshBasicMaterial({
-    color: "#59f4d0",
+    color: "#34d399",
     transparent: true,
     opacity: 0.9,
     depthWrite: false,
@@ -367,6 +368,7 @@ function FallbackTrack({
   t,
   winner,
   myOptions,
+  selectedOption,
 }: RaceTrackProps & { myOptions: string[] }) {
   const laneOptions = [...options].sort((a, b) => {
     const ai = LANE_ORDER.indexOf(a.key.toUpperCase());
@@ -390,6 +392,15 @@ function FallbackTrack({
                     style={{ top: `${Math.max(4, 77 - progress * 62)}%` }}
                   />
                 )}
+                {selectedOption === option.key &&
+                  !myOptions.includes(option.key) &&
+                  winner !== option.key && (
+                    <span
+                      data-testid="selected-vehicle-marker"
+                      className="absolute left-1/2 z-10 h-12 w-12 -translate-x-1/2 rounded-full border border-cyan-300/90 shadow-[0_0_22px_rgba(34,211,238,.5)]"
+                      style={{ top: `${Math.max(4, 77 - progress * 62)}%` }}
+                    />
+                  )}
                 {image && winner !== option.key && (
                   <img
                     src={image}
@@ -422,12 +433,23 @@ export function RaceTrack({
   t,
   winner,
   myOptions = [],
+  selectedOption = null,
   startAt,
   endAt,
   serverOffsetMs = 0,
 }: RaceTrackProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const dataRef = useRef({ options, plan, t, winner, myOptions, startAt, endAt, serverOffsetMs });
+  const dataRef = useRef({
+    options,
+    plan,
+    t,
+    winner,
+    myOptions,
+    selectedOption,
+    startAt,
+    endAt,
+    serverOffsetMs,
+  });
   const optionsRef = useRef(options);
   const [webglReady, setWebglReady] = useState(false);
   const optionSignature = useMemo(
@@ -444,11 +466,12 @@ export function RaceTrack({
       t,
       winner,
       myOptions: myOptionsSignature ? myOptionsSignature.split("|") : [],
+      selectedOption,
       startAt,
       endAt,
       serverOffsetMs,
     };
-  }, [endAt, myOptionsSignature, options, plan, serverOffsetMs, startAt, t, winner]);
+  }, [endAt, myOptionsSignature, options, plan, selectedOption, serverOffsetMs, startAt, t, winner]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -514,7 +537,11 @@ export function RaceTrack({
           wheel.rotation.x += delta * (5.5 + progress * 5) * (wheelIndex % 2 ? -1 : 1);
         });
         const isBet = current.myOptions.includes(racer.option.key);
-        racer.ring.visible = isBet && current.winner !== racer.option.key;
+        const isSelected = current.selectedOption === racer.option.key;
+        racer.ring.visible = (isBet || isSelected) && current.winner !== racer.option.key;
+        if (racer.ring.material instanceof MeshBasicMaterial) {
+          racer.ring.material.color.set(isBet ? "#34d399" : "#59f4d0");
+        }
         racer.ring.rotation.z += delta * 1.2;
       });
 
@@ -544,6 +571,7 @@ export function RaceTrack({
           t={t}
           winner={winner}
           myOptions={myOptions}
+          selectedOption={selectedOption}
           startAt={startAt}
           endAt={endAt}
           serverOffsetMs={serverOffsetMs}

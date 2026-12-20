@@ -59,6 +59,30 @@ describe("car racing track", () => {
     expect(container.querySelectorAll('[data-testid="bet-marker"]')).toHaveLength(0);
   });
 
+  it("shows a selection marker only on the selected vehicle when there is no placed bet", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const options: GameOption[] = [
+      { key: "SPORTS_CAR", name: "Sports Car", multiplier: 4, probability: 25 },
+      { key: "MOTORBIKE", name: "Motorbike", multiplier: 4, probability: 25 },
+      { key: "JEEP", name: "Jeep", multiplier: 4, probability: 25 },
+      { key: "SEDAN", name: "Sedan", multiplier: 4, probability: 25 },
+    ];
+    const { container, rerender } = render(
+      <RaceTrack options={options} plan={null} t={0.5} selectedOption="SEDAN" />,
+    );
+
+    await waitFor(() => {
+      expect(container.querySelectorAll('[data-testid="selected-vehicle-marker"]')).toHaveLength(1);
+    });
+    expect(container.querySelector('[data-testid="selected-vehicle-marker"]')?.parentElement?.textContent).toContain(
+      "Sedan",
+    );
+    expect(container.querySelectorAll('[data-testid="bet-marker"]')).toHaveLength(0);
+
+    rerender(<RaceTrack options={options} plan={null} t={0.5} selectedOption={null} />);
+    expect(container.querySelectorAll('[data-testid="selected-vehicle-marker"]')).toHaveLength(0);
+  });
+
   it("fits four vehicles into four centered lanes within the road edges", () => {
     const options: GameOption[] = [
       { key: "SPORTS_CAR", name: "Sports Car", multiplier: 4, probability: 25 },

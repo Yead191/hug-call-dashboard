@@ -204,6 +204,7 @@ export function CarRacingGame({
                   t={raceT}
                   winner={showResult ? round.winner : null}
                   myOptions={myOptions}
+                  selectedOption={selected}
                   startAt={round.betEndAt}
                   endAt={round.runEndAt}
                   serverOffsetMs={serverOffsetMs}
