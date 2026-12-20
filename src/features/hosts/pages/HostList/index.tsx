@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { Building2, Radio, Search, Users, UserRound, ShieldBan, Clock3, RefreshCw, ChevronLeft, ChevronRight } from "lucide-react";
 import { useGetHostsQuery, useGetHostsStatsQuery, type DashboardHost, type HostSortBy, type HostStatusFilter } from "@/api/hostsApi";
+import { getImageUrl } from "@/lib/getImageUrl";
 
 const panelClass = "rounded-2xl border border-[#362168] bg-[#1F1142] shadow-lg";
 const inputClass = "rounded-xl border border-[#362168] bg-[#130538] px-3 py-2 text-xs text-white outline-none transition-colors focus:border-[#6DF8FB]";
@@ -64,7 +65,7 @@ function HostRow({ host, onClick }: { host: DashboardHost; onClick: () => void }
       <td className="px-5 py-3.5">
         <div className="flex items-center gap-3">
           {host.profile ? (
-            <img src={host.profile} alt="" className="h-10 w-10 rounded-xl border border-[#362168] object-cover" />
+            <img src={getImageUrl(host.profile)} alt="" className="h-10 w-10 rounded-xl border border-[#362168] object-cover" />
           ) : (
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#130538] text-slate-500">
               <UserRound className="h-4 w-4" />

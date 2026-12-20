@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import { HostEntity, HostAccountStatus } from "@/features/shared/types";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { formatDate } from "@/lib/date";
+import { getImageUrl } from "@/lib/getImageUrl";
 
 interface HostDetailsHeaderProps {
   host: HostEntity;
@@ -59,6 +60,7 @@ export const HostDetailsHeader: React.FC<HostDetailsHeaderProps> = ({
     return `${parts[0].slice(0, 3)}••••@${parts[1]}`;
   };
 
+
   return (
     <div className="space-y-4">
       {/* Breadcrumb Navigation */}
@@ -81,7 +83,7 @@ export const HostDetailsHeader: React.FC<HostDetailsHeaderProps> = ({
         <div className="flex items-start sm:items-center gap-4">
           <div className="relative shrink-0">
             <img
-              src={host.profile}
+              src={getImageUrl(host.profile)}
               alt={host.fullName}
               className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-[#362168] shadow-lg"
             />
