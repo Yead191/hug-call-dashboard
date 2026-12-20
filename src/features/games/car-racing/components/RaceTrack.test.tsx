@@ -1,7 +1,9 @@
 import { render, waitFor } from "@testing-library/react";
+import { Box3, Mesh, PlaneGeometry } from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GameOption } from "../types";
 import { RaceTrack } from "./RaceTrack";
+import { createScene } from "./RaceTrackScene";
 
 describe("car racing track", () => {
   afterEach(() => {
@@ -55,5 +57,42 @@ describe("car racing track", () => {
     );
     expect(container.querySelectorAll("img")).toHaveLength(3);
     expect(container.querySelectorAll('[data-testid="bet-marker"]')).toHaveLength(0);
+  });
+
+  it("fits four vehicles into four centered lanes within the road edges", () => {
+    const options: GameOption[] = [
+      { key: "SPORTS_CAR", name: "Sports Car", multiplier: 4, probability: 25 },
+      { key: "MOTORBIKE", name: "Motorbike", multiplier: 4, probability: 25 },
+      { key: "JEEP", name: "Jeep", multiplier: 4, probability: 25 },
+      { key: "SEDAN", name: "Sedan", multiplier: 4, probability: 25 },
+    ];
+    const { scene, markers, racers } = createScene(options);
+
+    expect(racers).toHaveLength(4);
+    const dividerPositions = Array.from(new Set(markers.children.map((marker) => marker.position.x))).sort(
+      (a, b) => a - b,
+    );
+    expect(dividerPositions).toHaveLength(3);
+
+    const road = scene.children.find(
+      (child) =>
+        child instanceof Mesh &&
+        child.geometry instanceof PlaneGeometry &&
+        child.geometry.parameters.height === 54,
+    );
+    if (!(road instanceof Mesh) || !(road.geometry instanceof PlaneGeometry)) {
+      throw new Error("Unable to find the racing road geometry.");
+    }
+
+    const halfRoadWidth = road.geometry.parameters.width / 2;
+    const laneBoundaries = [-halfRoadWidth, ...dividerPositions, halfRoadWidth];
+    racers.forEach((racer, index) => {
+      const laneCenter = (laneBoundaries[index] + laneBoundaries[index + 1]) / 2;
+      expect(racer.vehicle.position.x).toBeCloseTo(laneCenter);
+
+      const vehicleBounds = new Box3().setFromObject(racer.vehicle);
+      expect(vehicleBounds.min.x).toBeGreaterThan(-halfRoadWidth);
+      expect(vehicleBounds.max.x).toBeLessThan(halfRoadWidth);
+    });
   });
 });

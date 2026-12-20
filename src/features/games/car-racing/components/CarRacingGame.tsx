@@ -78,15 +78,35 @@ export function CarRacingGame({
 
   const raceT = useRaceClock(phase === "RUNNING", round?.betEndAt, round?.runEndAt, serverOffsetMs);
   const raceSound = useCarRacingSound();
-  const { playTick, playWin, playLose } = raceSound;
+  const { playTick, playWin, playLose, playRaceStart, startVehicleMix, updateVehicleMix, stopVehicleMix } =
+    raceSound;
   const winnerOption = round?.winner ? options.find((option) => option.key === round.winner) ?? null : null;
   const myOptions = useMemo(() => [...new Set(myBets.map((b) => b.option))], [myBets]);
+  const engineVehicleKeys = useMemo(() => options.map((option) => option.key).join("|"), [options]);
   const showTrack = phase === "RUNNING" || phase === "RESULT" || phase === "ENDED";
   const showResult = (phase === "RESULT" || phase === "ENDED") && !!winnerOption;
   const previousCountdownSeconds = useRef<number | null>(null);
   const previousSettlementRoundId = useRef<string | null | undefined>(undefined);
   const settledRoundId = settled?.roundId;
   const settledWon = settled?.won;
+
+  useEffect(() => {
+    if (phase === "RUNNING") playRaceStart();
+  }, [phase, playRaceStart, round?.roundId]);
+
+  useEffect(() => {
+    if (phase !== "RUNNING" || raceSound.muted) {
+      stopVehicleMix();
+      return;
+    }
+
+    startVehicleMix(engineVehicleKeys.split("|").filter(Boolean));
+    return stopVehicleMix;
+  }, [engineVehicleKeys, phase, raceSound.muted, startVehicleMix, stopVehicleMix]);
+
+  useEffect(() => {
+    if (phase === "RUNNING") updateVehicleMix(raceT);
+  }, [phase, raceT, updateVehicleMix]);
 
   useEffect(() => {
     if (phase !== "BETTING" || seconds <= 0) {

@@ -39,7 +39,17 @@ interface Racer {
 
 const START_Z = 19;
 const FINISH_Z = -19;
-const LANE_X = [-4.5, -1.5, 1.5, 4.5];
+const ROAD_WIDTH = 14.2;
+const LANE_COUNT = 4;
+const LANE_WIDTH = ROAD_WIDTH / LANE_COUNT;
+const LANE_X = Array.from(
+  { length: LANE_COUNT },
+  (_, index) => -ROAD_WIDTH / 2 + LANE_WIDTH * (index + 0.5),
+);
+const LANE_DIVIDER_X = Array.from(
+  { length: LANE_COUNT - 1 },
+  (_, index) => -ROAD_WIDTH / 2 + LANE_WIDTH * (index + 1),
+);
 const LANE_ORDER = ["MOTORBIKE", "SPORTS_CAR", "JEEP", "SEDAN"];
 
 function box(
@@ -205,7 +215,9 @@ function buildVehicle(option: GameOption): Racer {
   return { option, vehicle, ring, wheels };
 }
 
-function createScene(options: GameOption[]) {
+// Exported for scene-level regression tests; this is not part of the game UI API.
+// eslint-disable-next-line react-refresh/only-export-components
+export function createScene(options: GameOption[]) {
   const scene = new Scene();
   scene.background = new Color("#080b18");
   scene.fog = new Fog("#080b18", 53, 105);
@@ -231,7 +243,7 @@ function createScene(options: GameOption[]) {
   scene.add(grass);
 
   const road = new Mesh(
-    new PlaneGeometry(14.2, 54),
+    new PlaneGeometry(ROAD_WIDTH, 54),
     new MeshStandardMaterial({ color: "#20293a", roughness: 0.86, metalness: 0.08 }),
   );
   road.rotation.x = -Math.PI / 2;
@@ -240,7 +252,7 @@ function createScene(options: GameOption[]) {
 
   const markers = new Group();
   scene.add(markers);
-  for (const x of [-1.5, 1.5]) {
+  for (const x of LANE_DIVIDER_X) {
     for (let index = 0; index < 19; index += 1) {
       const dash = new Mesh(
         new BoxGeometry(0.07, 0.025, 1.35),
@@ -305,7 +317,7 @@ function createScene(options: GameOption[]) {
   }
 
   const finishStripe = new Mesh(
-    new PlaneGeometry(14.2, 0.72),
+    new PlaneGeometry(ROAD_WIDTH, 0.72),
     new MeshBasicMaterial({ color: "#f8fafc" }),
   );
   finishStripe.rotation.x = -Math.PI / 2;
