@@ -16,6 +16,7 @@ import {
 import { toast } from "sonner";
 import { PartyRoomEntity, PartyRoomColumnVisibility } from "../../../types/partyRoom.types";
 import { DiamondAmount } from "@/components/common/DiamondAmount";
+import { getImageUrl } from "@/lib/getImageUrl";
 
 interface PartyRoomTableProps {
   rooms: PartyRoomEntity[];
@@ -165,7 +166,7 @@ export const PartyRoomTable: React.FC<PartyRoomTableProps> = ({
                         <td className="py-2.5 px-3.5">
                           <div className="flex items-center gap-2">
                             <img
-                              src={room.host.avatar}
+                              src={getImageUrl(room.host.avatar)}
                               alt={room.host.name}
                               className="w-7 h-7 rounded-full object-cover border border-[#362168]"
                             />

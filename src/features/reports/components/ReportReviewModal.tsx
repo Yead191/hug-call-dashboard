@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { AlertCircle, ExternalLink, Image, LoaderCircle, X } from "lucide-react";
 import { formatDateTime } from "@/lib/date";
+import { getImageUrl } from "@/lib/getImageUrl";
 import {
   REASON_LABEL,
   ReportAction,
@@ -230,7 +231,7 @@ export const ReportReviewModal: React.FC<ReportReviewModalProps> = ({
                   )}
                   {report.reportedUser?.profile && (
                     <img
-                      src={report.reportedUser.profile}
+                      src={getImageUrl(report.reportedUser.profile)}
                       alt=""
                       className="mt-2 h-12 w-12 rounded-full object-cover"
                     />
@@ -249,7 +250,7 @@ export const ReportReviewModal: React.FC<ReportReviewModalProps> = ({
                   </p>
                   {report.reporter?.profile && (
                     <img
-                      src={report.reporter.profile}
+                      src={getImageUrl(report.reporter.profile)}
                       alt=""
                       className="mt-2 h-10 w-10 rounded-full object-cover"
                     />

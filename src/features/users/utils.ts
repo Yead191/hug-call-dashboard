@@ -1,11 +1,7 @@
-import { APP_CONFIG } from "@/config/app.config";
-
-const apiOrigin = APP_CONFIG.apiUrl.replace(/\/api\/v1\/?$/, "").replace(/\/$/, "");
+import { getImageUrl } from "@/lib/getImageUrl";
 
 export function getUserProfileImageUrl(profile?: string | null): string | undefined {
-  if (!profile) return undefined;
-  if (/^https?:\/\//i.test(profile)) return profile;
-  return `${apiOrigin}/${profile.replace(/^\/+/, "")}`;
+  return getImageUrl(profile) || undefined;
 }
 
 export function formatUserDate(value?: string | null, includeTime = false): string {

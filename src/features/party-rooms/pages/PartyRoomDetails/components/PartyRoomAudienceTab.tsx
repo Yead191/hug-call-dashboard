@@ -2,6 +2,7 @@ import React from "react";
 import { Users, UserX, Clock } from "lucide-react";
 import { PartyRoomAudienceMember } from "../../../types/partyRoom.types";
 import { DiamondAmount } from "@/components/common/DiamondAmount";
+import { getImageUrl } from "@/lib/getImageUrl";
 
 interface PartyRoomAudienceTabProps {
   audience: PartyRoomAudienceMember[];
@@ -62,7 +63,7 @@ export const PartyRoomAudienceTab: React.FC<PartyRoomAudienceTabProps> = ({
                 <td className="py-2.5 px-3">
                   <div className="flex items-center gap-2.5">
                     <img
-                      src={member.avatar}
+                      src={getImageUrl(member.avatar)}
                       alt={member.name}
                       className="w-8 h-8 rounded-full object-cover border border-[#362168]"
                     />

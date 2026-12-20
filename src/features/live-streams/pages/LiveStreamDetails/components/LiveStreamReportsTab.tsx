@@ -9,6 +9,7 @@ import {
 import { toast } from "sonner";
 import { LiveReportItem } from "../../../types/liveStream.types";
 import { formatDateTime } from "@/lib/date";
+import { getImageUrl } from "@/lib/getImageUrl";
 
 interface LiveStreamReportsTabProps {
   reports: LiveReportItem[];
@@ -147,7 +148,7 @@ export const LiveStreamReportsTab: React.FC<LiveStreamReportsTabProps> = ({
 
                   <div className="flex items-center gap-2 text-[11px] text-slate-400">
                     <img
-                      src={report.reporter.avatar}
+                      src={getImageUrl(report.reporter.avatar)}
                       alt={report.reporter.name}
                       className="w-5 h-5 rounded-full object-cover border border-[#362168]"
                     />

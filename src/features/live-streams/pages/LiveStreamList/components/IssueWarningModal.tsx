@@ -8,6 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { getImageUrl } from "@/lib/getImageUrl";
 
 interface IssueWarningModalProps {
   isOpen: boolean;
@@ -68,7 +69,7 @@ export const IssueWarningModal: React.FC<IssueWarningModalProps> = ({
         <form onSubmit={handleSubmit} className="p-6 space-y-4 text-xs">
           <div className="p-3.5 rounded-2xl bg-[#130538] border border-[#362168] flex items-center gap-3">
             <img
-              src={stream.host.avatar}
+              src={getImageUrl(stream.host.avatar)}
               alt={stream.host.name}
               className="w-10 h-10 rounded-xl object-cover border border-[#362168]"
             />

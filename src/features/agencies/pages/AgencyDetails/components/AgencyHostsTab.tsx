@@ -5,6 +5,7 @@ import { HostEntity, HostAccountStatus } from "@/features/shared/types";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { DiamondAmount } from "@/components/common/DiamondAmount";
 import { formatDate } from "@/lib/date";
+import { getImageUrl } from "@/lib/getImageUrl";
 
 interface AgencyHostsTabProps {
   agencyId: string;
@@ -115,7 +116,7 @@ export const AgencyHostsTab: React.FC<AgencyHostsTabProps> = ({ agencyName, host
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-3">
                         <img
-                          src={host.profile}
+                          src={getImageUrl(host.profile)}
                           alt={host.fullName}
                           className="w-9 h-9 rounded-xl object-cover border border-[#362168]"
                         />

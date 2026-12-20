@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { PartyRoomHost } from "../../../types/partyRoom.types";
 import { formatNumber } from "@/lib/formatters";
+import { getImageUrl } from "@/lib/getImageUrl";
 
 interface PartyRoomHostCardProps {
   host: PartyRoomHost;
@@ -36,7 +37,7 @@ export const PartyRoomHostCard: React.FC<PartyRoomHostCardProps> = ({
       <div className="flex items-center gap-4">
         <div className="relative">
           <img
-            src={host.avatar}
+            src={getImageUrl(host.avatar)}
             alt={host.name}
             className="w-14 h-14 rounded-2xl object-cover border-2 border-purple-500/40 shadow-lg"
           />

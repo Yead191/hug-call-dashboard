@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { SettledResult, TopWinner } from "../types";
 import { formatCoins } from "../utils";
+import { getImageUrl } from "@/lib/getImageUrl";
 
 interface Props {
   /** What won: an icon + name, a wheel segment, a number ball... */
@@ -58,7 +59,7 @@ export function TopWinners({ winners }: { winners: TopWinner[] }) {
         {winners.slice(0, 3).map((w, i) => (
           <li key={w.user?._id ?? i} className="flex items-center gap-2 text-left text-xs text-white/80">
             {w.user?.image ? (
-              <img src={w.user.image} alt="" className="h-5 w-5 rounded-full object-cover" />
+              <img src={getImageUrl(w.user.image)} alt="" className="h-5 w-5 rounded-full object-cover" />
             ) : (
               <span className="h-5 w-5 rounded-full bg-white/20" />
             )}

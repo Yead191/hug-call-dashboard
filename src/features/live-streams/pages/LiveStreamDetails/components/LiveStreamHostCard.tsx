@@ -13,6 +13,7 @@ import {
 import { LiveStreamHost } from "../../../types/liveStream.types";
 import { DiamondAmount } from "@/components/common/DiamondAmount";
 import { formatNumber } from "@/lib/formatters";
+import { getImageUrl } from "@/lib/getImageUrl";
 
 interface LiveStreamHostCardProps {
   host: LiveStreamHost;
@@ -49,7 +50,7 @@ export const LiveStreamHostCard: React.FC<LiveStreamHostCardProps> = ({
         <div className="relative shrink-0">
           <div className="w-16 h-16 rounded-2xl overflow-hidden border-2 border-[#6DF8FB]/40 shadow-[0_0_15px_rgba(109,248,251,0.2)]">
             <img
-              src={host.avatar}
+              src={getImageUrl(host.avatar)}
               alt={host.name}
               className="w-full h-full object-cover"
             />

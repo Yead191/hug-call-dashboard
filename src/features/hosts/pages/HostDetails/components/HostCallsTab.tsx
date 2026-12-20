@@ -3,6 +3,7 @@ import { PhoneCall, Clock, CheckCircle2, PhoneMissed, PhoneOff } from "lucide-re
 import { HostCallRecord } from "@/features/shared/types";
 import { DiamondAmount } from "@/components/common/DiamondAmount";
 import { formatDate } from "@/lib/date";
+import { getImageUrl } from "@/lib/getImageUrl";
 
 interface HostCallsTabProps {
   calls: HostCallRecord[];
@@ -75,7 +76,7 @@ export const HostCallsTab: React.FC<HostCallsTabProps> = ({ calls }) => {
                   <td className="py-3.5 px-4">
                     <div className="flex items-center gap-3">
                       <img
-                        src={call.callerprofile}
+                        src={getImageUrl(call.callerprofile)}
                         alt={call.callerUsername}
                         className="w-8 h-8 rounded-full object-cover border border-[#362168]"
                       />

@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
 import { formatNumber } from "@/lib/formatters";
+import { getImageUrl } from "@/lib/getImageUrl";
 import { EndLiveDialog } from "../../components/EndLiveDialog";
 import {
   DashboardLiveComment,
@@ -82,7 +83,7 @@ function LiveComments({ comments }: { comments: DashboardLiveComment[] }) {
           className={`flex gap-3 px-4 py-4 ${comment.moderationStatus === "HIDDEN" ? "opacity-50" : ""}`}
         >
           {comment.user.profile ? (
-            <img src={comment.user.profile} alt="" className="h-9 w-9 rounded-full object-cover" />
+            <img src={getImageUrl(comment.user.profile)} alt="" className="h-9 w-9 rounded-full object-cover" />
           ) : (
             <span className="h-9 w-9 rounded-full bg-[#362168]" />
           )}
@@ -342,7 +343,7 @@ export const LiveStreamDetailsPage: React.FC = () => {
                         <span className="text-xs font-bold text-[#6DF8FB]">#{index + 1}</span>
                         {gifter.user.profile ? (
                           <img
-                            src={gifter.user.profile}
+                            src={getImageUrl(gifter.user.profile)}
                             alt=""
                             className="h-8 w-8 rounded-full object-cover"
                           />

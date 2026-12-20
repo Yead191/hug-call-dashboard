@@ -1,6 +1,7 @@
 import React from "react";
 import { ShieldAlert, CheckCircle, Clock } from "lucide-react";
 import { PartyRoomReport } from "../../../types/partyRoom.types";
+import { getImageUrl } from "@/lib/getImageUrl";
 
 interface PartyRoomReportsTabProps {
   reports: PartyRoomReport[];
@@ -55,7 +56,7 @@ export const PartyRoomReportsTab: React.FC<PartyRoomReportsTabProps> = ({
               {/* Reporter Info */}
               <div className="flex items-start gap-3">
                 <img
-                  src={report.reporter.avatar}
+                  src={getImageUrl(report.reporter.avatar)}
                   alt={report.reporter.name}
                   className="w-9 h-9 rounded-full object-cover border border-[#362168] flex-shrink-0"
                 />

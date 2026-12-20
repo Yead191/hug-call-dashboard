@@ -23,6 +23,7 @@ import {
 } from "../../../types/liveStream.types";
 import { DiamondAmount } from "@/components/common/DiamondAmount";
 import { formatNumber } from "@/lib/formatters";
+import { getImageUrl } from "@/lib/getImageUrl";
 
 interface LiveStreamTableProps {
   streams: LiveStreamEntity[];
@@ -202,7 +203,7 @@ export const LiveStreamTable: React.FC<LiveStreamTableProps> = ({
                     <td className="py-2.5 px-3.5 whitespace-nowrap">
                       <div className="flex items-center gap-2">
                         <img
-                          src={stream.host.avatar}
+                          src={getImageUrl(stream.host.avatar)}
                           alt={stream.host.name}
                           className="w-7 h-7 rounded-xl object-cover border border-[#362168] shrink-0"
                         />

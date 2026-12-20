@@ -11,6 +11,7 @@ import { LiveGiftsData } from "../../../types/liveStream.types";
 import { DiamondAmount } from "@/components/common/DiamondAmount";
 import { formatNumber } from "@/lib/formatters";
 import { formatDateTime } from "@/lib/date";
+import { getImageUrl } from "@/lib/getImageUrl";
 
 interface LiveStreamGiftsTabProps {
   giftsData: LiveGiftsData;
@@ -102,7 +103,7 @@ export const LiveStreamGiftsTab: React.FC<LiveStreamGiftsTabProps> = ({ giftsDat
                       {idx + 1}
                     </span>
                     <img
-                      src={sender.avatar}
+                      src={getImageUrl(sender.avatar)}
                       alt={sender.name}
                       className="w-9 h-9 rounded-xl object-cover border border-[#362168] shrink-0"
                     />
@@ -170,7 +171,7 @@ export const LiveStreamGiftsTab: React.FC<LiveStreamGiftsTabProps> = ({ giftsDat
                       <div className="flex items-center gap-2">
                         {item.senderAvatar && (
                           <img
-                            src={item.senderAvatar}
+                            src={getImageUrl(item.senderAvatar)}
                             alt={item.sender}
                             className="w-6 h-6 rounded-lg object-cover border border-[#362168]"
                           />

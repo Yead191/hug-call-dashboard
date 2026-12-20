@@ -17,6 +17,7 @@ import {
   ParticipantRole,
 } from "../../../types/partyRoom.types";
 import { DiamondAmount } from "@/components/common/DiamondAmount";
+import { getImageUrl } from "@/lib/getImageUrl";
 
 interface PartyRoomSeatsGridProps {
   seats: PartyRoomSeat[];
@@ -160,7 +161,7 @@ export const PartyRoomSeatsGrid: React.FC<PartyRoomSeatsGridProps> = ({
                   )}
 
                   <img
-                    src={participant.avatar}
+                    src={getImageUrl(participant.avatar)}
                     alt={participant.name}
                     className={`w-14 h-14 rounded-full object-cover border-2 shadow-md ${
                       isHostSeat

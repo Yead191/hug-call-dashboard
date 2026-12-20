@@ -6,6 +6,7 @@ import { DataTablePagination } from "@/components/common/DataTablePagination";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
 import { formatNumber } from "@/lib/formatters";
+import { getImageUrl } from "@/lib/getImageUrl";
 import { EndLiveDialog } from "../../components/EndLiveDialog";
 import {
   DashboardLive,
@@ -108,7 +109,7 @@ function LiveRow({ live, onEnd }: { live: DashboardLive; onEnd: (live: Dashboard
       <td className="px-4 py-3">
         <div className="flex items-center gap-2 whitespace-nowrap">
           {live.host.profile ? (
-            <img className="h-8 w-8 rounded-full object-cover" src={live.host.profile} alt="" />
+            <img className="h-8 w-8 rounded-full object-cover" src={getImageUrl(live.host.profile)} alt="" />
           ) : (
             <span className="h-8 w-8 rounded-full bg-[#362168]" />
           )}
