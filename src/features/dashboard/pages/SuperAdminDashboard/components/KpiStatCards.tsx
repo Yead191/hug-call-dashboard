@@ -49,7 +49,6 @@ export const KpiStatCards: React.FC<KpiStatCardsProps> = ({
       iconBg: "bg-amber-500/30 text-amber-400 border-amber-500/30",
       path: access.packages ? ROUTES.DIAMOND_PACKAGES : ROUTES.BUY_REQUESTS,
       currency: false,
-      unit: "diamonds",
     },
     access.agencies && {
       title: "Total Agencies",
@@ -78,7 +77,6 @@ export const KpiStatCards: React.FC<KpiStatCardsProps> = ({
       iconBg: "bg-fuchsia-600/30 text-fuchsia-300 border-fuchsia-500/30",
       path: ROUTES.GIFTS,
       currency: false,
-      unit: "diamonds",
     },
     access.commissions && {
       title: "Game & share commission",
@@ -91,7 +89,6 @@ export const KpiStatCards: React.FC<KpiStatCardsProps> = ({
       iconBg: "bg-violet-600/30 text-violet-300 border-violet-500/30",
       path: ROUTES.SETTINGS,
       currency: false,
-      unit: "diamonds",
     },
     access.withdrawals && {
       title: "Withdrawn",
@@ -123,36 +120,52 @@ export const KpiStatCards: React.FC<KpiStatCardsProps> = ({
       <div className={`grid grid-cols-1 ${columns} gap-4`}>
         {cards.map((card) => {
           const Icon = card.icon;
-          const formattedValue = isLoading
-            ? "Loading…"
-            : card.value === undefined
+          const formattedValue =
+            card.value === undefined
               ? "—"
               : card.currency
                 ? `৳${card.value.toLocaleString("en-US")}`
-                : `${card.value.toLocaleString("en-US")}${"unit" in card && card.unit ? ` ${card.unit}` : ""}`;
+                : card.value.toLocaleString("en-US");
           return (
             <Link
               key={card.title}
               to={card.path}
-              className="group relative rounded-2xl bg-[#1F1142] border border-[#362168] p-5 shadow-xl hover:border-[#6DF8FB]/40 transition-all duration-200 hover:-translate-y-0.5"
+              aria-busy={isLoading}
+              tabIndex={isLoading ? -1 : undefined}
+              className={`group relative rounded-2xl bg-[#1F1142] border border-[#362168] p-5 shadow-xl transition-all duration-200 ${isLoading ? "pointer-events-none animate-pulse" : "hover:border-[#6DF8FB]/40 hover:-translate-y-0.5"}`}
             >
-              <div
-                className={`w-11 h-11 rounded-full flex items-center justify-center border shrink-0 ${card.iconBg} group-hover:scale-105 transition-transform`}
-              >
-                <Icon className="w-5 h-5" />
-              </div>
-
-              <div className="mt-4 space-y-0.5">
-                <span className="text-xs text-slate-400 font-medium block">
-                  {card.title}
-                </span>
-                <div className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-                  {formattedValue}
+              {isLoading ? (
+                <div aria-hidden="true" className="space-y-4">
+                  <div className="w-11 h-11 rounded-full bg-[#362168]" />
+                  <div className="space-y-2">
+                    <div className="h-3 w-24 rounded bg-[#362168]" />
+                    <div className="h-9 w-32 rounded bg-[#362168]" />
+                    {"detail" in card && card.detail && (
+                      <div className="h-2.5 w-20 rounded bg-[#362168]" />
+                    )}
+                  </div>
                 </div>
-                {"detail" in card && card.detail && (
-                  <p className="pt-1 text-[10px] text-slate-500">{card.detail}</p>
-                )}
-              </div>
+              ) : (
+                <>
+                  <div
+                    className={`w-11 h-11 rounded-full flex items-center justify-center border shrink-0 ${card.iconBg} group-hover:scale-105 transition-transform`}
+                  >
+                    <Icon className="w-5 h-5" />
+                  </div>
+
+                  <div className="mt-4 space-y-0.5">
+                    <span className="text-xs text-slate-400 font-medium block">
+                      {card.title}
+                    </span>
+                    <div className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+                      {formattedValue}
+                    </div>
+                    {"detail" in card && card.detail && (
+                      <p className="pt-1 text-[10px] text-slate-500">{card.detail}</p>
+                    )}
+                  </div>
+                </>
+              )}
             </Link>
           );
         })}
