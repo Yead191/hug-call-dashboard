@@ -8,6 +8,7 @@ import { formatNumber } from "@/lib/formatters";
 import { getImageUrl } from "@/lib/getImageUrl";
 import { EndLiveDialog } from "../../components/EndLiveDialog";
 import {
+  DashboardLive,
   DashboardLiveComment,
   DashboardLiveGift,
   DashboardLiveStatus,
@@ -30,6 +31,15 @@ function getErrorMessage(error: unknown): string {
 
 function isActive(status: DashboardLiveStatus): boolean {
   return status === "LIVE" || status === "ENDING" || status === "FINALIZING";
+}
+
+function liveStatusLabel(live: DashboardLive): string {
+  if (live.status !== "LIVE" || !live.paused) {
+    return live.status === "ENDING" || live.status === "FINALIZING" ? "ENDING..." : live.status;
+  }
+  if (live.pauseReason === "CALL") return "On hold (host on a call)";
+  if (live.pauseReason === "HOST") return "Paused by host";
+  return "On hold";
 }
 
 function formatDate(value?: string | null): string {
@@ -219,6 +229,7 @@ export const LiveStreamDetailsPage: React.FC = () => {
   }
 
   const isLive = isActive(live.status);
+  const isPaused = live.status === "LIVE" && Boolean(live.paused);
   const comments = getDashboardRows(commentsQuery.data);
   const gifts = getDashboardRows(giftsQuery.data);
   const topGifters = live.topGifters || [];
@@ -245,11 +256,9 @@ export const LiveStreamDetailsPage: React.FC = () => {
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-xl font-bold text-white">{live.title || "Untitled live"}</h1>
               <span
-                className={`rounded-full border px-2 py-1 text-[10px] font-bold ${isLive ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300" : "border-slate-500/30 bg-slate-500/10 text-slate-300"}`}
+                className={`rounded-full border px-2 py-1 text-[10px] font-bold ${isPaused ? "border-amber-500/30 bg-amber-500/10 text-amber-300" : isLive ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300" : "border-slate-500/30 bg-slate-500/10 text-slate-300"}`}
               >
-                {live.status === "ENDING" || live.status === "FINALIZING"
-                  ? "ENDING..."
-                  : live.status}
+                {liveStatusLabel(live)}
               </span>
             </div>
             <p className="mt-1 text-xs text-slate-400">
@@ -313,7 +322,7 @@ export const LiveStreamDetailsPage: React.FC = () => {
                 ],
                 [
                   "Call rate / minute",
-                  live.callRatePerMinute == null ? "—" : formatNumber(live.callRatePerMinute),
+                  live.callRatePerMinute == null ? "—" : `${formatNumber(live.callRatePerMinute)} diamonds/min`,
                 ],
                 ["Duration", `${Math.floor((live.durationSeconds || 0) / 60)}m`],
                 ["End reason", live.endReason || live.failureReason || "—"],

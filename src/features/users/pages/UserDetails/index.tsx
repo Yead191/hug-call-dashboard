@@ -49,6 +49,7 @@ import {
   formatUserDate,
   getApiErrorMessage,
   getApiErrorStatus,
+  getLoginTypeLabel,
   getUserProfileImageUrl,
 } from "../../utils";
 
@@ -155,9 +156,9 @@ function describeActivity(activity: UserActivityItem): string {
     case "ADMIN_CREDIT":
       return `Admin added ${currencyAmount} ${currency}`;
     case "GAME_BET":
-      return `Bet ${currencyAmount} ${currency} in a game`;
+      return `Bet ${formatNumber(getActivityNumber(data, "coins"))} ${currency} in a game`;
     case "GAME_WIN":
-      return `Won ${currencyAmount} ${currency} in a game`;
+      return `Won ${formatNumber(getActivityNumber(data, "coins"))} ${currency} in a game`;
     case "WITHDRAWAL": {
       const amount = getActivityNumber(data, "amount");
       return `Requested withdrawal of ${coins} coins${amount > 0 ? ` (৳${formatNumber(amount)})` : ""}${
@@ -199,7 +200,7 @@ function describeActivity(activity: UserActivityItem): string {
           : ""
       }`;
     case "SIGNED_UP":
-      return `Joined with ${getActivityValue(data, "loginType") ?? "email"}`;
+      return `Joined with ${getLoginTypeLabel(getActivityValue(data, "loginType")) ?? "Email"}`;
     case "BANNED":
       return `Permanently banned by ${who}${
         getActivityValue(data, "reason") ? `: ${getActivityValue(data, "reason")}` : ""
@@ -408,7 +409,7 @@ function buildStats(stats: UserDetailsStats, user: DashboardUserProfile) {
     {
       label: "Game activity",
       value: `${formatNumber(stats.games?.bets)} bets`,
-      detail: `${formatNumber(stats.games?.coinsBet)} bet · ${formatNumber(stats.games?.coinsWon)} won`,
+      detail: `${formatNumber(stats.games?.coinsBet)} diamonds bet · ${formatNumber(stats.games?.coinsWon)} diamonds won`,
       icon: Gamepad2,
     },
     {
@@ -536,6 +537,11 @@ export const UserDetailsPage = () => {
               <span className="rounded-full border border-[#6DF8FB]/20 bg-[#6DF8FB]/10 px-2.5 py-1 text-[10px] font-semibold text-[#9dfbfc]">
                 {user.role}
               </span>
+              {getLoginTypeLabel(user.loginType) && (
+                <span className="rounded-full border border-[#362168] bg-[#130538]/70 px-2.5 py-1 text-[10px] font-semibold text-slate-300">
+                  {getLoginTypeLabel(user.loginType)} login
+                </span>
+              )}
             </div>
             <p className="mt-1 truncate text-sm text-slate-400">{user.email}</p>
             {user.bio && <p className="mt-3 max-w-3xl text-xs leading-relaxed text-slate-300">{user.bio}</p>}
@@ -576,7 +582,7 @@ export const UserDetailsPage = () => {
               )}
               {user.callRate != null && (
                 <span className="rounded-lg border border-[#362168] bg-[#130538]/60 px-2.5 py-1.5 text-[10px] text-slate-300">
-                  Call rate <strong className="ml-1 text-white">{formatNumber(user.callRate)} coins/min</strong>
+                  Call rate <strong className="ml-1 text-white">{formatNumber(user.callRate)} diamonds/min</strong>
                 </span>
               )}
               <span className="rounded-lg border border-[#362168] bg-[#130538]/60 px-2.5 py-1.5 text-[10px] text-slate-300">

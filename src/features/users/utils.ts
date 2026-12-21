@@ -4,6 +4,14 @@ export function getUserProfileImageUrl(profile?: string | null): string | undefi
   return getImageUrl(profile) || undefined;
 }
 
+export function getLoginTypeLabel(loginType?: string | null): string | undefined {
+  if (!loginType) return undefined;
+  if (loginType.toLowerCase() === "google") return "Google";
+  if (loginType.toLowerCase() === "apple") return "Apple";
+  if (loginType.toLowerCase() === "email") return "Email";
+  return loginType.charAt(0).toUpperCase() + loginType.slice(1);
+}
+
 export function formatUserDate(value?: string | null, includeTime = false): string {
   if (!value) return "—";
   const date = new Date(value);

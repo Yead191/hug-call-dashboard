@@ -9,6 +9,7 @@ export interface HostApplication {
   email: string;
   contact?: string | null;
   profile?: string | null;
+  faceVerificationVideo?: string | null;
   gender?: "MALE" | "FEMALE" | string | null;
   dateOfBirth?: string | null;
   city?: string | null;

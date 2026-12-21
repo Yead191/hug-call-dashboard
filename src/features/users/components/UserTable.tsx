@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { ArrowUpRight, Ban, Clock3, MoreHorizontal, ShieldCheck, Users } from "lucide-react";
 import type { DashboardUser } from "@/api/usersApi";
-import { formatUserDate, getUserProfileImageUrl } from "../utils";
+import { formatUserDate, getLoginTypeLabel, getUserProfileImageUrl } from "../utils";
 import { UserModerationDialog } from "./UserModerationDialog";
 import type { UserModerationAction } from "./UserModerationDialog";
 
@@ -137,6 +137,11 @@ export function UserTable({ users, isLoading }: UserTableProps) {
                         <div className="min-w-0">
                           <p className="truncate text-sm font-semibold text-white">{user.name}</p>
                           <p className="mt-0.5 truncate text-[11px] text-slate-400">{user.email}</p>
+                          {getLoginTypeLabel(user.loginType) && (
+                            <span className="mt-1 inline-flex rounded-full border border-[#362168] bg-[#130538]/70 px-2 py-0.5 text-[9px] font-semibold text-slate-300">
+                              {getLoginTypeLabel(user.loginType)}
+                            </span>
+                          )}
                           {user.contact && (
                             <p className="mt-0.5 truncate text-[10px] text-slate-500">
                               {user.contact}

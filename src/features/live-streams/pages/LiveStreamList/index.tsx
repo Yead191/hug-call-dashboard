@@ -39,6 +39,13 @@ function displayStatus(status: DashboardLiveStatus): string {
   return status;
 }
 
+function liveStatusLabel(live: DashboardLive): string {
+  if (live.status !== "LIVE" || !live.paused) return displayStatus(live.status);
+  if (live.pauseReason === "CALL") return "On hold (host on a call)";
+  if (live.pauseReason === "HOST") return "Paused by host";
+  return "On hold";
+}
+
 const PremiumSkeleton = () => (
   <div className="space-y-4 animate-pulse" aria-label="Loading live streams">
     <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
@@ -87,6 +94,7 @@ const StatCard = ({
 function LiveRow({ live, onEnd }: { live: DashboardLive; onEnd: (live: DashboardLive) => void }) {
   const navigate = useNavigate();
   const active = isActive(live.status);
+  const isPaused = live.status === "LIVE" && Boolean(live.paused);
 
   return (
     <tr
@@ -96,7 +104,7 @@ function LiveRow({ live, onEnd }: { live: DashboardLive; onEnd: (live: Dashboard
       <td className="px-4 py-3">
         <div className="flex min-w-[220px] items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#130538] text-[#6DF8FB]">
-            <Radio className={active ? "h-4 w-4 animate-pulse" : "h-4 w-4"} />
+            <Radio className={active && !isPaused ? "h-4 w-4 animate-pulse" : "h-4 w-4"} />
           </div>
           <div className="min-w-0">
             <div className="max-w-[260px] truncate font-bold text-white">
@@ -135,14 +143,16 @@ function LiveRow({ live, onEnd }: { live: DashboardLive; onEnd: (live: Dashboard
       <td className="whitespace-nowrap px-4 py-3">
         <span
           className={`rounded-full border px-2 py-1 text-[10px] font-bold ${
-            active
-              ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+            isPaused
+              ? "border-amber-500/30 bg-amber-500/10 text-amber-300"
+              : active
+                ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
               : live.status === "FAILED"
                 ? "border-rose-500/30 bg-rose-500/10 text-rose-300"
                 : "border-slate-500/30 bg-slate-500/10 text-slate-300"
           }`}
         >
-          {displayStatus(live.status)}
+          {liveStatusLabel(live)}
         </span>
         {live.hostConnected === false && active && (
           <div className="mt-1 text-[10px] text-amber-300">Host disconnected</div>

@@ -20,6 +20,7 @@ export interface DashboardUser {
   _id: string;
   name: string;
   email: string;
+  loginType?: "email" | "google" | "apple" | null;
   contact?: string | null;
   profile?: string | null;
   role: DashboardUserRole;

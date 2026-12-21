@@ -744,7 +744,9 @@ export const HostDetailsPage: React.FC = () => {
                 </div>
                 <div>
                   <dt className="text-slate-500">Call rate</dt>
-                  <dd className="mt-1 text-slate-200">{number(host.callRate)} coins/min</dd>
+                  <dd className="mt-1 text-slate-200">
+                    {host.callRate == null ? "—" : `${number(host.callRate)} diamonds/min`}
+                  </dd>
                 </div>
               </dl>
             </section>

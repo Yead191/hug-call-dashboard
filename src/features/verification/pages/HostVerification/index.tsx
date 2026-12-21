@@ -1,12 +1,15 @@
 import React, { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import * as Dialog from "@radix-ui/react-dialog";
 import {
   CalendarDays,
   Check,
   Clock3,
+  Download,
   LoaderCircle,
   Mail,
   MapPin,
+  Play,
   Phone,
   RefreshCw,
   Search,
@@ -26,6 +29,7 @@ import {
 } from "@/api/hostVerificationApi";
 import { useGetDashboardPendingActionsQuery } from "@/api/dashboardApi";
 import { normalizeApiError } from "@/api/apiError";
+import { APP_CONFIG } from "@/config/app.config";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { DataTablePagination } from "@/components/common/DataTablePagination";
 import { PermissionGate } from "@/components/common/PermissionGate";
@@ -66,6 +70,17 @@ function getLocation(applicant: HostApplication): string {
   return [applicant.city, applicant.country].filter(Boolean).join(", ") || "Location not provided";
 }
 
+function getVerificationMediaUrl(path?: string | null): string | undefined {
+  if (!path) return undefined;
+  if (/^https?:\/\//i.test(path) || path.startsWith("data:") || path.startsWith("blob:")) {
+    return path;
+  }
+
+  const baseUrl =
+    APP_CONFIG.assetUrl || APP_CONFIG.apiUrl.replace(/\/api\/v1\/?$/i, "");
+  return `${baseUrl}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
 function statusStyle(status: HostApplicationStatus): string {
   if (status === "pending") return "border-amber-300/20 bg-amber-300/10 text-amber-200";
   if (status === "approved") return "border-emerald-300/20 bg-emerald-300/10 text-emerald-200";
@@ -80,6 +95,7 @@ export const HostVerificationPage: React.FC = () => {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(20);
   const [actionTarget, setActionTarget] = useState<ActionTarget | null>(null);
+  const [videoTarget, setVideoTarget] = useState<HostApplication | null>(null);
   const activeTab = notificationUserId ? "pending" : selectedTab;
   const activeSearch = notificationUserId || search;
   const debouncedSearch = useDebounce(activeSearch.trim(), 350);
@@ -324,7 +340,7 @@ export const HostVerificationPage: React.FC = () => {
           ) : (
             <>
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[1020px] table-fixed text-left">
+                <table className="w-full min-w-[1200px] table-fixed text-left">
                   <thead className="border-b border-[#362168] bg-[#1A0D38]">
                     <tr className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                       <th className="w-[175px] px-3 py-3.5">Applicant</th>
@@ -333,7 +349,7 @@ export const HostVerificationPage: React.FC = () => {
                       <th className="w-[150px] px-3 py-3.5">Location</th>
                       <th className="w-[165px] px-3 py-3.5">Applied</th>
                       <th className="w-[100px] px-3 py-3.5">Status</th>
-                      <th className="w-[155px] px-3 py-3.5 text-right">Actions</th>
+                      <th className="w-[245px] px-3 py-3.5 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#362168]/70">
@@ -405,6 +421,16 @@ export const HostVerificationPage: React.FC = () => {
                           </td>
                           <td className="px-3 py-4">
                             <div className="flex items-center justify-end gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => setVideoTarget(applicant)}
+                                aria-label={`Watch ${applicant.name}'s face verification video`}
+                                title="Watch face verification video"
+                                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#6DF8FB]/20 bg-[#6DF8FB]/[0.05] px-2 text-[10px] font-semibold text-[#9dfbfc] transition-colors hover:bg-[#6DF8FB]/10"
+                              >
+                                <Play className="h-3 w-3" />
+                                <span>Watch video</span>
+                              </button>
                               {applicant.hostStatus === "pending" ? (
                                 <PermissionGate permission="verification:review">
                                   <>
@@ -481,6 +507,75 @@ export const HostVerificationPage: React.FC = () => {
           )}
         </section>
       ) : null}
+
+      <Dialog.Root open={Boolean(videoTarget)} onOpenChange={(open) => !open && setVideoTarget(null)}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm" />
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-[70] max-h-[92vh] w-[calc(100%-2rem)] max-w-3xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-[#362168] bg-[#1F1142] p-5 shadow-2xl sm:p-6">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <Dialog.Title className="text-base font-bold text-white">
+                  Face verification video
+                </Dialog.Title>
+                <Dialog.Description className="mt-1 text-xs text-slate-400">
+                  Review the video and compare it with the applicant profile photo.
+                </Dialog.Description>
+              </div>
+              <Dialog.Close
+                aria-label="Close video preview"
+                className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-[#2A1A50] hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </Dialog.Close>
+            </div>
+
+            {videoTarget && (
+              <div className="mt-5 grid gap-4 sm:grid-cols-[140px_minmax(0,1fr)]">
+                <div className="space-y-2">
+                  {getVerificationMediaUrl(videoTarget.profile) ? (
+                    <img
+                      src={getVerificationMediaUrl(videoTarget.profile)}
+                      alt={`${videoTarget.name} profile`}
+                      className="aspect-square w-full rounded-xl border border-[#362168] object-cover"
+                    />
+                  ) : (
+                    <div className="grid aspect-square w-full place-items-center rounded-xl border border-[#362168] bg-[#130538] text-slate-500">
+                      <UserRound className="h-8 w-8" />
+                    </div>
+                  )}
+                  <p className="truncate text-xs font-semibold text-white">{videoTarget.name}</p>
+                  <p className="truncate text-[10px] text-slate-400">{videoTarget.email}</p>
+                </div>
+                <div className="min-w-0">
+                  {videoTarget.faceVerificationVideo ? (
+                    <>
+                      <video
+                        src={getVerificationMediaUrl(videoTarget.faceVerificationVideo)}
+                        controls
+                        playsInline
+                        preload="metadata"
+                        className="max-h-[480px] w-full rounded-xl bg-black object-contain"
+                      />
+                      <a
+                        href={getVerificationMediaUrl(videoTarget.faceVerificationVideo)}
+                        download
+                        className="mt-3 inline-flex items-center gap-2 rounded-lg border border-[#362168] px-3 py-2 text-xs font-semibold text-slate-200 transition-colors hover:border-[#6DF8FB]/40 hover:text-white"
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        Download video
+                      </a>
+                    </>
+                  ) : (
+                    <div className="flex min-h-48 items-center justify-center rounded-xl border border-dashed border-[#362168] bg-[#130538]/60 px-5 text-center text-sm text-slate-400">
+                      No video (applied before this update)
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
 
       {actionTarget && dialogCopy && (
         <ConfirmDialog

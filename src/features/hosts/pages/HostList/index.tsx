@@ -84,6 +84,9 @@ function HostRow({ host, onClick }: { host: DashboardHost; onClick: () => void }
         ) : <span className="text-xs text-slate-500">Independent</span>}
       </td>
       <td className="px-5 py-3.5 text-xs text-slate-300">Level {host.hostLevel}</td>
+      <td className="px-5 py-3.5 whitespace-nowrap text-xs text-slate-300">
+        {host.callRate == null ? "—" : `${formatNumber(host.callRate)} diamonds/min`}
+      </td>
       <td className="px-5 py-3.5 text-xs text-slate-300">{formatNumber(host.totalCoinsReceived)}</td>
       <td className="px-5 py-3.5">
         {host.pendingReports > 0 ? (
@@ -227,8 +230,8 @@ export const HostListPage: React.FC = () => {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[820px] text-left">
-            <thead><tr className="text-[10px] uppercase tracking-wider text-slate-500"><th className="px-5 pb-3 font-semibold">Host</th><th className="px-5 pb-3 font-semibold">Agency</th><th className="px-5 pb-3 font-semibold">Level</th><th className="px-5 pb-3 font-semibold">Coins earned</th><th className="px-5 pb-3 font-semibold">Reports</th><th className="px-5 pb-3 font-semibold">Status</th></tr></thead>
+          <table className="w-full min-w-[980px] text-left">
+            <thead><tr className="text-[10px] uppercase tracking-wider text-slate-500"><th className="px-5 pb-3 font-semibold">Host</th><th className="px-5 pb-3 font-semibold">Agency</th><th className="px-5 pb-3 font-semibold">Level</th><th className="px-5 pb-3 font-semibold">Call rate</th><th className="px-5 pb-3 font-semibold">Coins earned</th><th className="px-5 pb-3 font-semibold">Reports</th><th className="px-5 pb-3 font-semibold">Status</th></tr></thead>
             {isLoading ? null : (
               <tbody>{hosts.map((host) => <HostRow key={host._id} host={host} onClick={() => navigate(`/hosts/${host._id}`)} />)}</tbody>
             )}

@@ -19,6 +19,8 @@ export interface DashboardLive {
   host: DashboardLiveHost;
   hostConnected?: boolean;
   callRatePerMinute?: number;
+  paused?: boolean;
+  pauseReason?: "CALL" | "HOST" | null;
   startedAt: string;
   endedAt?: string | null;
   endReason?: string | null;
