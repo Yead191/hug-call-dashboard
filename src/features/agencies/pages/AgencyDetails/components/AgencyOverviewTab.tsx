@@ -93,14 +93,20 @@ export const AgencyOverviewTab: React.FC<AgencyOverviewTabProps> = ({
             >
               <div className="flex items-center justify-between mb-3">
                 <span className="text-xs font-medium text-slate-400">{stat.title}</span>
-                <div className={`w-9 h-9 rounded-xl ${stat.bg} border flex items-center justify-center shrink-0`}>
+                <div
+                  className={`w-9 h-9 rounded-xl ${stat.bg} border flex items-center justify-center shrink-0`}
+                >
                   <Icon className={`w-4 h-4 ${stat.color}`} />
                 </div>
               </div>
 
               <div className="flex items-baseline gap-2 mb-1.5">
                 {stat.amount !== undefined ? (
-                  <DiamondAmount amount={stat.amount} size="lg" className="font-bold text-white text-xl" />
+                  <DiamondAmount
+                    amount={stat.amount}
+                    size="lg"
+                    className="font-bold text-white text-xl"
+                  />
                 ) : (
                   <span className="text-2xl font-bold text-white tracking-tight">{stat.count}</span>
                 )}
