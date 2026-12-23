@@ -36,6 +36,13 @@ export interface GameRules {
   options: GameOption[];
 }
 
+/** Server race animation plan for Car Racing. */
+export interface RacePlan {
+  ranking: string[];
+  checkpoints: number[];
+  progress: Record<string, number[]>;
+}
+
 /** A round. `TPlan` is the game's animation plan (race, wheel stop, ball draw). */
 export interface GameRound<TPlan = unknown> {
   roundId: string;

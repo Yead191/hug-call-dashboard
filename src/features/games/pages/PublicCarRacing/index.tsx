@@ -8,11 +8,10 @@ import { APP_CONFIG } from "@/config/app.config";
 import { useAuth } from "@/hooks/useAuth";
 import { authStorage } from "@/services/auth/auth-storage";
 import { setPublicGameAccessToken } from "@/services/auth/public-game-token";
-import { CarRacingGame } from "@/features/games/car-racing";
 import { LuckyWheelGame } from "@/features/games/lucky-wheel/components/LuckyWheelGame";
 import { Lucky28Game } from "@/features/games/lucky-28/components/Lucky28Game";
+import { LocalCarRacingHost } from "./LocalCarRacingHost";
 import { newIdempotencyKey } from "@/features/games/shared/utils";
-import type { CarRacingViewState, RacePlan } from "@/features/games/car-racing/types";
 import type { LuckyWheelViewState, WheelPlan } from "@/features/games/lucky-wheel/types";
 import type { DrawPlan, Lucky28ViewState } from "@/features/games/lucky-28/types";
 import type {
@@ -28,8 +27,8 @@ import type {
 } from "@/features/games/shared/types";
 import type { GameStateSnapshot } from "@/features/games/game.types";
 
-type GameType = "CAR_RACING" | "LUCKY_WHEEL" | "LUCKY_28";
-type GamePlan = RacePlan | WheelPlan | DrawPlan;
+type GameType = "LUCKY_WHEEL" | "LUCKY_28";
+type GamePlan = WheelPlan | DrawPlan;
 type LiveRound = GameRound<GamePlan>;
 type LiveState = GameViewState<GamePlan>;
 type LiveSnapshot = GameStateSnapshot<GamePlan>;
@@ -134,16 +133,6 @@ function isRecentResult(value: unknown): value is RecentResult {
 
 function isGamePlan(value: unknown, gameType: GameType): value is GamePlan {
   if (!isRecord(value)) return false;
-  if (gameType === "CAR_RACING") {
-    return Array.isArray(value.ranking) &&
-      value.ranking.every((key) => typeof key === "string") &&
-      Array.isArray(value.checkpoints) &&
-      value.checkpoints.every((point) => typeof point === "number") &&
-      isRecord(value.progress) &&
-      Object.values(value.progress).every((positions) =>
-        Array.isArray(positions) && positions.every((position) => Number.isFinite(position)),
-      );
-  }
   if (gameType === "LUCKY_WHEEL") {
     return Number.isInteger(value.segmentIndex) &&
       Number.isFinite(value.spins) &&
@@ -243,12 +232,19 @@ function readFragmentToken() {
 }
 
 const GAME_SLUGS: Record<string, GameType> = {
-  "car-racing": "CAR_RACING",
   "lucky-wheel": "LUCKY_WHEEL",
   "lucky-28": "LUCKY_28",
 };
 
 export const PublicCarRacingPage: React.FC = () => {
+  const { gameSlug = "" } = useParams<{ gameSlug: string }>();
+  if (gameSlug === "car-racing") {
+    return <LocalCarRacingHost />;
+  }
+  return <LivePublicGamesPage />;
+};
+
+const LivePublicGamesPage: React.FC = () => {
   const { gameSlug = "" } = useParams<{ gameSlug: string }>();
   const { accessToken: sessionToken, role } = useAuth();
   const [initialAuth] = useState(() => {
@@ -442,36 +438,20 @@ function LiveGame({
     }
   };
 
-  let gameScreen: React.ReactNode;
-  if (gameType === "CAR_RACING") {
-    gameScreen = <CarRacingGame key={state.round?.roundId ?? "waiting"} state={state as CarRacingViewState} onPlaceBet={onPlaceBet} canBet={canBet} title="Car Racing" connectionStatus={connection} />;
-  } else if (gameType === "LUCKY_WHEEL") {
-    gameScreen = <LuckyWheelGame key={state.round?.roundId ?? "waiting"} state={state as LuckyWheelViewState} onPlaceBet={onPlaceBet} canBet={canBet} title="Lucky Wheel" />;
-  } else {
-    gameScreen = <Lucky28Game key={state.round?.roundId ?? "waiting"} state={state as Lucky28ViewState} onPlaceBet={onPlaceBet} canBet={canBet} title="Lucky 28" />;
-  }
+  const gameScreen =
+    gameType === "LUCKY_WHEEL" ? (
+      <LuckyWheelGame key={state.round?.roundId ?? "waiting"} state={state as LuckyWheelViewState} onPlaceBet={onPlaceBet} canBet={canBet} title="Lucky Wheel" />
+    ) : (
+      <Lucky28Game key={state.round?.roundId ?? "waiting"} state={state as Lucky28ViewState} onPlaceBet={onPlaceBet} canBet={canBet} title="Lucky 28" />
+    );
 
   return (
-    <div
-      className={`flex w-full bg-[#030611] ${
-        gameType === "CAR_RACING"
-          ? "min-h-[100dvh] items-center justify-center"
-          : "min-h-[100dvh] items-end justify-center sm:items-center sm:px-4 sm:py-6"
-      }`}
-    >
-      <div
-        className={`relative w-full ${
-          gameType === "CAR_RACING"
-            ? "h-[100dvh]"
-            : "h-[50dvh] max-w-md sm:h-[min(900px,calc(100dvh-3rem))]"
-        }`}
-      >
-        {gameType !== "CAR_RACING" && (
-          <div className="absolute right-3 top-3 z-20 flex items-center gap-1.5 rounded-full border border-white/10 bg-black/35 px-2.5 py-1 text-[9px] font-semibold text-white/70">
-            {connection === "connected" ? <Wifi className="h-3 w-3 text-emerald-400" /> : <WifiOff className="h-3 w-3 text-amber-300" />}
-            {connection === "connected" ? "Live" : connection === "connecting" ? "Connecting" : "Reconnecting"}
-          </div>
-        )}
+    <div className="flex min-h-[100dvh] w-full items-end justify-center bg-[#030611] sm:items-center sm:px-4 sm:py-6">
+      <div className="relative h-[50dvh] w-full max-w-md sm:h-[min(900px,calc(100dvh-3rem))]">
+        <div className="absolute right-3 top-3 z-20 flex items-center gap-1.5 rounded-full border border-white/10 bg-black/35 px-2.5 py-1 text-[9px] font-semibold text-white/70">
+          {connection === "connected" ? <Wifi className="h-3 w-3 text-emerald-400" /> : <WifiOff className="h-3 w-3 text-amber-300" />}
+          {connection === "connected" ? "Live" : connection === "connecting" ? "Connecting" : "Reconnecting"}
+        </div>
         {gameScreen}
       </div>
     </div>
