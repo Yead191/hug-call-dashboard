@@ -5,7 +5,7 @@ import type { FetchBaseQueryError } from "@reduxjs/toolkit/query";
 import { DataTablePagination } from "@/components/common/DataTablePagination";
 import { normalizeApiError } from "@/api/apiError";
 import type { GamePagination } from "@/features/games/game.types";
-import { formatCoins } from "../car-racing/utils";
+import { formatCoins } from "../shared/utils";
 
 export function gamePath(gameType: string, page: string) {
   return `/games/${encodeURIComponent(gameType)}/${page}`;

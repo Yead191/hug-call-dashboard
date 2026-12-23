@@ -27,6 +27,7 @@ dist-ssr
 .env
 .env.production
 !.env.example
+AGENT.md
 
 # Test outputs
 test-results/
