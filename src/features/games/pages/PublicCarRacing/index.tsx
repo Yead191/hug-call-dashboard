@@ -11,6 +11,7 @@ import { setPublicGameAccessToken } from "@/services/auth/public-game-token";
 import { LuckyWheelGame } from "@/features/games/lucky-wheel/components/LuckyWheelGame";
 import { Lucky28Game } from "@/features/games/lucky-28/components/Lucky28Game";
 import { LiveCarRacingHost } from "./LiveCarRacingHost";
+import "@/features/games/lucky-wheel/lucky-wheel.css";
 import { newIdempotencyKey } from "@/features/games/shared/utils";
 import type { LuckyWheelViewState, WheelPlan } from "@/features/games/lucky-wheel/types";
 import type { DrawPlan, Lucky28ViewState } from "@/features/games/lucky-28/types";
@@ -444,6 +445,10 @@ function LiveGame({
     ) : (
       <Lucky28Game key={state.round?.roundId ?? "waiting"} state={state as Lucky28ViewState} onPlaceBet={onPlaceBet} canBet={canBet} title="Lucky 28" />
     );
+
+  if (gameType === "LUCKY_WHEEL") {
+    return <div className="lucky-wheel-page">{gameScreen}</div>;
+  }
 
   return (
     <div className="flex min-h-[100dvh] w-full items-end justify-center bg-[#030611] sm:items-center sm:px-4 sm:py-6">

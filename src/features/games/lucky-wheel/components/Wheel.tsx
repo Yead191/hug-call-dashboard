@@ -12,6 +12,7 @@ interface Props {
   /** Content of the centre hub (countdown, "GO"...). */
   hub?: ReactNode;
   size?: number;
+  className?: string;
 }
 
 const R = 92; // segment radius in the 200x200 viewBox
@@ -33,11 +34,11 @@ const slicePath = (from: number, to: number) => {
  * The wheel: equal segments clockwise from the top, the pointer fixed at the top. It only
  * draws; the game decides the rotation from the server's plan.
  */
-export function Wheel({ options, rotation, winner, spinning, hub, size = 270 }: Props) {
+export function Wheel({ options, rotation, winner, spinning, hub, size, className = "" }: Props) {
   const count = Math.max(1, options.length);
   const seg = 360 / count;
   return (
-    <div className="relative mx-auto" style={{ width: size, height: size }}>
+    <div className={`relative mx-auto ${className}`} style={size ? { width: size, height: size } : undefined}>
       {/* pointer */}
       <div className="absolute left-1/2 top-[-6px] z-20 -translate-x-1/2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]">
         <svg width="30" height="36" viewBox="0 0 30 36">
