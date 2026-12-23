@@ -12,13 +12,31 @@ export type GameMode = "PICK" | "WHEEL";
 /** The single option every bet goes on in a WHEEL game. */
 export const WHEEL_STAKE_OPTION = "STAKE";
 
+export type CircuitMode = "DAY" | "NIGHT";
+export type CircuitModeSource = "FIXED" | "ALTERNATE" | "SCHEDULE";
+export type CircuitModePolicy = "ALTERNATE" | "DAY_ONLY" | "NIGHT_ONLY" | "SCHEDULE";
+
+export interface CarCircuitConfig {
+  dayEnabled: boolean;
+  nightEnabled: boolean;
+  modePolicy: CircuitModePolicy;
+  timezone: string;
+}
+
 export interface GameOption {
   key: string; // vehicle key, wheel segment key ("X5", "TRY_AGAIN") or number key ("N7")
   name: string; // shown to the user
   color?: string; // #RRGGBB
   image?: string; // optional custom art
+  imageUrl?: string | null;
+  subtitle?: string;
+  hugId?: string;
+  bodyType?: string;
   multiplier: number; // 2.4 = bet x 2.4 back on a win; 0 = lose (wheel only)
   probability: number; // percent
+  weight?: number;
+  enabled?: boolean;
+  sortOrder?: number;
 }
 
 export interface GameRules {
@@ -34,6 +52,16 @@ export interface GameRules {
   runningSeconds: number;
   resultSeconds: number;
   options: GameOption[];
+  allowedBets?: number[];
+  maxBetsPerRound?: number;
+  winResultSeconds?: number;
+  loseResultSeconds?: number;
+  activeCarsPerRace?: number;
+  rotationEnabled?: boolean;
+  fixedLineup?: string[] | null;
+  trackEnabled?: boolean;
+  circuit?: CarCircuitConfig;
+  payoutRule?: string;
 }
 
 /** Server race animation plan for Car Racing. */
@@ -60,6 +88,10 @@ export interface GameRound<TPlan = unknown> {
   winner: string | null; // null while BETTING
   plan: TPlan | null; // null while BETTING
   serverSeed: string | null; // null until RESULT
+  lineup?: string[];
+  circuitMode?: CircuitMode;
+  circuitModeSource?: CircuitModeSource;
+  trackEnabled?: boolean;
 }
 
 export type Pool = Record<string, { amount: number; players: number }>;
@@ -75,6 +107,10 @@ export interface RecentResult {
   roundId: string;
   roundNo: number;
   winner: string | null;
+  multiplier?: number;
+  completedAt?: string;
+  lineup?: string[];
+  circuitMode?: CircuitMode;
 }
 
 export interface TopWinner {

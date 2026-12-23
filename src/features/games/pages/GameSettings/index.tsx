@@ -13,6 +13,7 @@ import { PageLoader } from "@/components/common/PageLoader";
 import type { GameAdminConfig, GameAdminOption } from "@/features/games/game.types";
 import { GameError, GamePageTitle, dateTime, responseError, rtpErrorKeys } from "@/features/games/admin/shared";
 import { previewGameRtp } from "@/features/games/admin/gameConfigMath";
+import { CarRacingSettingsPage } from "@/features/games/pages/CarRacingSettings";
 
 type SettingsDraft = GameAdminConfig;
 type ValidationErrors = Record<string, string>;
@@ -130,6 +131,12 @@ function changedFields(original: SettingsDraft, draft: SettingsDraft): Partial<S
 }
 
 export const GameSettingsPage: React.FC = () => {
+  const { gameType } = useParams<{ gameType: string }>();
+  if (gameType === "CAR_RACING") return <CarRacingSettingsPage />;
+  return <GenericGameSettingsPage />;
+};
+
+const GenericGameSettingsPage: React.FC = () => {
   const { gameType } = useParams<{ gameType: string }>();
   const { hasPermission } = useAuth();
   const canEdit = hasPermission("games:manage");

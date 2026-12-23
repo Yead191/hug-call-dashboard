@@ -50,7 +50,14 @@ export function rtpErrorKeys(error: unknown): string[] {
 
 export function GameAdminNav({ gameType }: { gameType: string }) {
   const tabs = [
+    ...(gameType === "CAR_RACING" ? [{ label: "Live", path: "live" }] : []),
     { label: "Settings", path: "settings" },
+    ...(gameType === "CAR_RACING"
+      ? [
+          { label: "Vehicles", path: "vehicles" },
+          { label: "Schedules", path: "schedules" },
+        ]
+      : []),
     { label: "Reports", path: "reports" },
     { label: "Rounds", path: "rounds" },
   ];

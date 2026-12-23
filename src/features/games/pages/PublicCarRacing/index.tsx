@@ -10,7 +10,7 @@ import { authStorage } from "@/services/auth/auth-storage";
 import { setPublicGameAccessToken } from "@/services/auth/public-game-token";
 import { LuckyWheelGame } from "@/features/games/lucky-wheel/components/LuckyWheelGame";
 import { Lucky28Game } from "@/features/games/lucky-28/components/Lucky28Game";
-import { LocalCarRacingHost } from "./LocalCarRacingHost";
+import { LiveCarRacingHost } from "./LiveCarRacingHost";
 import { newIdempotencyKey } from "@/features/games/shared/utils";
 import type { LuckyWheelViewState, WheelPlan } from "@/features/games/lucky-wheel/types";
 import type { DrawPlan, Lucky28ViewState } from "@/features/games/lucky-28/types";
@@ -239,7 +239,7 @@ const GAME_SLUGS: Record<string, GameType> = {
 export const PublicCarRacingPage: React.FC = () => {
   const { gameSlug = "" } = useParams<{ gameSlug: string }>();
   if (gameSlug === "car-racing") {
-    return <LocalCarRacingHost />;
+    return <LiveCarRacingHost />;
   }
   return <LivePublicGamesPage />;
 };

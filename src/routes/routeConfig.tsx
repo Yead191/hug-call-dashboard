@@ -79,6 +79,9 @@ const PartyRoomListPage = lazy(() => import("@/features/party-rooms/pages/PartyR
 const PartyRoomDetailsPage = lazy(() => import("@/features/party-rooms/pages/PartyRoomDetails"));
 const GameListPage = lazy(() => import("@/features/games/pages/GameList"));
 const GameSettingsPage = lazy(() => import("@/features/games/pages/GameSettings"));
+const CarRacingLivePage = lazy(() => import("@/features/games/pages/CarRacingLive"));
+const CarRacingVehiclesPage = lazy(() => import("@/features/games/pages/CarRacingVehicles"));
+const CarRacingSchedulesPage = lazy(() => import("@/features/games/pages/CarRacingSchedules"));
 const GameReportsPage = lazy(() => import("@/features/games/pages/GameReports"));
 const GameRoundsPage = lazy(() => import("@/features/games/pages/GameRounds"));
 const GameRoundDetailsPage = lazy(() => import("@/features/games/pages/GameRoundDetails"));
@@ -203,6 +206,9 @@ export const router = createBrowserRouter([
               { path: ROUTES.GAMES, element: <GameListPage /> },
               { path: "/games/blocks", element: <GameBlockedPlayersPage /> },
               { path: "/games/:gameType/settings", element: <GameSettingsPage /> },
+              { path: "/games/CAR_RACING/live", element: <CarRacingLivePage /> },
+              { path: "/games/CAR_RACING/vehicles", element: <CarRacingVehiclesPage /> },
+              { path: "/games/CAR_RACING/schedules", element: <CarRacingSchedulesPage /> },
               { path: "/games/:gameType/reports", element: <GameReportsPage /> },
               { path: "/games/:gameType/rounds", element: <GameRoundsPage /> },
               { path: "/games/:gameType/rounds/:roundId", element: <GameRoundDetailsPage /> },

@@ -80,11 +80,11 @@ export const GameRoundsPage: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[980px] text-left text-xs">
               <thead className="bg-[#2A1A50]/70 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                <tr>{["Round", "Started", "Phase", "Winner", "Total bet", "Payout", "House profit", "Players", ""].map((item) => <th key={item} className="px-4 py-3">{item}</th>)}</tr>
+                <tr>{["Round", "Started", "Phase", ...(gameType === "CAR_RACING" ? ["Lineup", "Circuit"] : []), "Winner", "Total bet", "Payout", "House profit", "Players", ""].map((item) => <th key={item} className="px-4 py-3">{item}</th>)}</tr>
               </thead>
               <tbody className="divide-y divide-[#362168]/50">
                 {rounds.map((round) => <RoundRow key={round.roundId} round={round} gameType={gameType} optionColors={optionColors} />)}
-                {!rounds.length && <tr><td colSpan={9} className="py-8"><EmptyState title="No rounds found" description="No round records match this date range." /></td></tr>}
+                {!rounds.length && <tr><td colSpan={gameType === "CAR_RACING" ? 11 : 9} className="py-8"><EmptyState title="No rounds found" description="No round records match this date range." /></td></tr>}
               </tbody>
             </table>
           </div>
@@ -116,6 +116,8 @@ function RoundRow({
       <td className="px-4 py-3 font-mono font-bold text-white">#{round.roundNo}</td>
       <td className="px-4 py-3 text-slate-400">{formatDate(round.startedAt)}</td>
       <td className="px-4 py-3"><PhaseBadge phase={round.phase} /></td>
+      {gameType === "CAR_RACING" && <td className="px-4 py-3 text-slate-300">{round.lineup?.join(", ") || "—"}</td>}
+      {gameType === "CAR_RACING" && <td className="px-4 py-3 text-slate-300">{round.circuitMode || "—"}</td>}
       <td className="px-4 py-3">
         {round.winner ? (
           <span className="inline-flex items-center gap-2 font-semibold text-white">

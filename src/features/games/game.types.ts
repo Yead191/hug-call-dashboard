@@ -1,4 +1,8 @@
 import type {
+  CarCircuitConfig,
+  CircuitMode,
+  CircuitModePolicy,
+  CircuitModeSource,
   GameMode,
   GameRound,
   GameRules,
@@ -27,14 +31,29 @@ export interface GameApiResponse<T> {
 export interface GameAdminOption {
   key: string;
   name: string;
+  subtitle?: string;
+  hugId?: string;
+  bodyType?: string;
   color?: string;
   image?: string;
+  imageUrl?: string | null;
   multiplier: number;
   weight: number;
   enabled: boolean;
   sortOrder: number;
   rtp?: number;
   rtpPercent?: number;
+}
+
+export interface CarLineupVehicleRtp {
+  key: string;
+  rtpPercent: number;
+}
+
+export interface CarLineupRtp {
+  lineup: string[];
+  rtp: CarLineupVehicleRtp[];
+  maxRtpPercent: number;
 }
 
 export interface GameAdminConfig extends Omit<GameRules, "options"> {
@@ -46,7 +65,78 @@ export interface GameAdminConfig extends Omit<GameRules, "options"> {
   rtp?: Array<{ key: string; rtpPercent: number }>;
   rtpPercent?: number;
   options: GameAdminOption[];
+  lineups?: CarLineupRtp[];
 }
+
+export interface CarRacingLiveRace {
+  roundId: string;
+  roundNo: number;
+  phase: string;
+  betEndAt?: string;
+  runEndAt?: string;
+  resultEndAt?: string;
+  lineup: string[];
+  circuitMode?: CircuitMode;
+  circuitModeSource?: CircuitModeSource;
+  trackEnabled?: boolean;
+  options?: Array<{
+    key: string;
+    name: string;
+    multiplier: number;
+    probability?: number;
+    image?: string | null;
+  }>;
+  pool?: Pool;
+  winner?: string | null;
+}
+
+export interface CarRacingLiveState {
+  enabled: boolean;
+  phase: string;
+  serverTime: string;
+  players: {
+    totalRegistered: number;
+    activeNow: number;
+    inCurrentRace: number;
+  };
+  currentRace: CarRacingLiveRace | null;
+  previousRace?: {
+    roundNo: number;
+    winner: string | null;
+    lineup?: string[];
+    circuitMode?: CircuitMode;
+  } | null;
+}
+
+export interface CarRacingSchedule {
+  scheduleId: string;
+  circuitMode: CircuitMode;
+  timezone: string;
+  startTime: string;
+  endTime: string;
+  daysOfWeek?: number[];
+  crossesMidnight?: boolean;
+  enabled: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface CarRacingScheduleList {
+  modePolicy: string;
+  active: boolean;
+  schedules: CarRacingSchedule[];
+}
+
+export interface CarRacingScheduleInput {
+  circuitMode: CircuitMode;
+  startTime: string;
+  endTime: string;
+  daysOfWeek?: number[];
+  timezone?: string;
+  enabled?: boolean;
+}
+
+export type { CarCircuitConfig, CircuitMode, CircuitModeSource, CircuitModePolicy };
 
 export interface GameStats {
   gameType: string;
@@ -80,6 +170,8 @@ export interface GameRoundTotals {
 export interface GameAdminRound extends GameRound<unknown> {
   totals: GameRoundTotals | null;
   houseProfit?: number | null;
+  lineup?: string[];
+  circuitMode?: CircuitMode;
 }
 
 export interface GameAdminBet {
