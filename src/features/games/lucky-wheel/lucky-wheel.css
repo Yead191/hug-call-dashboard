@@ -1,0 +1,363 @@
+.lucky-wheel-page {
+  margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  background: radial-gradient(ellipse at 50% 10%, #182d63 0%, #080e26 46%, #030611 100%);
+  color: #fff;
+  overflow: hidden;
+}
+
+.lucky-wheel-shell {
+  position: relative;
+  width: 100%;
+  height: 340px;
+  max-height: 340px;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #1a0d3d 0%, #12082c 58%, #0c061f 100%);
+  color: #fff;
+  box-sizing: border-box;
+}
+
+.lucky-wheel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px 4px;
+  flex: 0 0 auto;
+}
+
+.lucky-wheel-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.lucky-wheel-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lucky-wheel-pill,
+.lucky-wheel-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.08);
+  color: #e9d5ff;
+}
+
+.lucky-wheel-pill {
+  gap: 5px;
+  height: 25px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.lucky-wheel-icon-btn {
+  width: 25px;
+  height: 25px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.lucky-wheel-people,
+.lucky-wheel-menu-icon,
+.lucky-wheel-sound-icon {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: #67e8f9;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lucky-wheel-menu-icon,
+.lucky-wheel-sound-icon {
+  width: 14px;
+  height: 14px;
+  stroke: #e9d5ff;
+}
+
+.lucky-wheel-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0 10px;
+}
+
+.lucky-wheel-wheel {
+  width: min(188px, 48vw);
+  height: min(188px, 48vw);
+}
+
+.lucky-wheel-hub-count {
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1;
+  color: #fff;
+}
+
+.lucky-wheel-hub-go {
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #ffd54f;
+}
+
+.lucky-wheel-footer {
+  flex: 0 0 auto;
+  padding: 2px 12px 8px;
+}
+
+.lucky-wheel-wallet {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 16px;
+  height: 16px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgba(221, 214, 254, 0.78);
+}
+
+.lucky-wheel-wallet i {
+  font-style: normal;
+  font-size: 11px;
+  line-height: 1;
+}
+
+.lucky-wheel-wallet strong {
+  margin-left: 2px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.lucky-wheel-wallet .is-win {
+  color: #fcd34d;
+}
+
+.lucky-wheel-bet-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.lucky-wheel-stepper {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+  border-radius: 22px;
+  border: 1px solid rgba(103, 247, 255, 0.42);
+  background: linear-gradient(180deg, rgba(62, 28, 118, 0.98) 0%, rgba(22, 9, 50, 0.98) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 16px rgba(56, 242, 255, 0.08),
+    0 0 14px rgba(34, 211, 238, 0.16);
+}
+
+.lucky-wheel-stepper button {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: #5b2fd6;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.lucky-wheel-stepper button:disabled {
+  opacity: 0.4;
+}
+
+.lucky-wheel-amount {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #e8fdff;
+  text-shadow: 0 0 8px rgba(56, 242, 255, 0.55);
+}
+
+.lucky-wheel-amount i {
+  font-style: normal;
+  font-size: 14px;
+  color: #22d3ee;
+  text-shadow: none;
+}
+
+.lucky-wheel-play {
+  min-width: 108px;
+  height: 42px;
+  padding: 0 24px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #67f7ff 0%, #22d3ee 100%);
+  color: #08202a;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.lucky-wheel-play:disabled {
+  opacity: 0.45;
+}
+
+.lucky-wheel-status {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.lucky-wheel-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.lucky-wheel-modal-card {
+  width: 100%;
+  max-height: 88%;
+  overflow: auto;
+  padding: 10px 12px 12px;
+  border-radius: 16px 16px 0 0;
+  background: #1d0c47;
+}
+
+.lucky-wheel-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.lucky-wheel-modal-head h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.lucky-wheel-modal-head button {
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.lucky-wheel-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lucky-wheel-history-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.lucky-wheel-history-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  flex: 0 0 auto;
+}
+
+.lucky-wheel-history-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.lucky-wheel-history-row strong {
+  font-size: 12px;
+  font-weight: 900;
+  color: #fcd34d;
+}
+
+.lucky-wheel-history-empty {
+  margin: 18px 0;
+  text-align: center;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.lucky-wheel-empty {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 0 16px;
+  text-align: center;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.lucky-wheel-result {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: rgba(8, 4, 22, 0.42);
+  padding: 6px;
+}
+
+.lucky-wheel-result > div {
+  width: min(220px, 78%);
+  max-height: 100%;
+  overflow: hidden;
+  border-radius: 16px;
+  padding: 8px 10px;
+}
+
+.lucky-wheel-result p {
+  margin: 0;
+}
+
+.lucky-wheel-result .text-3xl,
+.lucky-wheel-result .text-2xl {
+  font-size: 16px;
+  line-height: 1.15;
+}
+
+.lucky-wheel-result ul {
+  display: none;
+}

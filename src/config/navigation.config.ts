@@ -308,7 +308,7 @@ export const NAVIGATION_ITEMS: NavItemConfig[] = [
     path: ROUTES.AUDIT_LOGS,
     icon: FileText,
     group: "SYSTEM",
-    allowedRoles: ["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"],
+    allowedRoles: ["SUPER_ADMIN", "ADMIN"],
     requiredPermissions: ["audit_logs:view"],
   },
   {

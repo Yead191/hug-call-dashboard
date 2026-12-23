@@ -9,6 +9,7 @@
   color: #fff;
   overflow: hidden;
 }
+
 .hug-racing-container {
   width: 100%;
   height: 340px;
@@ -18,6 +19,7 @@
   position: relative;
   box-sizing: border-box;
 }
+
 .hug-racing-container .game-shell {
   position: relative !important;
   left: auto !important;
@@ -30,1018 +32,2028 @@
   max-height: 340px !important;
   border-radius: 0 !important;
 }
-.hug-racing-container .countdown-clock-icon { display: none !important; }
+
+.hug-racing-container .countdown-clock-icon {
+  display: none !important;
+}
+
 .hug-racing-container .wallet-stat-label,
 .hug-racing-container .wallet-stat-value,
 .hug-racing-container .wallet-diamond,
 .hug-racing-container #lastWinDisplay,
 .hug-racing-container #balanceDisplay {
-  font-size: 16px !important;
-  line-height: 1.1 !important;
+  font-size: 11px !important;
+  line-height: 1 !important;
 }
+
 .hug-racing-container .wallet-diamond {
-  width: 16px !important;
-  height: 16px !important;
+  width: 11px !important;
+  height: 11px !important;
+  font-size: 11px !important;
   object-fit: contain;
 }
-.hug-racing-container #btnTopUp { display: none !important; }
+
+.hug-racing-container #btnTopUp {
+  display: none !important;
+}
 
 
-    .hug-racing-container, .hug-racing-container * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
+.hug-racing-container,
+.hug-racing-container * {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
 
-    .hug-racing-page {
-      margin: 0;
-      padding: 0;
-      font-family: 'LIGHTON', sans-serif;
-      background: radial-gradient(ellipse at 50% 10%, #182d63 0%, #080e26 46%, #030611 100%);
-      color: #ffffff;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      overflow-x: hidden;
-    }
+.hug-racing-page {
+  margin: 0;
+  padding: 0;
+  font-family: 'LIGHTON', sans-serif;
+  background: radial-gradient(ellipse at 50% 10%, #182d63 0%, #080e26 46%, #030611 100%);
+  color: #ffffff;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow-x: hidden;
+}
 
-    /* Mobile WebView Shell (430px Portrait Container) */
-    .game-shell {
-      width: 100%;
-      max-width: 480px;
-      height: 50dvh;
-      min-height: 0;
-      max-height: 50dvh;
-      height: min(50dvh, 50vh);
-      background: linear-gradient(180deg, #210e47 0%, #160932 34%, #110626 100%);
-      position: fixed;
-      left: 50%;
-      bottom: 0;
-      transform: translateX(-50%);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      overflow: hidden;
-      border: 1px solid rgba(151, 105, 255, .55);
-      border-bottom: 0;
-      border-radius: 28px 28px 0 0;
-      box-shadow: 0 -22px 70px rgba(0, 0, 0, .62), 0 0 0 1px rgba(139, 92, 246, 0.3);
-    }
+/* Mobile WebView Shell (430px Portrait Container) */
+.game-shell {
+  width: 100%;
+  max-width: 480px;
+  height: 50dvh;
+  min-height: 0;
+  max-height: 50dvh;
+  height: min(50dvh, 50vh);
+  background: linear-gradient(180deg, #210e47 0%, #160932 34%, #110626 100%);
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  border: 1px solid rgba(151, 105, 255, .55);
+  border-bottom: 0;
+  border-radius: 28px 28px 0 0;
+  box-shadow: 0 -22px 70px rgba(0, 0, 0, .62), 0 0 0 1px rgba(139, 92, 246, 0.3);
+}
 
-    @media (min-width: 700px) {
-      .game-shell { height: 75dvh; max-height: 75dvh; border-radius: 30px 30px 0 0; }
-    }
-    @media (max-height: 740px) {
-      .game-shell > header { padding-top: 8px !important; }
-      .game-shell > footer { padding-bottom: 8px !important; }
-    }
-    /* Compact mobile bottom sheet: preserve the original visual language while
+@media (min-width: 700px) {
+  .game-shell {
+    height: 75dvh;
+    max-height: 75dvh;
+    border-radius: 30px 30px 0 0;
+  }
+}
+
+@media (max-height: 740px) {
+  .game-shell>header {
+    padding-top: 8px !important;
+  }
+
+  .game-shell>footer {
+    padding-bottom: 8px !important;
+  }
+}
+
+/* Compact mobile bottom sheet: preserve the original visual language while
        keeping the game within roughly the lower half of the phone viewport. */
-    @media (max-width: 699px) {
-      .game-shell {
-        height: 50dvh;
-        max-height: 50dvh;
-        min-height: 0;
-        border-radius: 22px 22px 0 0;
-      }
-      .game-shell > header { padding: 7px 12px 2px !important; }
-      .game-shell > header h1 { font-size: 16px !important; }
-      .game-shell > header .glass-pill { padding: 4px 7px !important; }
-      .game-shell > header button.glass-pill { width: 27px !important; height: 27px !important; }
-      .game-shell > header .mt-2 { margin-top: 5px !important; }
-      .game-shell > main { padding-left: 10px !important; padding-right: 10px !important; padding-top: 1px !important; padding-bottom: 1px !important; }
-      #bettingStage { gap: 2px; justify-content: flex-start !important; }
-      #bettingStage > div:first-child { padding-top: 0 !important; padding-bottom: 0 !important; }
-      #bettingStage > div:first-child > div:first-child { font-size: 9px !important; letter-spacing: .16em !important; }
-      .timer-wrap { min-width: 78px; min-height: 48px; }
-      #betTimerText { font-size: clamp(2.8rem, 10vw, 3.6rem) !important; }
-      #vehicleGrid { gap: 5px !important; padding-top: 2px !important; padding-bottom: 2px !important; margin-top: 0 !important; margin-bottom: 0 !important; }
-      .vehicle-card { padding: 5px 6px !important; border-radius: 12px !important; gap: 0 !important; }
-      .vehicle-card > div:first-child { min-height: 15px; }
-      .vehicle-card img { max-height: 30px !important; }
-      .vehicle-card > div.my-1 { height: 32px !important; margin-top: 1px !important; margin-bottom: 1px !important; }
-      .vehicle-card .multiplier-badge { font-size: 8px !important; padding: 1px 5px !important; }
-      .vehicle-card .text-xs { font-size: 10px !important; }
-      .vehicle-card .text-\[10px\] { font-size: 8px !important; }
-      .game-shell > footer { padding: 4px 10px max(6px, env(safe-area-inset-bottom)) !important; gap: 5px !important; }
-      .game-shell > footer .grid { gap: 5px !important; }
-      .bottom-stat-box { padding: 5px 8px !important; border-radius: 11px !important; }
-      .game-shell > footer .bet-stepper-box { height: 36px !important; border-radius: 11px !important; }
-      .game-shell > footer .bet-stepper-box button { width: 25px !important; height: 25px !important; }
-      #btnBetNow { height: 36px !important; padding-left: 12px !important; padding-right: 12px !important; border-radius: 11px !important; font-size: 11px !important; }
-      #footerHintText { font-size: 9px !important; line-height: 1.15 !important; }
-      #racingStage { height: min(29dvh, 260px); max-height: min(29dvh, 260px); min-height: 145px; aspect-ratio: 1.05 / 1; }
-    }
-    .game-shell > main { min-height: 0; }
-    #bettingStage { min-height: 0; gap: 4px; }
-    #vehicleGrid { min-height: 0; overflow: hidden; align-content: center; }
-    .game-shell > header { padding-top: 10px !important; }
-    .game-shell > footer { padding-bottom: max(10px, env(safe-area-inset-bottom)) !important; }
-    .vehicle-card { min-height: 0; }
-    .vehicle-card img { max-height: 46px; object-fit: contain; }
+@media (max-width: 699px) {
+  .game-shell {
+    height: 50dvh;
+    max-height: 50dvh;
+    min-height: 0;
+    border-radius: 22px 22px 0 0;
+  }
+
+  .game-shell>header {
+    padding: 7px 12px 2px !important;
+  }
+
+  .game-shell>header h1 {
+    font-size: 16px !important;
+  }
+
+  .game-shell>header .glass-pill {
+    padding: 4px 7px !important;
+  }
+
+  .game-shell>header button.glass-pill {
+    width: 27px !important;
+    height: 27px !important;
+  }
+
+  .game-shell>header .mt-2 {
+    margin-top: 5px !important;
+  }
+
+  .game-shell>main {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    padding-top: 1px !important;
+    padding-bottom: 1px !important;
+  }
+
+  #bettingStage {
+    gap: 2px;
+    justify-content: flex-start !important;
+  }
+
+  #bettingStage>div:first-child {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  #bettingStage>div:first-child>div:first-child {
+    font-size: 9px !important;
+    letter-spacing: .16em !important;
+  }
+
+  .timer-wrap {
+    min-width: 78px;
+    min-height: 48px;
+  }
+
+  #betTimerText {
+    font-size: clamp(2.8rem, 10vw, 3.6rem) !important;
+  }
+
+  #vehicleGrid {
+    gap: 5px !important;
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+
+  .vehicle-card {
+    padding: 5px 6px !important;
+    border-radius: 12px !important;
+    gap: 0 !important;
+  }
+
+  .vehicle-card>div:first-child {
+    min-height: 15px;
+  }
+
+  .vehicle-card img {
+    max-height: 30px !important;
+  }
+
+  .vehicle-card>div.my-1 {
+    height: 32px !important;
+    margin-top: 1px !important;
+    margin-bottom: 1px !important;
+  }
+
+  .vehicle-card .multiplier-badge {
+    font-size: 8px !important;
+    padding: 1px 5px !important;
+  }
+
+  .vehicle-card .text-xs {
+    font-size: 10px !important;
+  }
+
+  .vehicle-card .text-\[10px\] {
+    font-size: 8px !important;
+  }
+
+  .game-shell>footer {
+    padding: 4px 10px max(6px, env(safe-area-inset-bottom)) !important;
+    gap: 5px !important;
+  }
+
+  .game-shell>footer .grid {
+    gap: 5px !important;
+  }
+
+  .bottom-stat-box {
+    padding: 5px 8px !important;
+    border-radius: 11px !important;
+  }
+
+  .game-shell>footer .bet-stepper-box {
+    height: 36px !important;
+    border-radius: 11px !important;
+  }
+
+  .game-shell>footer .bet-stepper-box button {
+    width: 25px !important;
+    height: 25px !important;
+  }
+
+  #btnBetNow {
+    height: 36px !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+    border-radius: 11px !important;
+    font-size: 11px !important;
+  }
+
+  #footerHintText {
+    font-size: 9px !important;
+    line-height: 1.15 !important;
+  }
+
+  #racingStage {
+    height: min(29dvh, 260px);
+    max-height: min(29dvh, 260px);
+    min-height: 145px;
+    aspect-ratio: 1.05 / 1;
+  }
+}
+
+.game-shell>main {
+  min-height: 0;
+}
+
+#bettingStage {
+  min-height: 0;
+  gap: 4px;
+}
+
+#vehicleGrid {
+  min-height: 0;
+  overflow: hidden;
+  align-content: center;
+}
+
+.game-shell>header {
+  padding-top: 10px !important;
+}
+
+.game-shell>footer {
+  padding-bottom: max(10px, env(safe-area-inset-bottom)) !important;
+}
+
+.vehicle-card {
+  min-height: 0;
+}
+
+.vehicle-card img {
+  max-height: 46px;
+  object-fit: contain;
+}
 
 
 
-    /* Compact race viewport matching the supplied mobile reference */
-    #racingStage {
-      flex: 0 1 auto !important;
-      width: 100%;
-      height: min(47dvh, 430px);
-      max-height: min(47dvh, 430px);
-      min-height: 250px;
-      margin-top: auto !important;
-      margin-bottom: auto !important;
-      aspect-ratio: 1.05 / 1;
-    }
-    #raceHudBar {
-      position: absolute; top: 7px; right: 8px; z-index: 22;
-      padding: 4px 8px; border-radius: 8px;
-      background: rgba(3, 7, 18, .58); backdrop-filter: blur(5px);
-      border: 1px solid rgba(255,255,255,.12);
-    }
-    #raceTimerText { font-family: 'LIGHTON', sans-serif !important; }
-    #betTimerText { font-family: 'Tektur', sans-serif !important; }
-    #resultOverlay {
-      padding: 0 !important; justify-content: center !important;
-      background: rgba(2, 3, 10, .76); backdrop-filter: blur(5px);
-      pointer-events: auto !important;
-    }
-    .winner-result-card {
-      width: min(88%, 330px); padding: 18px 16px 16px;
-      border-radius: 22px; background: linear-gradient(160deg, rgba(4,7,16,.98), rgba(13,10,27,.98));
-      border: 1px solid rgba(255,255,255,.14);
-      box-shadow: 0 18px 48px rgba(0,0,0,.82), 0 0 24px rgba(0,0,0,.75);
-      animation: winnerCardIn .38s cubic-bezier(.2,.8,.2,1) both;
-    }
-    #winnerVehicleImage {
-      display:block; width: min(72%, 220px); height: 112px; object-fit: contain;
-      margin: 6px auto 12px; filter: drop-shadow(0 12px 14px rgba(0,0,0,.9));
-    }
-    @keyframes winnerCardIn { from { opacity:0; transform:translateY(12px) scale(.94); } to { opacity:1; transform:translateY(0) scale(1); } }
-    .recent-vehicle-chip {
-      width: 27px; height: 25px; flex: 0 0 27px; display:flex; align-items:center; justify-content:center;
-      overflow:hidden; border-radius:999px; background:rgba(28,18,58,.92); border:1px solid rgba(167,139,250,.42);
-    }
-    .recent-vehicle-chip img { width:23px; height:20px; object-fit:contain; display:block; }
-    .recent-vehicle-chip b { font-size:10px; color:#e9d5ff; }
-    .recent-vehicle-latest { border-color:#22d3ee; box-shadow:0 0 0 1px rgba(34,211,238,.3); }
-    .winner-result-card.is-loss { border-color:rgba(248,113,113,.42); }
-    .winner-result-card.is-loss #winnerVehicleImage { filter:drop-shadow(0 12px 16px rgba(0,0,0,.98)) saturate(.92); }
-    @media (max-height: 680px) { #racingStage { height: min(43dvh, 340px); max-height: min(43dvh, 340px); min-height: 220px; } }
+/* Compact race viewport matching the supplied mobile reference */
+#racingStage {
+  flex: 0 1 auto !important;
+  width: 100%;
+  height: min(47dvh, 430px);
+  max-height: min(47dvh, 430px);
+  min-height: 250px;
+  margin-top: auto !important;
+  margin-bottom: auto !important;
+  aspect-ratio: 1.05 / 1;
+}
 
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
+#raceHudBar {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  z-index: 22;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgba(3, 7, 18, .58);
+  backdrop-filter: blur(5px);
+  border: 1px solid rgba(255, 255, 255, .12);
+}
 
-    .glass-pill {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(8px);
-    }
+#raceTimerText {
+  font-family: 'LIGHTON', sans-serif !important;
+}
 
-    .vehicle-card {
-      background: linear-gradient(180deg, rgba(53, 27, 107, 0.78) 0%, rgba(32, 14, 68, 0.92) 100%);
-      border: 1.5px solid rgba(139, 92, 246, 0.28);
-      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-      position: relative;
-      overflow: hidden;
-    }
+#betTimerText {
+  font-family: 'Tektur', sans-serif !important;
+}
 
-    .vehicle-card:active {
-      transform: scale(0.97);
-    }
+#resultOverlay {
+  padding: 0 !important;
+  justify-content: center !important;
+  background: rgba(2, 3, 10, .76);
+  backdrop-filter: blur(5px);
+  pointer-events: auto !important;
+}
 
-    .vehicle-card.selected {
-      background: linear-gradient(180deg, rgba(34, 211, 238, 0.24) 0%, rgba(26, 34, 82, 0.94) 100%);
-      border: 2px solid #38f2ff;
-      box-shadow: 0 0 20px rgba(56, 242, 255, 0.42), inset 0 0 16px rgba(56, 242, 255, 0.2);
-    }
+.winner-result-card {
+  width: min(88%, 330px);
+  padding: 18px 16px 16px;
+  border-radius: 22px;
+  background: linear-gradient(160deg, rgba(4, 7, 16, .98), rgba(13, 10, 27, .98));
+  border: 1px solid rgba(255, 255, 255, .14);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .82), 0 0 24px rgba(0, 0, 0, .75);
+  animation: winnerCardIn .38s cubic-bezier(.2, .8, .2, 1) both;
+}
 
-    .multiplier-badge {
-      background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
-      color: #1f1103;
-      font-weight: 800;
-      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.45);
-    }
+#winnerVehicleImage {
+  display: block;
+  width: min(72%, 220px);
+  height: 112px;
+  object-fit: contain;
+  margin: 6px auto 12px;
+  filter: drop-shadow(0 12px 14px rgba(0, 0, 0, .9));
+}
 
-    .selected-tag {
-      background: #38f2ff;
-      color: #061820;
-      font-weight: 800;
-      letter-spacing: 0.03em;
-      box-shadow: 0 0 10px rgba(56, 242, 255, 0.65);
-    }
+@keyframes winnerCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(.94);
+  }
 
-    .countdown-glow {
-      text-shadow: 0 0 26px rgba(56, 242, 255, 0.75), 0 4px 14px rgba(0, 0, 0, 0.6);
-    }
-    .timer-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 132px; min-height: 86px; isolation: isolate; }
-    #betTimerText {
-      background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important;
-      position: relative; z-index: 2; font-size: clamp(5rem, 15vw, 6.4rem) !important;
-      font-weight: 900; line-height: .9; letter-spacing: -0.055em;
-      color: #bafaff !important; -webkit-text-stroke: 2px #064b8f;
-      paint-order: stroke fill;
-      text-shadow: 0 0 5px #fff, 0 0 14px #22d3ee, 0 0 30px #0ea5e9, 0 0 52px #2563eb;
-      filter: none;
-      transition: color .25s ease, filter .25s ease;
-    }
-    .timer-wrap::before, .timer-wrap::after { content: ''; position: absolute; z-index: 1; pointer-events: none; opacity: 0; }
-    .timer-wrap.neon-mode::before {
-      opacity: .95; inset: -15px -22px; border-radius: 50%;
-      border: 3px solid rgba(34,211,238,.8);
-      box-shadow: 0 0 12px #22d3ee, inset 0 0 16px rgba(34,211,238,.55), 0 0 34px rgba(37,99,235,.8);
-      animation: neonOrbit 2.4s linear infinite;
-    }
-    .timer-wrap.neon-mode::after {
-      opacity: .8; inset: -23px -31px; border-radius: 50%;
-      border: 2px dashed rgba(56,189,248,.72);
-      filter: drop-shadow(0 0 8px #0ea5e9);
-      animation: neonOrbit 4s linear infinite reverse;
-    }
-    .timer-wrap.neon-mode #betTimerText { animation: neonPulse 1.25s ease-in-out infinite alternate; }
-    .timer-wrap.fire-mode::before {
-      opacity: 1; inset: -18px -24px -13px; border-radius: 48% 52% 42% 58%;
-      background: radial-gradient(ellipse at 50% 75%, rgba(255,244,124,.96) 0 12%, rgba(255,142,0,.9) 24%, rgba(255,53,0,.7) 42%, rgba(255,53,0,0) 70%);
-      filter: blur(7px); animation: firePulse .42s ease-in-out infinite alternate;
-    }
-    .timer-wrap.fire-mode::after {
-      opacity: 1; inset: -25px -17px -20px; border-radius: 50%;
-      background: conic-gradient(from 190deg at 50% 78%, transparent 0 8%, rgba(255,77,0,.9) 10% 13%, transparent 16% 28%, rgba(255,180,0,.95) 31% 35%, transparent 38% 50%, rgba(255,67,0,.9) 54% 58%, transparent 61% 74%, rgba(255,200,0,.9) 78% 82%, transparent 85%);
-      filter: blur(3px); animation: fireSpin .9s linear infinite;
-    }
-    .timer-wrap.fire-mode #betTimerText {
-      color: #fff5a6 !important; -webkit-text-stroke: 2.5px #5b1000;
-      text-shadow: 0 2px 0 #ff5a00, 0 5px 0 #8f1b00, 0 0 12px #fff36a, 0 0 26px #ff6a00, 0 0 48px #ff2400;
-      animation: fireNumber .24s ease-in-out infinite alternate;
-    }
-    @keyframes neonOrbit { to { transform: rotate(360deg); } }
-    @keyframes neonPulse { from { transform: scale(1); filter: brightness(1); } to { transform: scale(1.055); filter: brightness(1.35); } }
-    @keyframes firePulse { from { transform: scale(.94) skewX(-2deg); opacity: .78; } to { transform: scale(1.08) skewX(2deg); opacity: 1; } }
-    @keyframes fireSpin { to { transform: rotate(360deg); } }
-    @keyframes fireNumber { from { transform: translateY(1px) scale(1); } to { transform: translateY(-1px) scale(1.035); } }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
 
-    /* Clean countdown: no neon glow, no fire layer, no animated effects */
-    .timer-wrap::before, .timer-wrap::after { display: none !important; content: none !important; }
-    #betTimerText { color: #ffffff !important; -webkit-text-stroke: 0 !important; text-shadow: none !important; animation: none !important; filter: none !important; }
-    .timer-wrap.neon-mode #betTimerText, .timer-wrap.fire-mode #betTimerText { color: #ffffff !important; -webkit-text-stroke: 0 !important; text-shadow: none !important; animation: none !important; }
+.recent-vehicle-chip {
+  width: 27px;
+  height: 25px;
+  flex: 0 0 27px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(28, 18, 58, .92);
+  border: 1px solid rgba(167, 139, 250, .42);
+}
 
+.recent-vehicle-chip img {
+  width: 23px;
+  height: 20px;
+  object-fit: contain;
+  display: block;
+}
 
-    .btn-bet-active {
-      background: linear-gradient(180deg, #67f7ff 0%, #22d3ee 100%);
-      color: #062029;
-      box-shadow: 0 6px 22px rgba(34, 211, 238, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.75);
-      transition: all 0.18s ease;
-    }
+.recent-vehicle-chip b {
+  font-size: 10px;
+  color: #e9d5ff;
+}
 
-    .btn-bet-active:hover {
-      filter: brightness(1.06);
-    }
+.recent-vehicle-latest {
+  border-color: #22d3ee;
+  box-shadow: 0 0 0 1px rgba(34, 211, 238, .3);
+}
 
-    .btn-bet-active:active {
-      transform: scale(0.97);
-    }
+.winner-result-card.is-loss {
+  border-color: rgba(248, 113, 113, .42);
+}
 
-    .btn-bet-placed {
-      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
-      color: #ffffff;
-      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.45);
-    }
+.winner-result-card.is-loss #winnerVehicleImage {
+  filter: drop-shadow(0 12px 16px rgba(0, 0, 0, .98)) saturate(.92);
+}
 
-    .btn-bet-disabled {
-      background: rgba(71, 85, 105, 0.45);
-      color: rgba(255, 255, 255, 0.38);
-      cursor: not-allowed;
-      box-shadow: none;
-    }
+@media (max-height: 680px) {
+  #racingStage {
+    height: min(43dvh, 340px);
+    max-height: min(43dvh, 340px);
+    min-height: 220px;
+  }
+}
 
-    .bottom-stat-box {
-      background: rgba(34, 15, 72, 0.88);
-      border: 1px solid rgba(139, 92, 246, 0.28);
-    }
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
 
-    .bet-stepper-box {
-      background: rgba(38, 17, 80, 0.94);
-      border: 1px solid rgba(139, 92, 246, 0.38);
-    }
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
 
-    .win-title-3d {
-      background: linear-gradient(180deg, #fff9c4 0%, #fcd34d 45%, #d97706 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 4px 14px rgba(245, 158, 11, 0.75));
-    }
+.glass-pill {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
+}
 
-    .lose-title-3d {
-      background: linear-gradient(180deg, #fecaca 0%, #f87171 50%, #dc2626 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 4px 14px rgba(220, 38, 38, 0.7));
-    }
+.vehicle-card {
+  background: linear-gradient(180deg, rgba(53, 27, 107, 0.78) 0%, rgba(32, 14, 68, 0.92) 100%);
+  border: 1.5px solid rgba(139, 92, 246, 0.28);
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  overflow: hidden;
+}
 
-    @keyframes pulsePop {
-      0% { transform: scale(0.9); opacity: 0.6; }
-      60% { transform: scale(1.04); opacity: 1; }
-      100% { transform: scale(1); opacity: 1; }
-    }
+.vehicle-card:active {
+  transform: scale(0.97);
+}
 
-    .animate-pop {
-      animation: pulsePop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
+.vehicle-card.selected {
+  background: linear-gradient(180deg, rgba(34, 211, 238, 0.24) 0%, rgba(26, 34, 82, 0.94) 100%);
+  border: 2px solid #38f2ff;
+  box-shadow: 0 0 20px rgba(56, 242, 255, 0.42), inset 0 0 16px rgba(56, 242, 255, 0.2);
+}
 
-    .card-3d-canvas {
-      width: 112px;
-      height: 54px;
-      display: block;
-      margin: 0 auto;
-      pointer-events: none;
-    }
-  
-    /* Final mobile bottom-sheet sizing overrides (kept after base component styles). */
-    @media (max-width: 699px) {
-      .game-shell { height: 50dvh !important; max-height: 50dvh !important; min-height: 0 !important; border-radius: 22px 22px 0 0; }
-      .game-shell > header { padding: 7px 12px 2px !important; }
-      .game-shell > header h1 { font-size: 16px !important; }
-      .game-shell > header .glass-pill { padding: 4px 7px !important; }
-      .game-shell > header button.glass-pill { width: 27px !important; height: 27px !important; }
-      .game-shell > header .mt-2 { margin-top: 5px !important; }
-      .game-shell > main { padding: 1px 10px !important; }
-      #bettingStage { gap: 2px; justify-content: flex-start !important; }
-      #bettingStage > div:first-child { padding-top: 0 !important; padding-bottom: 0 !important; }
-      #bettingStage > div:first-child > div:first-child { font-size: 9px !important; letter-spacing: .16em !important; }
-      .timer-wrap { min-width: 78px !important; min-height: 44px !important; }
-      #betTimerText { font-size: clamp(2.8rem, 10vw, 3.6rem) !important; }
-      #vehicleGrid { gap: 5px !important; padding: 2px 0 !important; margin: 0 !important; }
-      .vehicle-card { padding: 5px 6px !important; border-radius: 12px !important; gap: 0 !important; }
-      .vehicle-card > div:first-child { min-height: 15px; }
-      .vehicle-card img { max-height: 30px !important; }
-      .vehicle-card > div.my-1 { height: 32px !important; margin: 1px 0 !important; }
-      .vehicle-card .multiplier-badge { font-size: 8px !important; padding: 1px 5px !important; }
-      .vehicle-card .text-xs { font-size: 10px !important; }
-      .game-shell > footer { padding: 4px 10px max(6px, env(safe-area-inset-bottom)) !important; gap: 5px !important; }
-      .game-shell > footer .grid { gap: 5px !important; }
-      .bottom-stat-box { padding: 5px 8px !important; border-radius: 11px !important; }
-      .game-shell > footer .bet-stepper-box { height: 36px !important; border-radius: 11px !important; }
-      .game-shell > footer .bet-stepper-box button { width: 25px !important; height: 25px !important; }
-      #btnBetNow { height: 36px !important; padding: 0 12px !important; border-radius: 11px !important; font-size: 11px !important; }
-      #footerHintText { font-size: 9px !important; line-height: 1.15 !important; }
-      #racingStage { height: min(29dvh, 260px) !important; max-height: min(29dvh, 260px) !important; min-height: 145px !important; aspect-ratio: 1.05 / 1; }
-    }
-    @media (min-width: 700px) {
-      .game-shell { height: 75dvh !important; max-height: 75dvh !important; }
-    }
+.multiplier-badge {
+  background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
+  color: #1f1103;
+  font-weight: 800;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.45);
+}
 
-    /* Compact half-screen layout: preserve all controls, dedicate the centre to the track. */
-    @media (max-width: 699px) {
-      .game-shell { height: 50dvh !important; max-height: 50dvh !important; min-height: 0 !important; }
-      .game-shell > header { padding: 5px 10px 1px !important; }
-      .game-shell > header h1 { font-size: 14px !important; }
-      .game-shell > header p { font-size: 9px !important; margin-top: 1px !important; }
-      .game-shell > header .glass-pill { padding: 3px 6px !important; }
-      .game-shell > header button.glass-pill { width: 24px !important; height: 24px !important; }
-      .game-shell > header > div:nth-child(2) { margin-top: 2px !important; }
-      .game-shell > main { padding: 1px 7px !important; min-height: 0 !important; }
-      #racingStage { flex: 1 1 auto !important; width: 100% !important; height: auto !important; min-height: 0 !important; max-height: none !important; aspect-ratio: auto !important; margin: 0 !important; border-radius: 10px !important; }
-      #raceHudBar { min-height: 20px !important; padding: 1px 7px !important; }
-      #raceTimerText { font-size: 13px !important; }
-      #webglWrapper { flex: 1 1 auto !important; min-height: 0 !important; }
-      .game-shell > footer { padding: 3px 8px max(5px, env(safe-area-inset-bottom)) !important; gap: 3px !important; }
-      .game-shell > footer .grid { gap: 4px !important; }
-      .bottom-stat-box { padding: 3px 7px !important; min-height: 29px !important; }
-      .game-shell > footer .bet-stepper-box { height: 32px !important; }
-      .game-shell > footer .bet-stepper-box button { width: 23px !important; height: 23px !important; }
-      #btnBetNow { height: 32px !important; font-size: 10px !important; }
-      #footerHintText { font-size: 8px !important; }
-    }
-  
-    /* === Compact 340px WebView layout override === */
-    .game-shell {
-      height: min(340px, calc(100dvh - 8px)) !important;
-      min-height: min(300px, calc(100dvh - 8px)) !important;
-      max-height: 340px !important;
-      width: 100% !important;
-      max-width: 480px !important;
-      bottom: 0 !important;
-      border-radius: 20px 20px 0 0 !important;
-    }
-    @media (min-width: 700px) {
-      .game-shell {
-        height: min(340px, calc(100dvh - 8px)) !important;
-        min-height: min(300px, calc(100dvh - 8px)) !important;
-        max-height: 340px !important;
-        border-radius: 20px 20px 0 0 !important;
-      }
-    }
-    .game-shell > header {
-      padding: 7px 11px 3px !important;
-    }
-    .game-shell > header h1 { font-size: 15px !important; }
-    .game-shell > header p { font-size: 9px !important; margin-top: 1px !important; }
-    .game-shell > header .glass-pill { padding: 3px 6px !important; }
-    .game-shell > header button.glass-pill { width: 25px !important; height: 25px !important; }
-    .game-shell > header > div:nth-child(2) { margin-top: 3px !important; }
-    .game-shell > main {
-      min-height: 0 !important;
-      padding: 2px 8px !important;
-      flex: 1 1 auto !important;
-    }
-    #bettingStage {
-      min-height: 0 !important;
-      height: 100% !important;
-      justify-content: flex-start !important;
-      gap: 5px !important;
-    }
-    #bettingStage > div:first-child {
-      display: flex !important;
-      align-items: center !important;
-      justify-content: space-between !important;
-      gap: 8px !important;
-      padding: 1px 5px !important;
-      min-height: 42px !important;
-      border: 1px solid rgba(168,85,247,.25);
-      border-radius: 10px;
-      background: rgba(47,16,95,.35);
-    }
-    #bettingStage > div:first-child > div:first-child {
-      font-size: 9px !important;
-      letter-spacing: .12em !important;
-      text-align: left !important;
-    }
-    .timer-wrap {
-      min-width: 66px !important;
-      min-height: 38px !important;
-      height: 38px !important;
-      display: grid !important;
-      place-items: center !important;
-    }
-    #betTimerText { font-size: 30px !important; line-height: 1 !important; }
-    #vehicleGrid {
-      display: grid !important;
-      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-      gap: 5px !important;
-      width: 100% !important;
-      min-height: 0 !important;
-      margin: 0 !important;
-      padding: 0 0 2px !important;
-      overflow: hidden !important;
-      align-content: stretch !important;
-    }
-    .vehicle-card {
-      min-width: 0 !important;
-      min-height: 0 !important;
-      height: 112px !important;
-      padding: 5px 3px !important;
-      border-radius: 10px !important;
-      gap: 1px !important;
-      justify-content: space-between !important;
-    }
-    .vehicle-card > div:first-child {
-      min-height: 12px !important;
-      gap: 2px !important;
-    }
-    .vehicle-card img {
-      max-height: 37px !important;
-      max-width: 100% !important;
-      width: 100% !important;
-      object-fit: contain !important;
-    }
-    .vehicle-card > div.my-1 {
-      height: 39px !important;
-      margin: 0 !important;
-      width: 100% !important;
-    }
-    .vehicle-card .multiplier-badge {
-      font-size: 8px !important;
-      padding: 1px 4px !important;
-    }
-    .vehicle-card .text-xs {
-      font-size: 9px !important;
-      line-height: 1.1 !important;
-      white-space: nowrap !important;
-    }
-    .vehicle-card .text-\[10px\] {
-      font-size: 7px !important;
-      line-height: 1.1 !important;
-      white-space: nowrap !important;
-    }
-    .vehicle-card .text-\[9px\] { font-size: 7px !important; }
-    .game-shell > footer {
-      padding: 4px 8px max(5px, env(safe-area-inset-bottom)) !important;
-      gap: 4px !important;
-      space-y: 0 !important;
-    }
-    .game-shell > footer .grid { gap: 5px !important; }
-    .bottom-stat-box {
-      padding: 4px 7px !important;
-      min-height: 29px !important;
-      border-radius: 9px !important;
-    }
-    .game-shell > footer .bet-stepper-box {
-      height: 32px !important;
-      border-radius: 9px !important;
-    }
-    .game-shell > footer .bet-stepper-box button {
-      width: 23px !important;
-      height: 23px !important;
-    }
-    #btnBetNow {
-      height: 32px !important;
-      padding: 0 10px !important;
-      border-radius: 9px !important;
-      font-size: 10px !important;
-    }
-    #footerHintText { font-size: 8px !important; line-height: 1.1 !important; }
-    #racingStage {
-      flex: 1 1 auto !important;
-      width: 100% !important;
-      height: 100% !important;
-      min-height: 0 !important;
-      max-height: none !important;
-      aspect-ratio: auto !important;
-      margin: 0 !important;
-      border-radius: 12px !important;
-    }
-    #webglWrapper { min-height: 0 !important; }
-    #raceHudBar { top: 4px !important; right: 5px !important; padding: 2px 6px !important; }
-    #raceTimerText { font-size: 12px !important; }
-    #winnerVehicleImage { height: 72px !important; width: min(65%, 150px) !important; margin: 3px auto 6px !important; }
-    .winner-result-card { padding: 10px 10px 9px !important; border-radius: 14px !important; }
-    .winner-result-card h2 { font-size: 23px !important; }
-    .winner-result-card #resultDetails { margin-top: 7px !important; padding-top: 7px !important; }
+.selected-tag {
+  background: #38f2ff;
+  color: #061820;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  box-shadow: 0 0 10px rgba(56, 242, 255, 0.65);
+}
+
+.countdown-glow {
+  text-shadow: 0 0 26px rgba(56, 242, 255, 0.75), 0 4px 14px rgba(0, 0, 0, 0.6);
+}
+
+.timer-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 132px;
+  min-height: 86px;
+  isolation: isolate;
+}
+
+#betTimerText {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  position: relative;
+  z-index: 2;
+  font-size: clamp(5rem, 15vw, 6.4rem) !important;
+  font-weight: 900;
+  line-height: .9;
+  letter-spacing: -0.055em;
+  color: #bafaff !important;
+  -webkit-text-stroke: 2px #064b8f;
+  paint-order: stroke fill;
+  text-shadow: 0 0 5px #fff, 0 0 14px #22d3ee, 0 0 30px #0ea5e9, 0 0 52px #2563eb;
+  filter: none;
+  transition: color .25s ease, filter .25s ease;
+}
+
+.timer-wrap::before,
+.timer-wrap::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.timer-wrap.neon-mode::before {
+  opacity: .95;
+  inset: -15px -22px;
+  border-radius: 50%;
+  border: 3px solid rgba(34, 211, 238, .8);
+  box-shadow: 0 0 12px #22d3ee, inset 0 0 16px rgba(34, 211, 238, .55), 0 0 34px rgba(37, 99, 235, .8);
+  animation: neonOrbit 2.4s linear infinite;
+}
+
+.timer-wrap.neon-mode::after {
+  opacity: .8;
+  inset: -23px -31px;
+  border-radius: 50%;
+  border: 2px dashed rgba(56, 189, 248, .72);
+  filter: drop-shadow(0 0 8px #0ea5e9);
+  animation: neonOrbit 4s linear infinite reverse;
+}
+
+.timer-wrap.neon-mode #betTimerText {
+  animation: neonPulse 1.25s ease-in-out infinite alternate;
+}
+
+.timer-wrap.fire-mode::before {
+  opacity: 1;
+  inset: -18px -24px -13px;
+  border-radius: 48% 52% 42% 58%;
+  background: radial-gradient(ellipse at 50% 75%, rgba(255, 244, 124, .96) 0 12%, rgba(255, 142, 0, .9) 24%, rgba(255, 53, 0, .7) 42%, rgba(255, 53, 0, 0) 70%);
+  filter: blur(7px);
+  animation: firePulse .42s ease-in-out infinite alternate;
+}
+
+.timer-wrap.fire-mode::after {
+  opacity: 1;
+  inset: -25px -17px -20px;
+  border-radius: 50%;
+  background: conic-gradient(from 190deg at 50% 78%, transparent 0 8%, rgba(255, 77, 0, .9) 10% 13%, transparent 16% 28%, rgba(255, 180, 0, .95) 31% 35%, transparent 38% 50%, rgba(255, 67, 0, .9) 54% 58%, transparent 61% 74%, rgba(255, 200, 0, .9) 78% 82%, transparent 85%);
+  filter: blur(3px);
+  animation: fireSpin .9s linear infinite;
+}
+
+.timer-wrap.fire-mode #betTimerText {
+  color: #fff5a6 !important;
+  -webkit-text-stroke: 2.5px #5b1000;
+  text-shadow: 0 2px 0 #ff5a00, 0 5px 0 #8f1b00, 0 0 12px #fff36a, 0 0 26px #ff6a00, 0 0 48px #ff2400;
+  animation: fireNumber .24s ease-in-out infinite alternate;
+}
+
+@keyframes neonOrbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes neonPulse {
+  from {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+
+  to {
+    transform: scale(1.055);
+    filter: brightness(1.35);
+  }
+}
+
+@keyframes firePulse {
+  from {
+    transform: scale(.94) skewX(-2deg);
+    opacity: .78;
+  }
+
+  to {
+    transform: scale(1.08) skewX(2deg);
+    opacity: 1;
+  }
+}
+
+@keyframes fireSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fireNumber {
+  from {
+    transform: translateY(1px) scale(1);
+  }
+
+  to {
+    transform: translateY(-1px) scale(1.035);
+  }
+}
+
+/* Clean countdown: no neon glow, no fire layer, no animated effects */
+.timer-wrap::before,
+.timer-wrap::after {
+  display: none !important;
+  content: none !important;
+}
+
+#betTimerText {
+  color: #ffffff !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+  animation: none !important;
+  filter: none !important;
+}
+
+.timer-wrap.neon-mode #betTimerText,
+.timer-wrap.fire-mode #betTimerText {
+  color: #ffffff !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+  animation: none !important;
+}
 
 
-    /* Options drawer with a fixed left navigation rail. */
-    .menu-tab {
-      min-height: 54px; width: 100%; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 3px; border-radius: 11px;
-      color: rgba(221,214,254,.72); font-size: 9px; font-weight: 800;
-      border: 1px solid transparent; background: rgba(255,255,255,.035);
-      transition: background .18s ease, border-color .18s ease, color .18s ease;
-    }
-    .menu-tab.active { color: #fff; border-color: rgba(192,132,252,.65); background: linear-gradient(145deg,rgba(147,51,234,.38),rgba(67,26,119,.5)); box-shadow: 0 0 14px rgba(168,85,247,.18); }
-    .menu-tab.menu-close { color: #fda4af; background: rgba(244,63,94,.08); }
-    .history-row, .info-row { border: 1px solid rgba(192,132,252,.18); background: rgba(255,255,255,.045); border-radius: 11px; }
-    .history-row img { width: 42px; height: 32px; object-fit: contain; flex: 0 0 auto; }
-    .info-row { padding: 8px 9px; }
-    @media (max-height: 380px) { .options-sidebar { width: 78px !important; padding: 5px !important; } .menu-tab { min-height: 46px; } }
+.btn-bet-active {
+  background: linear-gradient(180deg, #67f7ff 0%, #22d3ee 100%);
+  color: #062029;
+  box-shadow: 0 6px 22px rgba(34, 211, 238, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.75);
+  transition: all 0.18s ease;
+}
 
-    /* Three-position rolling countdown: centre is always the authoritative value. */
-    .bet-countdown-panel { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:52px; padding:3px 10px; border:1px solid rgba(168,85,247,.24); border-radius:12px; background:linear-gradient(100deg,rgba(42,18,83,.55),rgba(13,28,67,.42)); }
-    .countdown-rail-label { color:rgba(221,214,254,.82); font-size:9px; font-weight:900; letter-spacing:.12em; line-height:1.2; max-width:76px; }
-    .countdown-carousel { min-width:150px !important; width:150px; min-height:42px !important; height:42px !important; display:flex !important; flex-direction:row; justify-content:space-between !important; align-items:center; gap:8px; overflow:visible; }
-    .countdown-carousel #betTimerText { flex:0 0 48px; text-align:center; font-size:32px !important; line-height:1 !important; transform-origin:center; }
-    .countdown-neighbor { flex:0 0 30px; color:rgba(196,181,253,.48); font-family:'Tektur',sans-serif; font-size:15px; font-weight:800; text-align:center; opacity:.75; }
-    .countdown-carousel.is-changing #betTimerText { animation:countdownSlideIn .34s cubic-bezier(.2,.8,.2,1); }
-    .countdown-carousel.is-changing #betTimerPrev { animation:countdownSideFade .34s ease; }
-    .countdown-carousel.is-changing #betTimerNext { animation:countdownSideFade .34s ease reverse; }
-    @keyframes countdownSlideIn { from { opacity:.15; transform:translateX(-18px) scale(.82); filter:blur(3px); } to { opacity:1; transform:translateX(0) scale(1); filter:blur(0); } }
-    @keyframes countdownSideFade { from { opacity:.2; transform:translateX(-7px); } to { opacity:.72; transform:translateX(0); } }
-    @media (max-width:699px) { .bet-countdown-panel { min-height:45px !important; padding:2px 8px !important; } .countdown-rail-label { font-size:8px; } .countdown-carousel { min-width:132px !important; width:132px; height:38px !important; min-height:38px !important; } .countdown-carousel #betTimerText { font-size:29px !important; flex-basis:42px; } .countdown-neighbor { font-size:13px; flex-basis:25px; } }
+.btn-bet-active:hover {
+  filter: brightness(1.06);
+}
+
+.btn-bet-active:active {
+  transform: scale(0.97);
+}
+
+.btn-bet-placed {
+  background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.45);
+}
+
+.btn-bet-disabled {
+  background: rgba(71, 85, 105, 0.45);
+  color: rgba(255, 255, 255, 0.38);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.bottom-stat-box {
+  background: rgba(34, 15, 72, 0.88);
+  border: 1px solid rgba(139, 92, 246, 0.28);
+}
+
+.bet-stepper-box {
+  background: rgba(38, 17, 80, 0.94);
+  border: 1px solid rgba(139, 92, 246, 0.38);
+}
+
+.win-title-3d {
+  background: linear-gradient(180deg, #fff9c4 0%, #fcd34d 45%, #d97706 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 4px 14px rgba(245, 158, 11, 0.75));
+}
+
+.lose-title-3d {
+  background: linear-gradient(180deg, #fecaca 0%, #f87171 50%, #dc2626 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 4px 14px rgba(220, 38, 38, 0.7));
+}
+
+@keyframes pulsePop {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.6;
+  }
+
+  60% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-pop {
+  animation: pulsePop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.card-3d-canvas {
+  width: 112px;
+  height: 54px;
+  display: block;
+  margin: 0 auto;
+  pointer-events: none;
+}
+
+/* Final mobile bottom-sheet sizing overrides (kept after base component styles). */
+@media (max-width: 699px) {
+  .game-shell {
+    height: 50dvh !important;
+    max-height: 50dvh !important;
+    min-height: 0 !important;
+    border-radius: 22px 22px 0 0;
+  }
+
+  .game-shell>header {
+    padding: 7px 12px 2px !important;
+  }
+
+  .game-shell>header h1 {
+    font-size: 16px !important;
+  }
+
+  .game-shell>header .glass-pill {
+    padding: 4px 7px !important;
+  }
+
+  .game-shell>header button.glass-pill {
+    width: 27px !important;
+    height: 27px !important;
+  }
+
+  .game-shell>header .mt-2 {
+    margin-top: 5px !important;
+  }
+
+  .game-shell>main {
+    padding: 1px 10px !important;
+  }
+
+  #bettingStage {
+    gap: 2px;
+    justify-content: flex-start !important;
+  }
+
+  #bettingStage>div:first-child {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  #bettingStage>div:first-child>div:first-child {
+    font-size: 9px !important;
+    letter-spacing: .16em !important;
+  }
+
+  .timer-wrap {
+    min-width: 78px !important;
+    min-height: 44px !important;
+  }
+
+  #betTimerText {
+    font-size: clamp(2.8rem, 10vw, 3.6rem) !important;
+  }
+
+  #vehicleGrid {
+    gap: 5px !important;
+    padding: 2px 0 !important;
+    margin: 0 !important;
+  }
+
+  .vehicle-card {
+    padding: 5px 6px !important;
+    border-radius: 12px !important;
+    gap: 0 !important;
+  }
+
+  .vehicle-card>div:first-child {
+    min-height: 15px;
+  }
+
+  .vehicle-card img {
+    max-height: 30px !important;
+  }
+
+  .vehicle-card>div.my-1 {
+    height: 32px !important;
+    margin: 1px 0 !important;
+  }
+
+  .vehicle-card .multiplier-badge {
+    font-size: 8px !important;
+    padding: 1px 5px !important;
+  }
+
+  .vehicle-card .text-xs {
+    font-size: 10px !important;
+  }
+
+  .game-shell>footer {
+    padding: 4px 10px max(6px, env(safe-area-inset-bottom)) !important;
+    gap: 5px !important;
+  }
+
+  .game-shell>footer .grid {
+    gap: 5px !important;
+  }
+
+  .bottom-stat-box {
+    padding: 5px 8px !important;
+    border-radius: 11px !important;
+  }
+
+  .game-shell>footer .bet-stepper-box {
+    height: 36px !important;
+    border-radius: 11px !important;
+  }
+
+  .game-shell>footer .bet-stepper-box button {
+    width: 25px !important;
+    height: 25px !important;
+  }
+
+  #btnBetNow {
+    height: 36px !important;
+    padding: 0 12px !important;
+    border-radius: 11px !important;
+    font-size: 11px !important;
+  }
+
+  #footerHintText {
+    font-size: 9px !important;
+    line-height: 1.15 !important;
+  }
+
+  #racingStage {
+    height: min(29dvh, 260px) !important;
+    max-height: min(29dvh, 260px) !important;
+    min-height: 145px !important;
+    aspect-ratio: 1.05 / 1;
+  }
+}
+
+@media (min-width: 700px) {
+  .game-shell {
+    height: 75dvh !important;
+    max-height: 75dvh !important;
+  }
+}
+
+/* Compact half-screen layout: preserve all controls, dedicate the centre to the track. */
+@media (max-width: 699px) {
+  .game-shell {
+    height: 50dvh !important;
+    max-height: 50dvh !important;
+    min-height: 0 !important;
+  }
+
+  .game-shell>header {
+    padding: 5px 10px 1px !important;
+  }
+
+  .game-shell>header h1 {
+    font-size: 14px !important;
+  }
+
+  .game-shell>header p {
+    font-size: 9px !important;
+    margin-top: 1px !important;
+  }
+
+  .game-shell>header .glass-pill {
+    padding: 3px 6px !important;
+  }
+
+  .game-shell>header button.glass-pill {
+    width: 24px !important;
+    height: 24px !important;
+  }
+
+  .game-shell>header>div:nth-child(2) {
+    margin-top: 2px !important;
+  }
+
+  .game-shell>main {
+    padding: 1px 7px !important;
+    min-height: 0 !important;
+  }
+
+  #racingStage {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+    margin: 0 !important;
+    border-radius: 10px !important;
+  }
+
+  #raceHudBar {
+    min-height: 20px !important;
+    padding: 1px 7px !important;
+  }
+
+  #raceTimerText {
+    font-size: 13px !important;
+  }
+
+  #webglWrapper {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+  }
+
+  .game-shell>footer {
+    padding: 3px 8px max(5px, env(safe-area-inset-bottom)) !important;
+    gap: 3px !important;
+  }
+
+  .game-shell>footer .grid {
+    gap: 4px !important;
+  }
+
+  .bottom-stat-box {
+    padding: 3px 7px !important;
+    min-height: 29px !important;
+  }
+
+  .game-shell>footer .bet-stepper-box {
+    height: 32px !important;
+  }
+
+  .game-shell>footer .bet-stepper-box button {
+    width: 23px !important;
+    height: 23px !important;
+  }
+
+  #btnBetNow {
+    height: 32px !important;
+    font-size: 10px !important;
+  }
+
+  #footerHintText {
+    font-size: 8px !important;
+  }
+}
+
+/* === Compact 340px WebView layout override === */
+.game-shell {
+  height: min(340px, calc(100dvh - 8px)) !important;
+  min-height: min(300px, calc(100dvh - 8px)) !important;
+  max-height: 340px !important;
+  width: 100% !important;
+  max-width: 480px !important;
+  bottom: 0 !important;
+  border-radius: 20px 20px 0 0 !important;
+}
+
+@media (min-width: 700px) {
+  .game-shell {
+    height: min(340px, calc(100dvh - 8px)) !important;
+    min-height: min(300px, calc(100dvh - 8px)) !important;
+    max-height: 340px !important;
+    border-radius: 20px 20px 0 0 !important;
+  }
+}
+
+.game-shell>header {
+  padding: 7px 11px 3px !important;
+}
+
+.game-shell>header h1 {
+  font-size: 15px !important;
+}
+
+.game-shell>header p {
+  font-size: 9px !important;
+  margin-top: 1px !important;
+}
+
+.game-shell>header .glass-pill {
+  padding: 3px 6px !important;
+}
+
+.game-shell>header button.glass-pill {
+  width: 25px !important;
+  height: 25px !important;
+}
+
+.game-shell>header>div:nth-child(2) {
+  margin-top: 3px !important;
+}
+
+.game-shell>main {
+  min-height: 0 !important;
+  padding: 2px 8px !important;
+  flex: 1 1 auto !important;
+}
+
+#bettingStage {
+  min-height: 0 !important;
+  height: 100% !important;
+  justify-content: flex-start !important;
+  gap: 5px !important;
+}
+
+#bettingStage>div:first-child {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 1px 5px !important;
+  min-height: 42px !important;
+  border: 1px solid rgba(168, 85, 247, .25);
+  border-radius: 10px;
+  background: rgba(47, 16, 95, .35);
+}
+
+#bettingStage>div:first-child>div:first-child {
+  font-size: 9px !important;
+  letter-spacing: .12em !important;
+  text-align: left !important;
+}
+
+.timer-wrap {
+  min-width: 66px !important;
+  min-height: 38px !important;
+  height: 38px !important;
+  display: grid !important;
+  place-items: center !important;
+}
+
+#betTimerText {
+  font-size: 30px !important;
+  line-height: 1 !important;
+}
+
+#vehicleGrid {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 5px !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 0 2px !important;
+  overflow: hidden !important;
+  align-content: stretch !important;
+}
+
+.vehicle-card {
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: 112px !important;
+  padding: 5px 3px !important;
+  border-radius: 10px !important;
+  gap: 1px !important;
+  justify-content: space-between !important;
+}
+
+.vehicle-card>div:first-child {
+  min-height: 12px !important;
+  gap: 2px !important;
+}
+
+.vehicle-card img {
+  max-height: 37px !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  object-fit: contain !important;
+}
+
+.vehicle-card>div.my-1 {
+  height: 39px !important;
+  margin: 0 !important;
+  width: 100% !important;
+}
+
+.vehicle-card .multiplier-badge {
+  font-size: 8px !important;
+  padding: 1px 4px !important;
+}
+
+.vehicle-card .text-xs {
+  font-size: 9px !important;
+  line-height: 1.1 !important;
+  white-space: nowrap !important;
+}
+
+.vehicle-card .text-\[10px\] {
+  font-size: 7px !important;
+  line-height: 1.1 !important;
+  white-space: nowrap !important;
+}
+
+.vehicle-card .text-\[9px\] {
+  font-size: 7px !important;
+}
+
+.game-shell>footer {
+  padding: 4px 8px max(5px, env(safe-area-inset-bottom)) !important;
+  gap: 4px !important;
+  space-y: 0 !important;
+}
+
+.game-shell>footer .grid {
+  gap: 5px !important;
+}
+
+.bottom-stat-box {
+  padding: 4px 7px !important;
+  min-height: 29px !important;
+  border-radius: 9px !important;
+}
+
+.game-shell>footer .bet-stepper-box {
+  height: 32px !important;
+  border-radius: 9px !important;
+}
+
+.game-shell>footer .bet-stepper-box button {
+  width: 23px !important;
+  height: 23px !important;
+}
+
+#btnBetNow {
+  height: 32px !important;
+  padding: 0 10px !important;
+  border-radius: 9px !important;
+  font-size: 10px !important;
+}
+
+#footerHintText {
+  font-size: 8px !important;
+  line-height: 1.1 !important;
+}
+
+#racingStage {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  margin: 0 !important;
+  border-radius: 12px !important;
+}
+
+#webglWrapper {
+  min-height: 0 !important;
+}
+
+#raceHudBar {
+  top: 4px !important;
+  right: 5px !important;
+  padding: 2px 6px !important;
+}
+
+#raceTimerText {
+  font-size: 12px !important;
+}
+
+#winnerVehicleImage {
+  height: 72px !important;
+  width: min(65%, 150px) !important;
+  margin: 3px auto 6px !important;
+}
+
+.winner-result-card {
+  padding: 10px 10px 9px !important;
+  border-radius: 14px !important;
+}
+
+.winner-result-card h2 {
+  font-size: 23px !important;
+}
+
+.winner-result-card #resultDetails {
+  margin-top: 7px !important;
+  padding-top: 7px !important;
+}
 
 
-    /* Final compact visual pass: plain DAY/NIGHT marker and a standalone clock countdown. */
-    #circuitModeBadge {
-      border: 0 !important; background: transparent !important; border-radius: 0 !important;
-      padding: 1px 0 0 !important; gap: 4px !important; box-shadow: none !important;
-      color: #fde68a !important; font-size: 10px !important; letter-spacing: .09em !important;
-    }
-    #circuitModeIcon { font-size: 15px !important; line-height: 1 !important; }
-    #circuitModeText { font-size: 10px !important; font-weight: 900 !important; }
-    .bet-countdown-panel {
-      width: 100% !important; min-height: 48px !important; height: 48px !important;
-      justify-content: center !important; padding: 0 !important; gap: 0 !important;
-      border: 0 !important; border-radius: 0 !important; background: transparent !important;
-      box-shadow: none !important;
-    }
-    .countdown-rail-label { display: none !important; }
-    .countdown-carousel {
-      width: auto !important; min-width: 0 !important; height: 46px !important; min-height: 46px !important;
-      justify-content: center !important; gap: 8px !important; overflow: visible !important;
-    }
-    .countdown-neighbor { display: none !important; }
-    .countdown-clock-icon {
-      display: block !important; width: 21px !important; height: 21px !important;
-      fill: none !important; stroke: #a5f3fc !important; stroke-width: 1.8 !important;
-      stroke-linecap: round !important; stroke-linejoin: round !important;
-      filter: drop-shadow(0 0 5px rgba(34,211,238,.55));
-    }
-    .countdown-carousel #betTimerText {
-      flex: 0 0 auto !important; min-width: 42px !important; text-align: center !important;
-      font-size: 34px !important; line-height: 1 !important; font-weight: 900 !important;
-      color: #fff !important; text-shadow: 0 0 10px rgba(34,211,238,.45), 0 2px 0 rgba(0,0,0,.35) !important;
-      font-variant-numeric: tabular-nums !important;
-    }
-    @media (max-width:699px) {
-      .bet-countdown-panel { min-height: 44px !important; height: 44px !important; }
-      .countdown-carousel { height: 42px !important; min-height: 42px !important; }
-      .countdown-clock-icon { width: 19px !important; height: 19px !important; }
-      .countdown-carousel #betTimerText { font-size: 31px !important; }
-    }
+/* Options drawer with a fixed left navigation rail. */
+.menu-tab {
+  min-height: 54px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 11px;
+  color: rgba(221, 214, 254, .72);
+  font-size: 9px;
+  font-weight: 800;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, .035);
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
 
-    /* Header polish: compact DAY/NIGHT row and subtle live-player glyph. */
-    #circuitModeBadge { display:inline-flex !important; flex-direction:row !important; align-items:center !important; vertical-align:middle !important; margin-top:5px !important; }
-    #circuitModeIcon, #circuitModeText { display:inline-block !important; }
-    .playing-people-icon { width:13px; height:13px; flex:0 0 13px; fill:none; stroke:#67e8f9; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 0 4px rgba(34,211,238,.72)); opacity:.92; }
-    #playingCount { font-size:10px !important; line-height:1 !important; font-weight:600 !important; color:rgba(237,233,254,.78) !important; letter-spacing:.005em; }
-    .game-shell > header .glass-pill:has(.playing-people-icon) { gap:5px !important; padding:5px 8px !important; }
-    /* Countdown refinement: centred vertical clock-over-number stack. */
-    .bet-countdown-panel {
-      display:flex !important; align-items:center !important; justify-content:center !important;
-      position:relative !important; min-height:62px !important; height:62px !important;
-    }
-    .countdown-carousel {
-      position:absolute !important; left:50% !important; top:50% !important;
-      transform:translate(-50%,-50%) !important; margin:0 !important;
-      width:76px !important; min-width:76px !important; height:58px !important; min-height:58px !important;
-      display:flex !important; flex-direction:column !important; justify-content:center !important;
-      align-items:center !important; gap:1px !important;
-    }
-    .countdown-clock-icon {
-      width:17px !important; height:17px !important; flex:0 0 17px !important;
-      filter:drop-shadow(0 0 6px rgba(34,211,238,.68)) !important;
-    }
-    .countdown-carousel #betTimerText {
-      min-width:60px !important; flex:0 0 auto !important; font-size:38px !important;
-      line-height:.95 !important; letter-spacing:.01em !important;
-      text-shadow:0 0 12px rgba(34,211,238,.55), 0 2px 0 rgba(0,0,0,.35) !important;
-    }
-    .countdown-carousel.is-changing { animation:none !important; }
-    @media (max-width:699px) {
-      .bet-countdown-panel { min-height:62px !important; height:62px !important; }
-      .countdown-carousel { height:58px !important; min-height:58px !important; }
-      .countdown-clock-icon { width:17px !important; height:17px !important; }
-      .countdown-carousel #betTimerText { font-size:37px !important; }
-    }
-  
+.menu-tab.active {
+  color: #fff;
+  border-color: rgba(192, 132, 252, .65);
+  background: linear-gradient(145deg, rgba(147, 51, 234, .38), rgba(67, 26, 119, .5));
+  box-shadow: 0 0 14px rgba(168, 85, 247, .18);
+}
 
-    /* Latest requested compact betting layout: wallet stats are plain inline text,
+.menu-tab.menu-close {
+  color: #fda4af;
+  background: rgba(244, 63, 94, .08);
+}
+
+.history-row,
+.info-row {
+  border: 1px solid rgba(192, 132, 252, .18);
+  background: rgba(255, 255, 255, .045);
+  border-radius: 11px;
+}
+
+.history-row img {
+  width: 42px;
+  height: 32px;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+
+.info-row {
+  padding: 8px 9px;
+}
+
+@media (max-height: 380px) {
+  .options-sidebar {
+    width: 78px !important;
+    padding: 5px !important;
+  }
+
+  .menu-tab {
+    min-height: 46px;
+  }
+}
+
+/* Three-position rolling countdown: centre is always the authoritative value. */
+.bet-countdown-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 52px;
+  padding: 3px 10px;
+  border: 1px solid rgba(168, 85, 247, .24);
+  border-radius: 12px;
+  background: linear-gradient(100deg, rgba(42, 18, 83, .55), rgba(13, 28, 67, .42));
+}
+
+.countdown-rail-label {
+  color: rgba(221, 214, 254, .82);
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .12em;
+  line-height: 1.2;
+  max-width: 76px;
+}
+
+.countdown-carousel {
+  min-width: 150px !important;
+  width: 150px;
+  min-height: 42px !important;
+  height: 42px !important;
+  display: flex !important;
+  flex-direction: row;
+  justify-content: space-between !important;
+  align-items: center;
+  gap: 8px;
+  overflow: visible;
+}
+
+.countdown-carousel #betTimerText {
+  flex: 0 0 48px;
+  text-align: center;
+  font-size: 32px !important;
+  line-height: 1 !important;
+  transform-origin: center;
+}
+
+.countdown-neighbor {
+  flex: 0 0 30px;
+  color: rgba(196, 181, 253, .48);
+  font-family: 'Tektur', sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  text-align: center;
+  opacity: .75;
+}
+
+.countdown-carousel.is-changing #betTimerText {
+  animation: countdownSlideIn .34s cubic-bezier(.2, .8, .2, 1);
+}
+
+.countdown-carousel.is-changing #betTimerPrev {
+  animation: countdownSideFade .34s ease;
+}
+
+.countdown-carousel.is-changing #betTimerNext {
+  animation: countdownSideFade .34s ease reverse;
+}
+
+@keyframes countdownSlideIn {
+  from {
+    opacity: .15;
+    transform: translateX(-18px) scale(.82);
+    filter: blur(3px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes countdownSideFade {
+  from {
+    opacity: .2;
+    transform: translateX(-7px);
+  }
+
+  to {
+    opacity: .72;
+    transform: translateX(0);
+  }
+}
+
+@media (max-width:699px) {
+  .bet-countdown-panel {
+    min-height: 45px !important;
+    padding: 2px 8px !important;
+  }
+
+  .countdown-rail-label {
+    font-size: 8px;
+  }
+
+  .countdown-carousel {
+    min-width: 132px !important;
+    width: 132px;
+    height: 38px !important;
+    min-height: 38px !important;
+  }
+
+  .countdown-carousel #betTimerText {
+    font-size: 29px !important;
+    flex-basis: 42px;
+  }
+
+  .countdown-neighbor {
+    font-size: 13px;
+    flex-basis: 25px;
+  }
+}
+
+
+/* Final compact visual pass: plain DAY/NIGHT marker and a standalone clock countdown. */
+#circuitModeBadge {
+  border: 0 !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  padding: 1px 0 0 !important;
+  gap: 4px !important;
+  box-shadow: none !important;
+  color: #fde68a !important;
+  font-size: 10px !important;
+  letter-spacing: .09em !important;
+}
+
+#circuitModeIcon {
+  font-size: 15px !important;
+  line-height: 1 !important;
+}
+
+#circuitModeText {
+  font-size: 10px !important;
+  font-weight: 900 !important;
+}
+
+.bet-countdown-panel {
+  width: 100% !important;
+  min-height: 48px !important;
+  height: 48px !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.countdown-rail-label {
+  display: none !important;
+}
+
+.countdown-carousel {
+  width: auto !important;
+  min-width: 0 !important;
+  height: 46px !important;
+  min-height: 46px !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  overflow: visible !important;
+}
+
+.countdown-neighbor {
+  display: none !important;
+}
+
+.countdown-clock-icon {
+  display: block !important;
+  width: 21px !important;
+  height: 21px !important;
+  fill: none !important;
+  stroke: #a5f3fc !important;
+  stroke-width: 1.8 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+  filter: drop-shadow(0 0 5px rgba(34, 211, 238, .55));
+}
+
+.countdown-carousel #betTimerText {
+  flex: 0 0 auto !important;
+  min-width: 42px !important;
+  text-align: center !important;
+  font-size: 34px !important;
+  line-height: 1 !important;
+  font-weight: 900 !important;
+  color: #fff !important;
+  text-shadow: 0 0 10px rgba(34, 211, 238, .45), 0 2px 0 rgba(0, 0, 0, .35) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+@media (max-width:699px) {
+  .bet-countdown-panel {
+    min-height: 44px !important;
+    height: 44px !important;
+  }
+
+  .countdown-carousel {
+    height: 42px !important;
+    min-height: 42px !important;
+  }
+
+  .countdown-clock-icon {
+    width: 19px !important;
+    height: 19px !important;
+  }
+
+  .countdown-carousel #betTimerText {
+    font-size: 31px !important;
+  }
+}
+
+/* Header polish: compact DAY/NIGHT row and subtle live-player glyph. */
+#circuitModeBadge {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  vertical-align: middle !important;
+  margin-top: 5px !important;
+}
+
+#circuitModeIcon,
+#circuitModeText {
+  display: inline-block !important;
+}
+
+.playing-people-icon {
+  width: 13px;
+  height: 13px;
+  flex: 0 0 13px;
+  fill: none;
+  stroke: #67e8f9;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px rgba(34, 211, 238, .72));
+  opacity: .92;
+}
+
+#playingCount {
+  font-size: 10px !important;
+  line-height: 1 !important;
+  font-weight: 600 !important;
+  color: rgba(237, 233, 254, .78) !important;
+  letter-spacing: .005em;
+}
+
+.game-shell>header .glass-pill:has(.playing-people-icon) {
+  gap: 5px !important;
+  padding: 5px 8px !important;
+}
+
+/* Countdown refinement: centred vertical clock-over-number stack. */
+.bet-countdown-panel {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  position: relative !important;
+  min-height: 62px !important;
+  height: 62px !important;
+}
+
+.countdown-carousel {
+  position: absolute !important;
+  left: 50% !important;
+  top: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  margin: 0 !important;
+  width: 76px !important;
+  min-width: 76px !important;
+  height: 58px !important;
+  min-height: 58px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 1px !important;
+}
+
+.countdown-clock-icon {
+  width: 17px !important;
+  height: 17px !important;
+  flex: 0 0 17px !important;
+  filter: drop-shadow(0 0 6px rgba(34, 211, 238, .68)) !important;
+}
+
+.countdown-carousel #betTimerText {
+  min-width: 60px !important;
+  flex: 0 0 auto !important;
+  font-size: 38px !important;
+  line-height: .95 !important;
+  letter-spacing: .01em !important;
+  text-shadow: 0 0 12px rgba(34, 211, 238, .55), 0 2px 0 rgba(0, 0, 0, .35) !important;
+}
+
+.countdown-carousel.is-changing {
+  animation: none !important;
+}
+
+@media (max-width:699px) {
+  .bet-countdown-panel {
+    min-height: 62px !important;
+    height: 62px !important;
+  }
+
+  .countdown-carousel {
+    height: 58px !important;
+    min-height: 58px !important;
+  }
+
+  .countdown-clock-icon {
+    width: 17px !important;
+    height: 17px !important;
+  }
+
+  .countdown-carousel #betTimerText {
+    font-size: 37px !important;
+  }
+}
+
+
+/* Latest requested compact betting layout: wallet stats are plain inline text,
        while the four vehicle cards stay centred in the available stage space. */
-    @media (max-width: 699px) {
-      .game-shell > footer > .grid {
-        display: flex !important;
-        align-items: center !important;
-        justify-content: space-between !important;
-        gap: 12px !important;
-        padding: 1px 5px 2px !important;
-        min-height: 22px !important;
-      }
-      .game-shell > footer .bottom-stat-box {
-        display: flex !important;
-        flex-direction: row !important;
-        align-items: center !important;
-        justify-content: flex-start !important;
-        gap: 5px !important;
-        min-height: 0 !important;
-        padding: 0 !important;
-        border: 0 !important;
-        border-radius: 0 !important;
-        background: transparent !important;
-        box-shadow: none !important;
-        backdrop-filter: none !important;
-        flex: 0 1 auto !important;
-        width: auto !important;
-      }
-      .game-shell > footer .bottom-stat-box > span,
-      .game-shell > footer .bottom-stat-box > div > span:first-child {
-        display: inline !important;
-        margin: 0 !important;
-        font-size: 9px !important;
-        line-height: 1 !important;
-        white-space: nowrap !important;
-        letter-spacing: .07em !important;
-      }
-      .game-shell > footer .bottom-stat-box > div {
-        display: inline-flex !important;
-        align-items: center !important;
-        gap: 3px !important;
-        margin: 0 !important;
-        min-width: 0 !important;
-      }
-      .game-shell > footer .bottom-stat-box > div > span:first-child {
-        font-size: 10px !important;
-      }
-      .game-shell > footer .bottom-stat-box #lastWinDisplay,
-      .game-shell > footer .bottom-stat-box #balanceDisplay {
-        font-size: 11px !important;
-        line-height: 1 !important;
-        font-weight: 800 !important;
-      }
-      .game-shell > footer .bottom-stat-box button {
-        width: 19px !important;
-        height: 19px !important;
-        margin-left: 2px !important;
-      }
-      #bettingStage {
-        justify-content: space-evenly !important;
-        gap: 4px !important;
-      }
-      #vehicleGrid {
-        flex: 0 0 112px !important;
-        height: 112px !important;
-        align-self: center !important;
-        margin-top: auto !important;
-        margin-bottom: auto !important;
-        align-content: stretch !important;
-      }
-      .vehicle-card { height: 108px !important; }
-    }
-    @media (min-width: 700px) {
-      .game-shell > footer .bottom-stat-box {
-        background: transparent !important;
-        border: 0 !important;
-        box-shadow: none !important;
-        border-radius: 0 !important;
-      }
-    }
+@media (max-width: 699px) {
+  .game-shell>footer>.grid {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    padding: 1px 5px 2px !important;
+    min-height: 22px !important;
+  }
+
+  .game-shell>footer .bottom-stat-box {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 5px !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    flex: 0 1 auto !important;
+    width: auto !important;
+  }
+
+  .game-shell>footer .bottom-stat-box>span,
+  .game-shell>footer .bottom-stat-box>div>span:first-child {
+    display: inline !important;
+    margin: 0 !important;
+    font-size: 9px !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+    letter-spacing: .07em !important;
+  }
+
+  .game-shell>footer .bottom-stat-box>div {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 3px !important;
+    margin: 0 !important;
+    min-width: 0 !important;
+  }
+
+  .game-shell>footer .bottom-stat-box>div>span:first-child {
+    font-size: 10px !important;
+  }
+
+  .game-shell>footer .bottom-stat-box #lastWinDisplay,
+  .game-shell>footer .bottom-stat-box #balanceDisplay {
+    font-size: 11px !important;
+    line-height: 1 !important;
+    font-weight: 800 !important;
+  }
+
+  .game-shell>footer .bottom-stat-box button {
+    width: 19px !important;
+    height: 19px !important;
+    margin-left: 2px !important;
+  }
+
+  #bettingStage {
+    justify-content: space-evenly !important;
+    gap: 4px !important;
+  }
+
+  #vehicleGrid {
+    flex: 0 0 112px !important;
+    height: 112px !important;
+    align-self: center !important;
+    margin-top: auto !important;
+    margin-bottom: auto !important;
+    align-content: stretch !important;
+  }
+
+  .vehicle-card {
+    height: 108px !important;
+  }
+}
+
+@media (min-width: 700px) {
+  .game-shell>footer .bottom-stat-box {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+}
 
 
-    /* Wallet information typography: requested 16px text and diamond icon. */
-    @media (max-width: 699px) {
-      .game-shell > footer .bottom-stat-box .wallet-stat-label,
-      .game-shell > footer .bottom-stat-box .wallet-stat-value,
-      .game-shell > footer .bottom-stat-box .wallet-diamond {
-        font-size: 16px !important;
-        line-height: 1.1 !important;
-      }
-      .game-shell > footer .bottom-stat-box .wallet-diamond {
-        display: inline-block !important;
-        width: 16px !important;
-        height: 16px !important;
-        font-size: 16px !important;
-        line-height: 16px !important;
-      }
-    }
+/* Wallet information typography: requested 16px text and diamond icon. */
+@media (max-width: 699px) {
 
-    /* Betting layout refinement: screenshot-style inline wallet info and fully visible 4-car row. */
-    @media (max-width: 699px) {
-      .game-shell > footer {
-        padding: 3px 10px max(5px, env(safe-area-inset-bottom)) !important;
-        gap: 5px !important;
-        space-y: 0 !important;
-      }
-      .game-shell > footer > .grid {
-        display: flex !important;
-        flex-direction: row !important;
-        align-items: center !important;
-        justify-content: space-between !important;
-        gap: 8px !important;
-        min-height: 18px !important;
-        padding: 0 1px !important;
-      }
-      .game-shell > footer .bottom-stat-box {
-        display: inline-flex !important;
-        flex-direction: row !important;
-        align-items: center !important;
-        justify-content: flex-start !important;
-        gap: 5px !important;
-        width: auto !important;
-        min-width: 0 !important;
-        min-height: 18px !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        border: 0 !important;
-        border-radius: 0 !important;
-        background: transparent !important;
-        box-shadow: none !important;
-      }
-      .game-shell > footer .bottom-stat-box > span,
-      .game-shell > footer .bottom-stat-box > div > span:first-child {
-        display: inline !important;
-        margin: 0 !important;
-        font-size: 8px !important;
-        line-height: 1 !important;
-        white-space: nowrap !important;
-        letter-spacing: 0 !important;
-      }
-      .game-shell > footer .bottom-stat-box > div {
-        display: inline-flex !important;
-        flex-direction: row !important;
-        align-items: center !important;
-        gap: 4px !important;
-        margin: 0 !important;
-      }
-      .game-shell > footer #lastWinDisplay,
-      .game-shell > footer #balanceDisplay {
-        font-size: 9px !important;
-        font-weight: 800 !important;
-        line-height: 1 !important;
-        white-space: nowrap !important;
-      }
-      .game-shell > footer #btnTopUp { display: none !important; }
-      .game-shell > footer .bet-stepper-box {
-        height: 42px !important;
-        min-width: 0 !important;
-        padding: 0 8px !important;
-        border-radius: 22px !important;
-      }
-      .game-shell > footer .bet-stepper-box button {
-        width: 30px !important;
-        height: 30px !important;
-        border-radius: 50% !important;
-      }
-      .game-shell > footer #btnBetNow {
-        height: 42px !important;
-        min-width: 0 !important;
-        padding: 0 18px !important;
-        border-radius: 22px !important;
-        font-size: 13px !important;
-        letter-spacing: 0 !important;
-      }
-      #footerHintText { display: none !important; }
-      #bettingStage {
-        justify-content: flex-start !important;
-        gap: 3px !important;
-      }
-      #vehicleGrid {
-        flex: 0 0 116px !important;
-        height: 116px !important;
-        width: 100% !important;
-        align-self: stretch !important;
-        margin: 0 !important;
-        padding: 2px 0 !important;
-        gap: 5px !important;
-        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-        align-content: stretch !important;
-        overflow: visible !important;
-      }
-      .vehicle-card {
-        height: 110px !important;
-        min-height: 110px !important;
-        padding: 5px 3px !important;
-        overflow: visible !important;
-      }
-      .vehicle-card img { max-height: 39px !important; }
-      .vehicle-card > div.my-1 { height: 39px !important; min-height: 39px !important; }
-      .vehicle-card .text-xs { font-size: 9px !important; }
-    }
+  .game-shell>footer .bottom-stat-box .wallet-stat-label,
+  .game-shell>footer .bottom-stat-box .wallet-stat-value,
+  .game-shell>footer .bottom-stat-box .wallet-diamond {
+    font-size: 16px !important;
+    line-height: 1.1 !important;
+  }
+
+  .game-shell>footer .bottom-stat-box .wallet-diamond {
+    display: inline-block !important;
+    width: 16px !important;
+    height: 16px !important;
+    font-size: 16px !important;
+    line-height: 16px !important;
+  }
+}
+
+/* Betting layout refinement: screenshot-style inline wallet info and fully visible 4-car row. */
+@media (max-width: 699px) {
+  .game-shell>footer {
+    padding: 3px 10px max(5px, env(safe-area-inset-bottom)) !important;
+    gap: 5px !important;
+    space-y: 0 !important;
+  }
+
+  .game-shell>footer>.grid {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    min-height: 18px !important;
+    padding: 0 1px !important;
+  }
+
+  .game-shell>footer .bottom-stat-box {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 5px !important;
+    width: auto !important;
+    min-width: 0 !important;
+    min-height: 18px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .game-shell>footer .bottom-stat-box>span,
+  .game-shell>footer .bottom-stat-box>div>span:first-child {
+    display: inline !important;
+    margin: 0 !important;
+    font-size: 8px !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+    letter-spacing: 0 !important;
+  }
+
+  .game-shell>footer .bottom-stat-box>div {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 4px !important;
+    margin: 0 !important;
+  }
+
+  .game-shell>footer #lastWinDisplay,
+  .game-shell>footer #balanceDisplay {
+    font-size: 9px !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+  }
+
+  .game-shell>footer #btnTopUp {
+    display: none !important;
+  }
+
+  .game-shell>footer .bet-stepper-box {
+    height: 42px !important;
+    min-width: 0 !important;
+    padding: 0 8px !important;
+    border-radius: 22px !important;
+  }
+
+  .game-shell>footer .bet-stepper-box button {
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 50% !important;
+  }
+
+  .game-shell>footer #btnBetNow {
+    height: 42px !important;
+    min-width: 0 !important;
+    padding: 0 18px !important;
+    border-radius: 22px !important;
+    font-size: 13px !important;
+    letter-spacing: 0 !important;
+  }
+
+  #footerHintText {
+    display: none !important;
+  }
+
+  #bettingStage {
+    justify-content: flex-start !important;
+    gap: 3px !important;
+  }
+
+  #vehicleGrid {
+    flex: 0 0 116px !important;
+    height: 116px !important;
+    width: 100% !important;
+    align-self: stretch !important;
+    margin: 0 !important;
+    padding: 2px 0 !important;
+    gap: 5px !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    align-content: stretch !important;
+    overflow: visible !important;
+  }
+
+  .vehicle-card {
+    height: 110px !important;
+    min-height: 110px !important;
+    padding: 5px 3px !important;
+    overflow: visible !important;
+  }
+
+  .vehicle-card img {
+    max-height: 39px !important;
+  }
+
+  .vehicle-card>div.my-1 {
+    height: 39px !important;
+    min-height: 39px !important;
+  }
+
+  .vehicle-card .text-xs {
+    font-size: 9px !important;
+  }
+}
 
 
 
 /* Latest micro-adjustments: 8px breathing room below vehicle row and larger countdown. */
-#vehicleGrid { margin-bottom: 8px !important; }
-.countdown-carousel #betTimerText { font-size: 48px !important; }
+#vehicleGrid {
+  margin-bottom: 8px !important;
+}
+
+.countdown-carousel #betTimerText {
+  font-size: 48px !important;
+}
+
 @media (max-width: 699px) {
-  .countdown-carousel #betTimerText { font-size: 47px !important; }
+  .countdown-carousel #betTimerText {
+    font-size: 47px !important;
+  }
 }
 
 
-    /* Betting layout refinement: screenshot-style inline wallet info and fully visible 4-car row. */
-    @media (max-width: 699px) {
-      .game-shell > footer {
-        padding: 3px 10px max(5px, env(safe-area-inset-bottom)) !important;
-        gap: 5px !important;
-        space-y: 0 !important;
-      }
-      .game-shell > footer > .grid {
-        display: flex !important;
-        flex-direction: row !important;
-        align-items: center !important;
-        justify-content: space-between !important;
-        gap: 8px !important;
-        min-height: 18px !important;
-        padding: 0 1px !important;
-      }
-      .game-shell > footer .bottom-stat-box {
-        display: inline-flex !important;
-        flex-direction: row !important;
-        align-items: center !important;
-        justify-content: flex-start !important;
-        gap: 5px !important;
-        width: auto !important;
-        min-width: 0 !important;
-        min-height: 18px !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        border: 0 !important;
-        border-radius: 0 !important;
-        background: transparent !important;
-        box-shadow: none !important;
-      }
-      .game-shell > footer .bottom-stat-box > span,
-      .game-shell > footer .bottom-stat-box > div > span:first-child {
-        display: inline !important;
-        margin: 0 !important;
-        font-size: 8px !important;
-        line-height: 1 !important;
-        white-space: nowrap !important;
-        letter-spacing: 0 !important;
-      }
-      .game-shell > footer .bottom-stat-box > div {
-        display: inline-flex !important;
-        flex-direction: row !important;
-        align-items: center !important;
-        gap: 4px !important;
-        margin: 0 !important;
-      }
-      .game-shell > footer #lastWinDisplay,
-      .game-shell > footer #balanceDisplay {
-        font-size: 9px !important;
-        font-weight: 800 !important;
-        line-height: 1 !important;
-        white-space: nowrap !important;
-      }
-      .game-shell > footer #btnTopUp { display: none !important; }
-      .game-shell > footer .bet-stepper-box {
-        height: 42px !important;
-        min-width: 0 !important;
-        padding: 0 8px !important;
-        border-radius: 22px !important;
-      }
-      .game-shell > footer .bet-stepper-box button {
-        width: 30px !important;
-        height: 30px !important;
-        border-radius: 50% !important;
-      }
-      .game-shell > footer #btnBetNow {
-        height: 42px !important;
-        min-width: 0 !important;
-        padding: 0 18px !important;
-        border-radius: 22px !important;
-        font-size: 13px !important;
-        letter-spacing: 0 !important;
-      }
-      #footerHintText { display: none !important; }
-      #bettingStage {
-        justify-content: flex-start !important;
-        gap: 3px !important;
-      }
-      #vehicleGrid {
-        flex: 0 0 116px !important;
-        height: 116px !important;
-        width: 100% !important;
-        align-self: stretch !important;
-        margin: 0 !important;
-        padding: 2px 0 !important;
-        gap: 5px !important;
-        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-        align-content: stretch !important;
-        overflow: visible !important;
-      }
-      .vehicle-card {
-        height: 110px !important;
-        min-height: 110px !important;
-        padding: 5px 3px !important;
-        overflow: visible !important;
-      }
-      .vehicle-card img { max-height: 39px !important; }
-      .vehicle-card > div.my-1 { height: 39px !important; min-height: 39px !important; }
-      .vehicle-card .text-xs { font-size: 9px !important; }
-    }
+/* Betting layout refinement: screenshot-style inline wallet info and fully visible 4-car row. */
+@media (max-width: 699px) {
+  .game-shell>footer {
+    padding: 3px 10px max(5px, env(safe-area-inset-bottom)) !important;
+    gap: 5px !important;
+    space-y: 0 !important;
+  }
+
+  .game-shell>footer>.grid {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    min-height: 18px !important;
+    padding: 0 1px !important;
+  }
+
+  .game-shell>footer .bottom-stat-box {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 5px !important;
+    width: auto !important;
+    min-width: 0 !important;
+    min-height: 18px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .game-shell>footer .bottom-stat-box>span,
+  .game-shell>footer .bottom-stat-box>div>span:first-child {
+    display: inline !important;
+    margin: 0 !important;
+    font-size: 8px !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+    letter-spacing: 0 !important;
+  }
+
+  .game-shell>footer .bottom-stat-box>div {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 4px !important;
+    margin: 0 !important;
+  }
+
+  .game-shell>footer #lastWinDisplay,
+  .game-shell>footer #balanceDisplay {
+    font-size: 9px !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+  }
+
+  .game-shell>footer #btnTopUp {
+    display: none !important;
+  }
+
+  .game-shell>footer .bet-stepper-box {
+    height: 42px !important;
+    min-width: 0 !important;
+    padding: 0 8px !important;
+    border-radius: 22px !important;
+  }
+
+  .game-shell>footer .bet-stepper-box button {
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 50% !important;
+  }
+
+  .game-shell>footer #btnBetNow {
+    height: 42px !important;
+    min-width: 0 !important;
+    padding: 0 18px !important;
+    border-radius: 22px !important;
+    font-size: 13px !important;
+    letter-spacing: 0 !important;
+  }
+
+  #footerHintText {
+    display: none !important;
+  }
+
+  #bettingStage {
+    justify-content: flex-start !important;
+    gap: 3px !important;
+  }
+
+  #vehicleGrid {
+    flex: 0 0 116px !important;
+    height: 116px !important;
+    width: 100% !important;
+    align-self: stretch !important;
+    margin: 0 !important;
+    padding: 2px 0 !important;
+    gap: 5px !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    align-content: stretch !important;
+    overflow: visible !important;
+  }
+
+  .vehicle-card {
+    height: 110px !important;
+    min-height: 110px !important;
+    padding: 5px 3px !important;
+    overflow: visible !important;
+  }
+
+  .vehicle-card img {
+    max-height: 39px !important;
+  }
+
+  .vehicle-card>div.my-1 {
+    height: 39px !important;
+    min-height: 39px !important;
+  }
+
+  .vehicle-card .text-xs {
+    font-size: 9px !important;
+  }
+}
 
 
 
 /* Wallet info: single-line text only; reclaim vertical room for the full vehicle row. */
 @media (max-width: 699px) {
-  .game-shell > footer > .wallet-info-row {
-    display: flex !important; flex-direction: row !important; align-items: center !important;
-    justify-content: space-between !important; width: 100% !important; min-height: 16px !important;
-    height: 16px !important; gap: 8px !important; padding: 0 1px !important; margin: 0 !important;
+  .game-shell>footer>.wallet-info-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    min-height: 16px !important;
+    height: 16px !important;
+    gap: 8px !important;
+    padding: 0 1px !important;
+    margin: 0 !important;
   }
-  .game-shell > footer .wallet-info-row .bottom-stat-box {
-    display: inline-flex !important; flex-direction: row !important; align-items: center !important;
-    justify-content: flex-start !important; gap: 4px !important; width: auto !important;
-    min-width: 0 !important; min-height: 16px !important; height: 16px !important;
-    padding: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important;
-    background: transparent !important; box-shadow: none !important; white-space: nowrap !important;
-  }
-  .game-shell > footer .wallet-stat-label {
-    display: inline !important; margin: 0 !important; font-size: 10px !important;
-    line-height: 1 !important; font-weight: 600 !important; letter-spacing: 0 !important;
-    color: rgba(221, 214, 254, .78) !important; white-space: nowrap !important;
-  }
-  .game-shell > footer .wallet-diamond { font-size: 11px !important; line-height: 1 !important; }
-  .game-shell > footer .wallet-stat-value {
-    display: inline !important; margin: 0 !important; font-size: 11px !important;
-    line-height: 1 !important; font-weight: 800 !important; color: #fff !important;
+
+  .game-shell>footer .wallet-info-row .bottom-stat-box {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 4px !important;
+    width: auto !important;
+    min-width: 0 !important;
+    min-height: 16px !important;
+    height: 16px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
     white-space: nowrap !important;
   }
-  .game-shell > footer .wallet-stat-right { margin-left: auto !important; justify-content: flex-end !important; }
-  .game-shell > footer #btnTopUp { display: none !important; }
-  #vehicleGrid { flex: 0 0 116px !important; height: 116px !important; }
+
+  .game-shell>footer .wallet-stat-label {
+    display: inline !important;
+    margin: 0 !important;
+    font-size: 10px !important;
+    line-height: 1 !important;
+    font-weight: 600 !important;
+    letter-spacing: 0 !important;
+    color: rgba(221, 214, 254, .78) !important;
+    white-space: nowrap !important;
+  }
+
+  .game-shell>footer .wallet-diamond {
+    font-size: 11px !important;
+    line-height: 1 !important;
+  }
+
+  .game-shell>footer .wallet-stat-value {
+    display: inline !important;
+    margin: 0 !important;
+    font-size: 11px !important;
+    line-height: 1 !important;
+    font-weight: 800 !important;
+    color: #fff !important;
+    white-space: nowrap !important;
+  }
+
+  .game-shell>footer .wallet-stat-right {
+    margin-left: auto !important;
+    justify-content: flex-end !important;
+  }
+
+  .game-shell>footer #btnTopUp {
+    display: none !important;
+  }
+
+  #vehicleGrid {
+    flex: 0 0 116px !important;
+    height: 116px !important;
+  }
 }
 
 
 
 /* Explicitly anchor wallet info to opposite screen edges. */
 @media (max-width: 699px) {
-  .game-shell > footer > .wallet-info-row {
+  .game-shell>footer>.wallet-info-row {
     display: flex !important;
     justify-content: space-between !important;
     align-items: center !important;
   }
-  .game-shell > footer .wallet-info-row .wallet-stat-left {
+
+  .game-shell>footer .wallet-info-row .wallet-stat-left {
     flex: 1 1 50% !important;
     margin-left: 0 !important;
     margin-right: auto !important;
     justify-content: flex-start !important;
     text-align: left !important;
   }
-  .game-shell > footer .wallet-info-row .wallet-stat-right {
+
+  .game-shell>footer .wallet-info-row .wallet-stat-right {
     flex: 1 1 50% !important;
     margin-left: auto !important;
     margin-right: 0 !important;
@@ -1052,7 +2064,10 @@
 
 
 /* Dashboard integration overrides: 340px ceiling, full width, no clock icon, 16px wallet. */
-.hug-racing-container .hidden { display: none !important; }
+.hug-racing-container .hidden {
+  display: none !important;
+}
+
 .hug-racing-container .game-shell {
   position: relative !important;
   left: auto !important;
@@ -1064,55 +2079,132 @@
   min-height: 0 !important;
   max-height: 340px !important;
 }
-.hug-racing-container .countdown-clock-icon { display: none !important; }
+
+.hug-racing-container .countdown-clock-icon {
+  display: none !important;
+}
+
 .hug-racing-container .wallet-stat-label,
+.hug-racing-container .game-shell>footer .wallet-stat-label {
+  font-size: 10px !important;
+  line-height: 1 !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+}
+
 .hug-racing-container .wallet-stat-value,
-.hug-racing-container .wallet-diamond,
 .hug-racing-container #lastWinDisplay,
 .hug-racing-container #balanceDisplay,
-.hug-racing-container .game-shell > footer .wallet-stat-label,
-.hug-racing-container .game-shell > footer .wallet-stat-value,
-.hug-racing-container .game-shell > footer .wallet-diamond,
-.hug-racing-container .game-shell > footer #lastWinDisplay,
-.hug-racing-container .game-shell > footer #balanceDisplay {
-  font-size: 16px !important;
-  line-height: 1.1 !important;
+.hug-racing-container .game-shell>footer .wallet-stat-value,
+.hug-racing-container .game-shell>footer #lastWinDisplay,
+.hug-racing-container .game-shell>footer #balanceDisplay {
+  font-size: 11px !important;
+  line-height: 1 !important;
+  font-weight: 800 !important;
 }
-.hug-racing-container .game-shell > footer > .wallet-info-row {
-  min-height: 20px !important;
-  height: auto !important;
+
+.hug-racing-container .wallet-diamond,
+.hug-racing-container .game-shell>footer .wallet-diamond {
+  width: 11px !important;
+  height: 11px !important;
+  font-size: 11px !important;
+  line-height: 1 !important;
 }
-.hug-racing-container #btnTopUp { display: none !important; }
+
+.hug-racing-container .game-shell>footer>.wallet-info-row {
+  min-height: 16px !important;
+  height: 16px !important;
+}
+
+.hug-racing-container .game-shell>footer>.flex.items-center {
+  margin-top: 8px !important;
+}
+
+.hug-racing-container .game-shell>footer .bet-stepper-box {
+  height: 42px !important;
+  padding: 0 8px !important;
+  border-radius: 22px !important;
+  border: 1px solid rgba(103, 247, 255, 0.42) !important;
+  background:
+    linear-gradient(180deg, rgba(62, 28, 118, 0.98) 0%, rgba(22, 9, 50, 0.98) 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 16px rgba(56, 242, 255, 0.08),
+    0 0 14px rgba(34, 211, 238, 0.16) !important;
+}
+
+.hug-racing-container .game-shell>footer .bet-stepper-box>div {
+  min-width: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.hug-racing-container .game-shell>footer .bet-stepper-box>div>span:first-child {
+  font-size: 12px !important;
+  line-height: 1 !important;
+}
+
+.hug-racing-container #betAmountDisplay {
+  min-width: 48px !important;
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.06em !important;
+  color: #e8fdff !important;
+  text-align: center !important;
+  text-shadow: 0 0 8px rgba(56, 242, 255, 0.55) !important;
+}
+
+.hug-racing-container .game-shell>footer #btnBetNow {
+  min-width: 108px !important;
+  height: 42px !important;
+  padding: 0 24px !important;
+  border-radius: 22px !important;
+  font-size: 13px !important;
+  letter-spacing: 0.08em !important;
+}
+
+.hug-racing-container #btnTopUp {
+  display: none !important;
+}
 
 /* Keep result, history, and info fully inside the 340px game shell. */
 .hug-racing-container #resultOverlay {
   overflow: hidden !important;
   padding: 4px !important;
 }
+
 .hug-racing-container .winner-result-card {
   width: min(88%, 340px) !important;
   max-height: calc(100% - 8px) !important;
   padding: 6px 10px 6px !important;
   border-radius: 12px !important;
 }
+
 .hug-racing-container #winnerBannerPill {
   font-size: 9px !important;
   letter-spacing: .12em !important;
 }
+
 .hug-racing-container #winnerVehicleImage {
   height: 44px !important;
   width: min(42%, 110px) !important;
   margin: 2px auto 3px !important;
 }
+
 .hug-racing-container #resultMainTitle,
 .hug-racing-container .winner-result-card h2 {
   font-size: 18px !important;
   line-height: 1 !important;
 }
+
 .hug-racing-container #resultDetails {
   margin-top: 4px !important;
   padding-top: 4px !important;
 }
+
 .hug-racing-container #resultSubTitle,
 .hug-racing-container #resultWinnerLine,
 .hug-racing-container #resultPayoutLine {
@@ -1120,20 +2212,43 @@
   line-height: 1.2 !important;
   margin-top: 2px !important;
 }
+
 .hug-racing-container .menu-tab {
   min-height: 42px !important;
 }
+
 .hug-racing-container .history-row,
 .hug-racing-container .info-row {
   padding: 4px 8px !important;
   margin-bottom: 4px !important;
 }
+
 .hug-racing-container .history-row img {
   width: 30px !important;
   height: 22px !important;
 }
+
 .hug-racing-container #menuPanelContent {
   overflow-y: auto !important;
   padding-top: 4px !important;
   padding-bottom: 4px !important;
+}
+
+.hug-racing-container .vehicle-pool-line {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+}
+
+.hug-racing-container .vehicle-pool-players {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+}
+
+.hug-racing-container .vehicle-pool-icon {
+  width: 9px !important;
+  height: 9px !important;
+  flex: 0 0 9px !important;
 }

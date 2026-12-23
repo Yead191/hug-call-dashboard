@@ -203,4 +203,19 @@ describe("RBAC Permissions", () => {
     expect(hasPermission({ ...tasksAdmin, permissions: [] }, "tasks:view")).toBe(false);
     expect(hasAdminPageAccess(mockAgency, ROUTES.TASKS)).toBe(false);
   });
+
+  it("does not grant audit logs page access to sub admins", () => {
+    const subAdminWithAuditGrant: User = {
+      id: "sub-2",
+      fullName: "Sub Admin",
+      email: "subadmin@hugcall.com",
+      role: "SUB_ADMIN",
+      status: "ACTIVE",
+      createdAt: "2026-01-01T00:00:00Z",
+      permissions: [ROUTES.AUDIT_LOGS],
+    };
+
+    expect(hasAdminPageAccess(subAdminWithAuditGrant, ROUTES.AUDIT_LOGS)).toBe(false);
+    expect(hasAdminPageAccess({ ...mockAdmin, permissions: [ROUTES.AUDIT_LOGS] }, ROUTES.AUDIT_LOGS)).toBe(true);
+  });
 });

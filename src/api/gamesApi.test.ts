@@ -90,4 +90,26 @@ describe("Games API bet requests", () => {
       },
     ]);
   });
+
+  it("calls the Car Racing live, results, vehicle and schedule endpoints", async () => {
+    const urls: string[] = [];
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const request = input instanceof Request ? input : new Request(input, init);
+      urls.push(`${request.method} ${new URL(request.url).pathname}${new URL(request.url).search}`);
+      return jsonResponse({ success: true, data: {} });
+    }) as typeof fetch;
+
+    const store = createTestStore();
+    await store.dispatch(gamesApi.endpoints.getAdminCarRacingLive.initiate()).unwrap();
+    await store.dispatch(gamesApi.endpoints.getPlayerGameResults.initiate({ gameType: "CAR_RACING", limit: 5 })).unwrap();
+    await store.dispatch(gamesApi.endpoints.getAdminCarRacingSchedules.initiate()).unwrap();
+    await store.dispatch(gamesApi.endpoints.updateAdminCarRacingVehicle.initiate({ key: "BIKE", patch: { multiplier: 3.5 } })).unwrap();
+
+    expect(urls).toEqual([
+      "GET /api/v1/games/admin/CAR_RACING/live",
+      "GET /api/v1/games/CAR_RACING/results?limit=5",
+      "GET /api/v1/games/admin/CAR_RACING/schedules",
+      "PATCH /api/v1/games/admin/CAR_RACING/vehicles/BIKE",
+    ]);
+  });
 });

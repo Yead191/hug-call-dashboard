@@ -2,8 +2,13 @@ import { baseApi } from "./baseApi";
 import { API_TAGS } from "./apiTags";
 import type { PlaceBetInput } from "@/features/games/shared/types";
 import type {
+  CarRacingLiveState,
+  CarRacingSchedule,
+  CarRacingScheduleInput,
+  CarRacingScheduleList,
   GameAdminBet,
   GameAdminConfig,
+  GameAdminOption,
   GameAdminRound,
   GameApiResponse,
   GameBlockedPlayer,
@@ -12,6 +17,7 @@ import type {
   GameStateSnapshot,
   GameStats,
 } from "@/features/games/game.types";
+import type { RecentResult } from "@/features/games/shared/types";
 
 export type GameType = string;
 
@@ -146,11 +152,111 @@ export const gamesApi = baseApi.injectEndpoints({
       invalidatesTags: [{ type: API_TAGS.Game, id: "BLOCKS" }],
     }),
 
+    getAdminCarRacingLive: builder.query<GameApiResponse<CarRacingLiveState>, void>({
+      query: () => "/games/admin/CAR_RACING/live",
+      providesTags: [{ type: API_TAGS.Game, id: "LIVE-CAR_RACING" }],
+    }),
+
+    updateAdminCarRacingVehicle: builder.mutation<
+      GameApiResponse<GameAdminConfig>,
+      { key: string; patch: Partial<Pick<GameAdminOption, "name" | "subtitle" | "color" | "multiplier" | "weight" | "enabled" | "sortOrder">> }
+    >({
+      query: ({ key, patch }) => ({
+        url: `/games/admin/CAR_RACING/vehicles/${encodeURIComponent(key)}`,
+        method: "PATCH",
+        body: patch,
+      }),
+      invalidatesTags: [
+        { type: API_TAGS.Game, id: "CONFIGS" },
+        { type: API_TAGS.Game, id: "CONFIG-CAR_RACING" },
+      ],
+    }),
+
+    uploadAdminCarRacingVehicleImage: builder.mutation<
+      GameApiResponse<GameAdminConfig>,
+      { key: string; file: File }
+    >({
+      query: ({ key, file }) => {
+        const body = new FormData();
+        body.append("vehicleImage", file);
+        return {
+          url: `/games/admin/CAR_RACING/vehicles/${encodeURIComponent(key)}/image`,
+          method: "POST",
+          body,
+        };
+      },
+      invalidatesTags: [
+        { type: API_TAGS.Game, id: "CONFIGS" },
+        { type: API_TAGS.Game, id: "CONFIG-CAR_RACING" },
+      ],
+    }),
+
+    deleteAdminCarRacingVehicleImage: builder.mutation<
+      GameApiResponse<GameAdminConfig>,
+      { key: string }
+    >({
+      query: ({ key }) => ({
+        url: `/games/admin/CAR_RACING/vehicles/${encodeURIComponent(key)}/image`,
+        method: "DELETE",
+      }),
+      invalidatesTags: [
+        { type: API_TAGS.Game, id: "CONFIGS" },
+        { type: API_TAGS.Game, id: "CONFIG-CAR_RACING" },
+      ],
+    }),
+
+    getAdminCarRacingSchedules: builder.query<GameApiResponse<CarRacingScheduleList>, void>({
+      query: () => "/games/admin/CAR_RACING/schedules",
+      providesTags: [{ type: API_TAGS.Game, id: "SCHEDULES-CAR_RACING" }],
+    }),
+
+    createAdminCarRacingSchedule: builder.mutation<
+      GameApiResponse<CarRacingSchedule>,
+      CarRacingScheduleInput
+    >({
+      query: (body) => ({
+        url: "/games/admin/CAR_RACING/schedules",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: [{ type: API_TAGS.Game, id: "SCHEDULES-CAR_RACING" }],
+    }),
+
+    updateAdminCarRacingSchedule: builder.mutation<
+      GameApiResponse<CarRacingSchedule>,
+      { scheduleId: string; patch: Partial<CarRacingScheduleInput> }
+    >({
+      query: ({ scheduleId, patch }) => ({
+        url: `/games/admin/CAR_RACING/schedules/${encodeURIComponent(scheduleId)}`,
+        method: "PATCH",
+        body: patch,
+      }),
+      invalidatesTags: [{ type: API_TAGS.Game, id: "SCHEDULES-CAR_RACING" }],
+    }),
+
+    deleteAdminCarRacingSchedule: builder.mutation<GameApiResponse<null>, string>({
+      query: (scheduleId) => ({
+        url: `/games/admin/CAR_RACING/schedules/${encodeURIComponent(scheduleId)}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: [{ type: API_TAGS.Game, id: "SCHEDULES-CAR_RACING" }],
+    }),
+
     getPlayerGameState: builder.query<
       GameApiResponse<GameStateSnapshot>,
       PlayerGameRequest
     >({
       query: ({ gameType }) => `/games/${gameType}`,
+    }),
+
+    getPlayerGameResults: builder.query<
+      GameApiResponse<RecentResult[]>,
+      PlayerGameRequest & { limit?: number }
+    >({
+      query: ({ gameType, limit = 5 }) => ({
+        url: `/games/${gameType}/results`,
+        params: { limit },
+      }),
     }),
 
     placePlayerGameBet: builder.mutation<
@@ -194,7 +300,16 @@ export const {
   useBlockGamePlayerMutation,
   useUnblockGamePlayerMutation,
   useGetPlayerGameStateQuery,
+  useGetPlayerGameResultsQuery,
   usePlacePlayerGameBetMutation,
+  useGetAdminCarRacingLiveQuery,
+  useUpdateAdminCarRacingVehicleMutation,
+  useUploadAdminCarRacingVehicleImageMutation,
+  useDeleteAdminCarRacingVehicleImageMutation,
+  useGetAdminCarRacingSchedulesQuery,
+  useCreateAdminCarRacingScheduleMutation,
+  useUpdateAdminCarRacingScheduleMutation,
+  useDeleteAdminCarRacingScheduleMutation,
 } = gamesApi;
 
 export type { GamePagination };

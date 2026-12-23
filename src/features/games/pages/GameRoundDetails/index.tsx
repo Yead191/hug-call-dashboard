@@ -65,6 +65,8 @@ export const GameRoundDetailsPage: React.FC = () => {
             <InfoTile label="Bets / players" value={totals ? `${coin(totals.betCount)} / ${coin(totals.playerCount)}` : "—"} />
             <InfoTile label="Started" value={dateTime(round.startedAt)} />
             <InfoTile label="Settled" value={totals ? dateTime(round.resultEndAt) : "Pending"} />
+            {gameType === "CAR_RACING" && <InfoTile label="Lineup" value={round.lineup?.join(", ") || "—"} />}
+            {gameType === "CAR_RACING" && <InfoTile label="Circuit" value={round.circuitMode || "—"} />}
           </div>
 
           <div className="grid gap-5 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { ArrowDown, ArrowUp, Plus, Save, ShieldCheck, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -13,6 +13,8 @@ import { PageLoader } from "@/components/common/PageLoader";
 import type { GameAdminConfig, GameAdminOption } from "@/features/games/game.types";
 import { GameError, GamePageTitle, dateTime, responseError, rtpErrorKeys } from "@/features/games/admin/shared";
 import { previewGameRtp } from "@/features/games/admin/gameConfigMath";
+import { CarRacingSettingsPage } from "@/features/games/pages/CarRacingSettings";
+import { readDemoPlayerEnabled, writeDemoPlayerEnabled } from "@/features/games/lucky-wheel/demoPlayer";
 
 type SettingsDraft = GameAdminConfig;
 type ValidationErrors = Record<string, string>;
@@ -130,6 +132,12 @@ function changedFields(original: SettingsDraft, draft: SettingsDraft): Partial<S
 }
 
 export const GameSettingsPage: React.FC = () => {
+  const { gameType } = useParams<{ gameType: string }>();
+  if (gameType === "CAR_RACING") return <CarRacingSettingsPage />;
+  return <GenericGameSettingsPage />;
+};
+
+const GenericGameSettingsPage: React.FC = () => {
   const { gameType } = useParams<{ gameType: string }>();
   const { hasPermission } = useAuth();
   const canEdit = hasPermission("games:manage");
@@ -255,6 +263,11 @@ function SettingsEditor({
   const dirty = JSON.stringify(changedFields(config, draft)) !== "{}";
   const canSave = canEdit && dirty && !Object.keys(validation).length && !hasHighRtp && !isSaving;
   const normalizedError = serverError ? responseError(serverError) : null;
+  const [demoPlayer, setDemoPlayer] = useState(false);
+
+  useEffect(() => {
+    if (config.gameType === "LUCKY_WHEEL") setDemoPlayer(readDemoPlayerEnabled());
+  }, [config.gameType]);
 
   const setField = <K extends keyof SettingsDraft>(key: K, value: SettingsDraft[K]) =>
     setDraft((current) => ({ ...current, [key]: value }));
@@ -319,6 +332,36 @@ function SettingsEditor({
               </button>
             </div>
           </section>
+
+          {config.gameType === "LUCKY_WHEEL" ? (
+            <section className="rounded-2xl border border-[#362168] bg-[#1F1142] p-5 shadow-xl">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="min-w-0">
+                  <h2 className="font-bold text-white">Demo Player</h2>
+                  <p className="mt-1 text-xs text-slate-400">
+                    On shows a demo playing count from 179 to 30. Off shows the live server count.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={demoPlayer}
+                  aria-label="Demo Player"
+                  disabled={!canEdit}
+                  onClick={() => {
+                    const next = !demoPlayer;
+                    setDemoPlayer(next);
+                    writeDemoPlayerEnabled(next);
+                  }}
+                  className={`relative h-8 w-14 shrink-0 rounded-full border transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                    demoPlayer ? "border-emerald-400/40 bg-emerald-500/25" : "border-slate-600 bg-slate-800"
+                  }`}
+                >
+                  <span className={`absolute top-1 h-5 w-5 rounded-full transition-all ${demoPlayer ? "left-7 bg-emerald-400" : "left-1 bg-slate-400"}`} />
+                </button>
+              </div>
+            </section>
+          ) : null}
 
           <section className="rounded-2xl border border-[#362168] bg-[#1F1142] p-5 shadow-xl">
             <h2 className="font-bold text-white">Bet limits</h2>

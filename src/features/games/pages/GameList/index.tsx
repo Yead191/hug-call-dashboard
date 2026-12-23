@@ -132,6 +132,11 @@ export const GameListPage: React.FC = () => {
                   <CardLink to={`/games/${game.gameType.toLowerCase().replace(/_/g, "-")}`}>
                     Watch
                   </CardLink>
+                  {game.gameType === "CAR_RACING" && (
+                    <CardLink to={gamePath(game.gameType, "live")} icon={<Activity className="h-3.5 w-3.5" />}>
+                      Live
+                    </CardLink>
+                  )}
                   <CardLink to={gamePath(game.gameType, "settings")} icon={<SlidersHorizontal className="h-3.5 w-3.5" />}>
                     Settings
                   </CardLink>

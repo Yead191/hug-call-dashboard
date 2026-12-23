@@ -94,7 +94,11 @@ const rawFetchBaseQuery = fetchBaseQuery({
       return headers;
     }
 
-    if (endpoint === "getPlayerGameState" || endpoint === "placePlayerGameBet") {
+    if (
+      endpoint === "getPlayerGameState" ||
+      endpoint === "placePlayerGameBet" ||
+      endpoint === "getPlayerGameResults"
+    ) {
       const publicGameToken = getPublicGameAccessToken();
       if (publicGameToken) headers.set("Authorization", `Bearer ${publicGameToken}`);
       return headers;
@@ -285,7 +289,9 @@ export const baseQueryWithReauth: BaseQueryFn<
 
   // Refresh only on 401 from protected endpoints (never on login or refresh itself)
   const isPublicPlayerGameRequest =
-    api.endpoint === "getPlayerGameState" || api.endpoint === "placePlayerGameBet";
+    api.endpoint === "getPlayerGameState" ||
+    api.endpoint === "placePlayerGameBet" ||
+    api.endpoint === "getPlayerGameResults";
   if (
     result.error?.status === 401 &&
     !isPublicAuthPath(path) &&
