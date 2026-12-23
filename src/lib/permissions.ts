@@ -1,6 +1,7 @@
 import { Permission, Role } from "@/types/permission.types";
 import { User } from "@/types/auth.types";
 import { AdminPageRoute, AdminPermission } from "@/types/pagePermission.types";
+import { ROUTES } from "@/routes/routePaths";
 import {
   ADMIN_PERMISSION_GRANTS,
   ADMIN_PERMISSION_ROUTES,
@@ -148,6 +149,7 @@ export function hasAdminPageAccess(
   if (!user || (user.role !== "ADMIN" && user.role !== "SUB_ADMIN")) return false;
   const pageRoute: AdminPageRoute | undefined = getAdminPageRouteForPath(pathname);
   if (!pageRoute) return false;
+  if (user.role === "SUB_ADMIN" && pageRoute === ROUTES.AUDIT_LOGS) return false;
   const assigned = user.permissions ?? [];
   return assigned.includes(pageRoute) || assigned.some(
     (permission) =>

@@ -284,7 +284,7 @@ export const router = createBrowserRouter([
             children: [{ path: ROUTES.SUSPENSIONS, element: <SuspensionListPage /> }],
           },
           {
-            element: guard(["SUPER_ADMIN", "ADMIN", "SUB_ADMIN"], "audit_logs:view"),
+            element: guard(["SUPER_ADMIN", "ADMIN"], "audit_logs:view"),
             children: [{ path: ROUTES.AUDIT_LOGS, element: <AuditLogListPage /> }],
           },
           {
